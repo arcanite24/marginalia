@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.turbo/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Never commit copyrighted source books or generated pipeline scratch
+*.epub
+*.azw3
+*.mobi
+*.pdf
+out/
+
+# Impeccable: commit PRODUCT.md, DESIGN.md, .impeccable/config.json,
+# .impeccable/surfaces/, .impeccable/design.json, .impeccable/live/config.json,
+# and .impeccable/critique/ignore.md. Ignore local & runtime folders only.
+.impeccable/config.local.json
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/critique/snapshots/
