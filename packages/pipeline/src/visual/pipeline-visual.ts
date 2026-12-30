@@ -8,6 +8,14 @@ import {
   runDecisionVisualQa,
   type DecisionChecklistItem,
 } from "../decision-qa.ts";
+import type { ParsedChapter } from "../epub-parser.ts";
+import type { WikiSeriesProfile } from "../wiki/profiles.ts";
+import {
+  extractEpubCharacterAppearances,
+  fetchWikiCharacterBrief,
+  formatCanonAppearanceCue,
+  type CanonCharacterBrief,
+} from "./canon-appearance.ts";
 import {
   VisualBiblePlanLlmSchema,
   VisualBibleSchema,
@@ -54,6 +62,14 @@ export interface VisualBiblePipelineOptions {
   imageSize?: Nb3ImageSize;
   /** Verified CC0 museum masterwork style pack (default: inferred or "dark-romantic-oil"). */
   stylePackId?: StylePackId;
+  /** Source EPUB chapters for extracting verbatim character physical descriptions. */
+  sourceChapters?: readonly Pick<ParsedChapter, "text" | "isMatter">[];
+  /** Optional wiki series profile for spoiler-safe character appearance + temporary design reference grounding. */
+  wikiProfile?: WikiSeriesProfile | null;
+  /** 1-based reading-order book index for spoiler-safe wiki character grounding. */
+  targetBookIndex?: number;
+  /** When true (default if wikiProfile is set), passes ephemeral wiki infobox images strictly as canon design/anatomy references (style discarded). */
+  wikiCharRefs?: boolean;
   /** Force regeneration of masters and chapter plates even when old raw PNGs exist on disk. */
   reillustrate?: boolean;
   /** Pause after Stage 3 (Gallery Oil Masters) to let a curator inspect visual-bible-sheet.html. */
@@ -175,11 +191,11 @@ export async function detectFakeParchmentBorder(imagePath: string): Promise<Bord
  */
 export function sanitizeMasterPortraitSpec(spec: string): string {
   return spec
-    .replace(/\bfull-length character study of\b/gi, "bust-and-shoulders gallery oil portrait of")
-    .replace(/\bfull-body\b/gi, "three-quarter bust-and-shoulders")
-    .replace(/\bneutral\s+[a-z\s-]{0,24}(?:backdrop|background|linen)\b/gi, "deep raw-umber primed-linen background")
-    .replace(/\b(?:directional\s+)?(?:oil-painterly\s+)?rim\s*light(?:ing)?\b/gi, "soft natural single-source sidelight")
-    .replace(/\bwarm archival linen(?:\s+backdrop)?\b/gi, "deep raw-umber painted ground")
+    .replace(/\bfull-length character study of\b/gi, "environmental three-quarter figure study of")
+    .replace(/\bneutral\s+[a-z\s-]{0,24}(?:backdrop|background|linen)\b/gi, "understated atmospheric setting from the book")
+    .replace(/\b(?:directional\s+)?(?:oil-painterly\s+)?rim\s*light(?:ing)?\b/gi, "quiet natural directional light")
+    .replace(/\bwarm archival linen(?:\s+backdrop)?\b/gi, "deep shadowed environmental background")
+    .replace(/\bdark moody studio backdrop\b/gi, "shadowed stone and mist environment")
     .replace(/\s{2,}/g, " ")
     .trim();
 }
@@ -626,9 +642,43 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
   houseIdentity.anchorAssetKeys = [styleAnchorDerivs.webAssetKey];
   const fullBleedOil = stylePack.pack.isOilCanvas;
 
-  // --- STAGE 3: Dark-Ground Gallery Oil Masters (Characters & Locations) ---
-  log(`[visual 3/5] Rendering ${plan.dossiers.length} Dark-Ground Gallery Oil Masters (${provider.model}, ${imageSize}, high thinking)...`);
-  const dossiersOut: VisualDossier[] = [];
+  // --- STAGE 3: Canon-Grounded Environmental Figure & Location Oil Masters ---
+  const personNames = plan.dossiers.filter((d) => d.kind === "person").map((d) => d.name);
+  const epubSnippetsByChar = opts.sourceChapters
+    ? extractEpubCharacterAppearances(opts.sourceChapters, personNames)
+    : new Map<string, string[]>();
+
+  const canonBriefByName = new Map<string, CanonCharacterBrief>();
+  const wikiCharCacheDir = join(dirname(opts.outDir), ".wiki-char-refs-cache");
+  const useWikiCharRefs = opts.wikiCharRefs ?? Boolean(opts.wikiProfile);
+
+  if (personNames.length > 0 && provider.name !== "fake") {
+    log(
+      `[visual 3/5] Grounding canon physical descriptions for ${personNames.length} character(s) (EPUB excerpts: ${epubSnippetsByChar.size}, wiki=${opts.wikiProfile?.seriesId ?? "off"}, designRefs=${useWikiCharRefs})...`,
+    );
+    for (const name of personNames) {
+      let brief: CanonCharacterBrief | null = null;
+      if (opts.wikiProfile) {
+        brief = await fetchWikiCharacterBrief({
+          wikiProfile: opts.wikiProfile,
+          characterName: name,
+          targetBookIndex: opts.targetBookIndex ?? 1,
+          cacheDir: wikiCharCacheDir,
+          downloadImage: useWikiCharRefs,
+        });
+      }
+      const snippets = epubSnippetsByChar.get(name) ?? [];
+      if (brief) {
+        brief.epubAppearanceSnippets = snippets;
+        canonBriefByName.set(name, brief);
+      } else if (snippets.length > 0) {
+        canonBriefByName.set(name, { characterName: name, epubAppearanceSnippets: snippets });
+      }
+    }
+  }
+
+  log(`[visual 3/5] Rendering ${plan.dossiers.length} Environmental Oil Masters (${provider.model}, ${imageSize}, high thinking, concurrency 2)...`);
+  const dossiersOut: VisualDossier[] = new Array(plan.dossiers.length);
   const masterLocalPathById = new Map<string, { path: string; mimeType: string; name: string; kind: "character" | "place" | "object" }>();
 
   const priorMasterMap = new Map<string, { assetKey: string; bookIndex: number }>();
@@ -641,18 +691,25 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
     }
   }
 
-  for (const dossier of plan.dossiers) {
+  const renderSingleMaster = async (dossier: (typeof plan.dossiers)[number], dossierIdx: number) => {
     const isPlace = dossier.kind === "place";
-    const aspectRatio = isPlace ? "3:2" : "3:4";
+    const aspectRatio = isPlace ? "3:2" : "2:3";
     const localRules = selectLocalAntiGenericRules(plan.antiGenericRules, [dossier.entityId, dossier.name]);
+    const canonBrief = !isPlace ? canonBriefByName.get(dossier.name) : undefined;
+    const canonCue = formatCanonAppearanceCue(canonBrief);
 
+    // Never feed a close-up bearded portrait into character masters: use landscape oil + brushwork patch + optional ephemeral wiki canon design ref
     const inputs: Nb3PromptInput[] = isPlace
       ? [
           buildStyleMacroInput(stylePack.pack.landscapeWork),
           buildStyleMacroInput(stylePack.pack.atmosphereWork),
           { role: "style-brushwork" },
         ]
-      : [buildStyleMacroInput(stylePack.pack.portraitWork), { role: "style-brushwork" }];
+      : [
+          buildStyleMacroInput(stylePack.pack.landscapeWork),
+          { role: "style-brushwork" },
+          ...(canonBrief?.wikiImagePath ? [{ role: "canon-design" as const, label: dossier.name }] : []),
+        ];
 
     const refFiles: Nb3InputFile[] = isPlace
       ? [
@@ -661,8 +718,11 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
           { path: stylePack.brushworkPatchPath, mimeType: stylePack.mimeType },
         ]
       : [
-          { path: stylePack.portraitPath, mimeType: stylePack.mimeType },
+          { path: stylePack.landscapePath, mimeType: stylePack.mimeType },
           { path: stylePack.brushworkPatchPath, mimeType: stylePack.mimeType },
+          ...(canonBrief?.wikiImagePath
+            ? [{ path: canonBrief.wikiImagePath, mimeType: canonBrief.wikiImageMimeType ?? "image/jpeg" }]
+            : []),
         ];
 
     const plateSlug = `master-${dossier.entityId.replace(/[^a-z0-9-]/gi, "-").toLowerCase()}`;
@@ -682,7 +742,7 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
 
       const sceneDescription = isPlace
         ? `Paint a monumental, atmospheric full-bleed 19th-century oil painting of ${dossier.name}. ${dossier.silhouetteHook}. ${cleanedSpec}. Over sixty percent of the canvas sits in unified deep umber-and-soot shadow so dramatic natural light sculpts the weathered architecture and sky.`
-        : `Paint a dark, haunting three-quarter bust-and-shoulders gallery oil portrait of ${dossier.name} emerging from a deep raw-umber primed-linen ground. ${dossier.silhouetteHook}. ${cleanedSpec}. Sculptural single-source sidelight across cheekbones and weathered cloth, shoulders and hair dissolving into lost shadow edges against the dark canvas, plain honest historical materials with zero ornate video-game pauldrons, zero glowing runes, zero magical smoke, and zero blank white or cream margins.`;
+        : `Paint a full-bleed 19th-century environmental narrative oil plate of ${dossier.name}. ${canonCue ? `${canonCue} ` : ""}Silhouette and gear: ${dossier.silhouetteHook}. ${cleanedSpec}. Stage ${dossier.name} three-quarter to full-length in candid side-three-quarter profile standing within an atmospheric architectural archway, camp, or windswept overlook from ${guide.meta.title} (never staring straight into the camera as a close-up mugshot). Keep the head modest in scale (roughly twelve to fifteen percent of the frame height) with strictly accurate canon age, skin tone, hair color, and build. Model the face with quiet, matte, simplified planar paint values dissolved softly into shadow, with zero waxy white impasto specular dots on cheekbones or forehead, zero furrowed-brow grimace, zero glowing runes, and zero blank studio margins.`;
 
       const masterPrompt = compilePlatePrompt({
         inputs,
@@ -707,12 +767,15 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
       illustrationCostUsd += genRes.estimatedCostUsd;
       totalPlatesGenerated++;
 
-      // Stage 5a Anti-Slop QA on Master Plate (sharp border check + Decision 2)
-      const borderAudit = provider.name === "fake" ? { hasFakeBorder: false, perimeterMean: 0, innerMean: 0 } : await detectFakeParchmentBorder(rawPath);
+      // Stage 5a Anti-Slop QA on Master Plate (sharp border check + atomic Decision 2 checks)
+      const borderAudit =
+        provider.name === "fake"
+          ? { hasFakeBorder: false, perimeterMean: 0, innerMean: 0 }
+          : await detectFakeParchmentBorder(rawPath);
       const failureReasons: string[] = [];
       if (borderAudit.hasFakeBorder) {
         failureReasons.push(
-          `Remove the bright parchment/vignette margin (perimeter luminance ${borderAudit.perimeterMean} vs interior ${borderAudit.innerMean}) and paint thick dark oil completely edge-to-edge to all four borders.`,
+          `[border=${borderAudit.perimeterMean}/${borderAudit.innerMean}] Remove the bright parchment margin and paint thick dark oil completely edge-to-edge.`,
         );
       }
 
@@ -730,7 +793,7 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
           },
           {
             id: "painterly_oil_surface",
-            instruction: "Does the image look like a painterly oil artwork rather than glossy 3D CGI or plastic airbrushed art?",
+            instruction: "Does the image look like a painterly oil artwork with matte natural faces rather than glossy 3D CGI or waxy airbrushed AI art?",
           },
           {
             id: "zero_text",
@@ -745,7 +808,7 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
             candidateMimeType: genMime,
             referenceImages: [
               {
-                path: isPlace ? stylePack.landscapePath : stylePack.portraitPath,
+                path: stylePack.landscapePath,
                 mimeType: stylePack.mimeType,
                 roleDescription: "Real CC0 museum oil painting governing brushwork and surface authenticity.",
               },
@@ -774,7 +837,7 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
           localRules,
           isEdit: !genRes.interactionId,
           fullBleedOil,
-          sceneDescription: `Refine the previous painting of ${dossier.name} to resolve these exact issues while preserving likeness: ${failureReasons.join(" ")} Ensure full-bleed dark oil paint reaches all four borders with thick directional hog-bristle strokes, soft lost edges, and zero outlines or glowing runes.`,
+          sceneDescription: `Refine the previous painting of ${dossier.name} to resolve these exact issues while preserving canon likeness and age: ${failureReasons.join(" ")} Keep facial modeling quiet and matte (never add chalky white specular dots), extend dark oil paint completely edge-to-edge to all four borders, and remove any comic outlines or glowing runes.`,
         });
         const retryRes = await provider.generate({
           prompt: repairPrompt,
@@ -797,14 +860,14 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
     const derivs = await transcodePlateDerivatives(rawPath, platesDir, plateSlug, assetKeyPrefix);
     const priorReuse = priorMasterMap.get(dossier.name.toLowerCase());
 
-    dossiersOut.push({
+    dossiersOut[dossierIdx] = {
       ...dossier,
       masterPlateAssetKey: derivs.webAssetKey,
       masterThumbAssetKey: derivs.thumbAssetKey,
       masterEinkAssetKey: derivs.einkAssetKey,
       ...(priorReuse ? { reusedFromBookIndex: priorReuse.bookIndex } : {}),
       qaScore,
-    });
+    };
 
     masterLocalPathById.set(dossier.entityId, {
       path: rawPath,
@@ -812,7 +875,19 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
       name: dossier.name,
       kind: isPlace ? "place" : dossier.kind === "artifact" ? "object" : "character",
     });
-  }
+  };
+
+  const stage3Concurrency = provider.name === "fake" ? 1 : 2;
+  let nextMasterIdx = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(stage3Concurrency, plan.dossiers.length) }, async () => {
+      while (nextMasterIdx < plan.dossiers.length) {
+        const idx = nextMasterIdx++;
+        const d = plan.dossiers[idx];
+        if (d) await renderSingleMaster(d, idx);
+      }
+    }),
+  );
 
   const contactSheetPath = join(opts.outDir, "visual-bible-sheet.html");
 
@@ -1003,7 +1078,7 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
           identity: houseIdentity,
           localRules,
           fullBleedOil,
-          sceneDescription: `Paint an asymmetric, candid ${planned.cameraAndFraming} 19th-century narrative oil painting depicting this exact moment: ${planned.visualInstant}. Lighting: ${planned.lighting}. ${stateDetails} Stage characters naturally off-center in candid profile or three-quarter action (never standing centered posing for the camera). Over sixty percent of the canvas sits in unified deep umber-and-soot shadow so focal highlights carry stark chiaroscuro authority. Zero glowing weapon runes, zero symmetrical glowing floor cracks, zero rim-light halos.`.trim(),
+          sceneDescription: `Paint an asymmetric, candid ${planned.cameraAndFraming} 19th-century narrative oil painting depicting this exact moment: ${planned.visualInstant}. Lighting: ${planned.lighting}. ${stateDetails} Stage characters naturally off-center in candid profile or three-quarter action (never standing centered posing for the camera). Keep faces modest in scale, faithful to their canon age and appearance in the character reference plates, and modeled in quiet matte planar paint tones with zero waxy white impasto specular dots on cheeks or foreheads. Over sixty percent of the canvas sits in unified deep umber-and-soot shadow. Zero glowing weapon runes, zero symmetrical glowing floor cracks, zero rim-light halos.`.trim(),
         });
         const genRes = await provider.generate({
           prompt: platePrompt,

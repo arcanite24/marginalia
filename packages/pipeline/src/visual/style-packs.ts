@@ -61,16 +61,16 @@ export const CC0_STYLE_PACKS: Record<StylePackId, StylePackDefinition> = {
     isOilCanvas: true,
     portraitWork: {
       role: "portrait",
-      artist: "John Singer Sargent",
-      title: "The Cossack",
-      year: "c. 1880s",
+      artist: "Eugene Delacroix",
+      title: "Greek Cavalry Men Resting in Forest",
+      year: "1858",
       museum: "Cleveland Museum of Art",
       license: "CC0-1.0",
-      sourceUrl: "https://openaccess-cdn.clevelandart.org/1927.397/1927.397_web.jpg",
+      sourceUrl: "https://openaccess-cdn.clevelandart.org/1916.1032/1916.1032_web.jpg",
       focusCue:
-        "alla prima oil portrait brushwork, raw dark umber woven-linen ground, bravura bristle economy, sculptural planes, and lost shadow edges",
-      excludeCue: "the Cossack subject, black fur hat, beard, or red collar",
-      brushworkCrop: [0.55, 0.62, 0.4, 0.34],
+        "19th-century Romantic oil figure staging, atmospheric dark foliage and earth shadows, matte painterly faces at environmental scale, and natural cloak-and-weapon drapery",
+      excludeCue: "the 19th-century Greek cavalry costumes, horses, or forest clearing",
+      brushworkCrop: [0.05, 0.05, 0.35, 0.35],
     },
     landscapeWork: {
       role: "landscape",

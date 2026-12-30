@@ -31,6 +31,8 @@ const BOOLEAN_FLAGS = new Set([
   "fallback-standard",
   "checkpoint-masters",
   "reillustrate",
+  "wiki-char-refs",
+  "no-wiki-char-refs",
   "spoiler-audit",
   "skip-spoiler-audit",
 ]);
@@ -183,9 +185,11 @@ Commands:
         --wiki-dump <xml>              Optional local MediaWiki XML dump for offline/Cloudflare-gated wikis
         --spoiler-audit                Run Gemini Decision 2 calibrated spoiler-leak gate (auto-on for series/wiki)
         --skip-spoiler-audit           Disable Gemini Decision 2 spoiler-leak gate
-      Visual Bible & Nano Banana 3 (v2.3 Archival Master Engine):
+      Visual Bible & Nano Banana 3 (v2.4 Canon-Grounded Environmental Oil Engine):
         --illustrate <mode>            off (default) | curated (~14 ch plates + masters) | full (~24 ch plates + masters)
         --style-pack <id>              CC0 museum pack: dark-romantic-oil | brandywine-adventure | symbolist-mythic | golden-age-ink-wash
+        --wiki-char-refs               Use ephemeral wiki infobox images strictly as canon anatomy/costume design references
+        --no-wiki-char-refs            Disable wiki character design images (EPUB + wiki text grounding only)
         --reillustrate                 Force-regenerate masters and chapter plates (ignoring cached PNGs)
         --image-model <name>           Default: gemini-nano-banana-3
         --image-size <1K|2K|4K|8K>     Default: 2K
@@ -290,6 +294,7 @@ async function main() {
       spoilerAudit: flags["skip-spoiler-audit"] ? false : flags["spoiler-audit"] ? true : undefined,
       illustrate: parseIllustrateFlag(flags) ?? "off",
       stylePackId: strFlag(flags, "style-pack") ? resolveStylePackId(strFlag(flags, "style-pack")) : undefined,
+      wikiCharRefs: flags["no-wiki-char-refs"] ? false : flags["wiki-char-refs"] ? true : undefined,
       reillustrate: Boolean(flags.reillustrate),
       imageModel: strFlag(flags, "image-model"),
       imageSize: parseImageSizeFlag(flags),

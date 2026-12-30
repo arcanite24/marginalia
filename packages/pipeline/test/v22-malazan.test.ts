@@ -46,6 +46,7 @@ import {
   selectStagingMode,
 } from "../src/visual/pipeline-visual.ts";
 import { CC0_STYLE_PACKS } from "../src/visual/style-packs.ts";
+import { extractEpubCharacterAppearances } from "../src/visual/canon-appearance.ts";
 import { renderGuideEpub } from "../src/render-epub.ts";
 import { computeChapterBudgets } from "../src/pipeline.ts";
 
@@ -607,6 +608,29 @@ describe("Pipeline v2.2: Visual Bible, NB3 Prompt Contract & Illustrated EPUB3",
         "Full-length character study of Paran, neutral slate backdrop, directional oil-painterly rim light.",
       );
       assert.equal(/full-length|rim light|neutral slate/i.test(cleanedPortrait), false);
+
+      // Verify v2.4 EPUB appearance extraction & canon-design role formatting
+      const epubApps = extractEpubCharacterAppearances(
+        [
+          {
+            isMatter: false,
+            text: "Anomander Rake's skin was jet-black and his mane flowed silver. He stood close to seven feet tall with sharp features and vertical-pupiled eyes.",
+          },
+        ],
+        ["Anomander Rake"],
+      );
+      assert.ok((epubApps.get("Anomander Rake")?.[0] ?? "").includes("jet-black"));
+      const designPrompt = compilePlatePrompt({
+        inputs: [
+          { role: "style-macro", focus: "oil brushwork", exclude: "ruins" },
+          { role: "canon-design", label: "Anomander Rake" },
+        ],
+        identity: catalogue[0]!,
+        fullBleedOil: true,
+        sceneDescription: "Anomander Rake standing on a basalt parapet.",
+      });
+      assert.ok(designPrompt.includes("solely as a canon character design reference for Anomander Rake"));
+      assert.ok(designPrompt.includes("completely discard Image 2's digital rendering style"));
 
       // Verify sharp Fake Parchment Border Detector catches a bright cream frame around a dark painting
       const sharpMod = (await import("sharp")) as unknown as { default: typeof import("sharp") };

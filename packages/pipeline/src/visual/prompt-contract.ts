@@ -43,6 +43,7 @@ export type Nb3PromptInput =
   | { role: "style" }
   | { role: "style-macro"; focus: string; exclude: string }
   | { role: "style-brushwork" }
+  | { role: "canon-design"; label: string }
   | { role: "reference"; label: string; kind: Nb3ReferenceKind };
 
 export class VisualPromptContractError extends Error {
@@ -108,6 +109,14 @@ export function formatNumberedImageRoles(inputs: readonly Nb3PromptInput[]): str
     } else if (item.role === "style-brushwork") {
       lines.push(
         `Use Image ${num} solely for physical paint thickness, hog-bristle impasto drag, and primed woven canvas tooth; copy zero subject matter.`,
+      );
+    } else if (item.role === "canon-design") {
+      const label = item.label.trim();
+      if (!label) {
+        throw new VisualPromptContractError("roles", `Canon design Image ${num} is missing a visible subject name.`);
+      }
+      lines.push(
+        `Use Image ${num} solely as a canon character design reference for ${label}'s age, skin tone, non-human or facial bone structure, hair silhouette, and signature attire/weapon proportions; completely discard Image ${num}'s digital rendering style, lighting, pose, and background.`,
       );
     } else {
       const label = item.label.trim();

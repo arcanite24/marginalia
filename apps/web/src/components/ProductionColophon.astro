@@ -15,6 +15,7 @@ const { bookSlug, revision, revisionCount, wikiGrounding, spoilerAudit, visualBi
 const cachePct = formatPercent(revision.cachedTokens, revision.inputTokens);
 const quotePct = formatPercent(revision.quotesVerified, revision.quotesTotal);
 const pipelineHref =
+  revision.pipelineVersion === "v2.4" ||
   revision.pipelineVersion === "v2.3" ||
   revision.pipelineVersion === "v2.2" ||
   revision.pipelineVersion === "v2.1" ||

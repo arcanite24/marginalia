@@ -80,9 +80,60 @@ export interface PipelineSpec {
 
 export const PIPELINE_SPECS: PipelineSpec[] = [
   {
+    version: "v2.4",
+    name: "Canon-Grounded Environmental Oil + Wiki Design Anchors",
+    status: "active",
+    releasedAt: "2026-12-30",
+    defaultModel: "gemini-helium",
+    contextModel: "gemini-helium",
+    summary:
+      "Fixes close-up AI-oil mugshot faces and off-canon character likenesses: extracts verbatim physical appearance excerpts directly from the source EPUB plus spoiler-safe MediaWiki infobox appearance fields, supports ephemeral wiki character design references (style/pose discarded, never hosted), removes single-portrait European face contamination, and stages all character masters as three-quarter or full-length environmental oil plates with quiet matte planar faces.",
+    passes: [
+      {
+        title: "Pass 0-2.5: Structural EPUB, Skeleton Hybrid & Wiki Grounding",
+        model: "gemini-helium + gemini-decision-2",
+        detail:
+          "Retains Malazan-grade EPUB parsing, automatic >250k-word Skeleton Hybrid, SeriesPriorState continuity, spoiler-safe MediaWiki grounding, and Decision 2 spoiler audit.",
+        color: "#111111",
+      },
+      {
+        title: "Visual Stage 2: CC0 Museum Style Pack + Canon Appearance Extraction",
+        model: "Cleveland Museum of Art (CC0-1.0) + EPUB/Wiki Extractor",
+        detail:
+          "Loads verified CC0 museum oil masters (Bocklin, Turner, Delacroix) + 512x512 brushwork macro crop while extracting verbatim EPUB character appearance quotes and spoiler-safe wiki infobox traits.",
+        color: "#195942",
+      },
+      {
+        title: "Visual Stage 3: Environmental Figure & Location Oil Masters",
+        model: "gemini-nano-banana-3 (2K, high thinking, 2x concurrency)",
+        detail:
+          "Stages character masters as 2:3 three-quarter/full-length figures in candid profile (head <= 14% of frame, matte planar tones) conditioned on CC0 landscape oils + ephemeral wiki canon design refs (style discarded).",
+        color: "#c42e20",
+      },
+      {
+        title: "Visual Stage 4-5: Hybrid Notan Router + Anti-Slop QA Gate",
+        model: "gemini-nano-banana-3 + sharp + gemini-decision-2",
+        detail:
+          "Combines Two-Stage Charcoal Notan -> Multi-Turn Oil vistas with Single-Pass character plates, audited by sharp border detection and atomic Decision 2 anti-slop checks.",
+        color: "#1e3a8a",
+      },
+    ],
+    guardrails: [
+      "Zero close-up studio oil mugshots: characters are staged environmentally at natural scale with quiet matte planar faces (no waxy specular paint dots or same-face portrait contamination).",
+      "Exact EPUB + spoiler-safe Wiki physical grounding enforces canon age, skin tone, hair color, non-human anatomy, and signature weaponry.",
+      "Ephemeral wiki design references are never committed or hosted; style and composition come solely from verified CC0 Public Domain museum scans.",
+      "Zero non-quoted em-dashes, <= 40 word fair-use quotes, and complete USD cost receipts.",
+    ],
+    changelog: [
+      "v2.4: Added automated EPUB physical-quote extraction, spoiler-safe wiki infobox appearance & ephemeral design-ref conditioning (--wiki-char-refs), environmental 2:3 figure masters (eliminating AI-oil mugshot faces), and 2x Stage 3 concurrency.",
+      "v2.3: Replaced synthetic Style Anchor with CC0 Museum Style Packs + 512x512 brushwork macro patches, Hybrid Two-Stage Notan -> Multi-Turn Oil router, and mechanical + Decision 2 Anti-Slop QA.",
+      "v2.2: Added Skeleton Hybrid scaling (>250k words), structural Dramatis Personae/Epigraph/Scene-break EPUB parser, SeriesPriorState continuity, and spoiler-safe MediaWiki grounder.",
+    ],
+  },
+  {
     version: "v2.3",
     name: "Archival Master Oil Engine + Hybrid Notan + Anti-Slop QA",
-    status: "active",
+    status: "legacy",
     releasedAt: "2026-12-30",
     defaultModel: "gemini-helium",
     contextModel: "gemini-helium",

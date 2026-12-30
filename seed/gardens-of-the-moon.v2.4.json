@@ -15,12 +15,12 @@
     "totalChapters": 26,
     "model": "gemini-helium",
     "contextModel": "gemini-helium",
-    "pipelineVersion": "v2.3",
+    "pipelineVersion": "v2.4",
     "preset": "balanced",
     "serviceTier": "standard",
     "thinkingLevel": "low",
     "recencyEcho": true,
-    "generatedAt": "2026-12-30T16:26:53.715Z",
+    "generatedAt": "2026-12-30T17:13:40.696Z",
     "coverDataUrl": null,
     "referenceMatter": {
       "hasDramatisPersonae": true,
@@ -1254,11 +1254,11 @@
           "ganoes-stabro-paran@ch-013"
         ],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-013.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-013.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-013.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-013.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-013.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-013.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.974,
+        "qaScore": 0.9,
         "einkContrastSpread": 112,
         "regenerations": 0
       }
@@ -1460,11 +1460,11 @@
           "sorry-apsalar@ch-015"
         ],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-015.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-015.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-015.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-015.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-015.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-015.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.981,
+        "qaScore": 0.9,
         "einkContrastSpread": 115,
         "regenerations": 0
       }
@@ -1621,11 +1621,11 @@
         "depictedLocationId": "moons-spawn",
         "entityStateIds": [],
         "aspectRatio": "16:9",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-016.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-016.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-016.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-016.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-016.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-016.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.888,
+        "qaScore": 0.9,
         "einkContrastSpread": 143,
         "regenerations": 0
       }
@@ -1803,12 +1803,12 @@
           "sorry-apsalar@ch-015"
         ],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-017.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-017.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-017.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-017.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-017.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-017.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.98,
-        "einkContrastSpread": 83,
+        "qaScore": 0.979,
+        "einkContrastSpread": 97,
         "regenerations": 0
       }
     },
@@ -1996,12 +1996,12 @@
           "ganoes-stabro-paran@ch-017"
         ],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-018.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-018.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-018.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-018.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-018.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-018.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.979,
-        "einkContrastSpread": 143,
+        "qaScore": 0.978,
+        "einkContrastSpread": 137,
         "regenerations": 0
       }
     },
@@ -2168,12 +2168,12 @@
         "depictedLocationId": "darujhistan",
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-020.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-020.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-020.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-020.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-020.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-020.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.979,
-        "einkContrastSpread": 75,
+        "qaScore": 0.981,
+        "einkContrastSpread": 85,
         "regenerations": 0
       }
     },
@@ -2339,12 +2339,12 @@
         "depictedLocationId": "darujhistan",
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-021.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-021.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-021.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-021.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-021.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-021.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.955,
-        "einkContrastSpread": 138,
+        "qaScore": 0.98,
+        "einkContrastSpread": 103,
         "regenerations": 0
       }
     },
@@ -2515,12 +2515,12 @@
         "depictedLocationId": null,
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-022.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-022.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-022.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-022.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-022.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-022.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.976,
-        "einkContrastSpread": 131,
+        "qaScore": 0.963,
+        "einkContrastSpread": 149,
         "regenerations": 0
       }
     },
@@ -2636,12 +2636,12 @@
           "sergeant-whiskeyjack@ch-016"
         ],
         "aspectRatio": "16:9",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-024.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-024.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-024.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-024.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-024.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-024.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.981,
-        "einkContrastSpread": 96,
+        "qaScore": 0.973,
+        "einkContrastSpread": 91,
         "regenerations": 0
       }
     },
@@ -2970,11 +2970,11 @@
         "depictedLocationId": null,
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-026.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-026.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-026.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-026.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-026.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-026.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.975,
+        "qaScore": 0.9,
         "einkContrastSpread": 159,
         "regenerations": 0
       }
@@ -3566,11 +3566,11 @@
         "depictedLocationId": "raests-barrow",
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-032.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-032.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-032.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-032.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-032.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-032.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.96,
+        "qaScore": 0.9,
         "einkContrastSpread": 157,
         "regenerations": 0
       }
@@ -4013,12 +4013,12 @@
         "depictedLocationId": "kruls-belfry",
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-036.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-036.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-036.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-036.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-036.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-036.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.978,
-        "einkContrastSpread": 108,
+        "qaScore": 0.95,
+        "einkContrastSpread": 119,
         "regenerations": 0
       }
     },
@@ -5060,12 +5060,12 @@
           "ganoes-stabro-paran@ch-043"
         ],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-043.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-043.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-043.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-043.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-043.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-043.eink.jpg",
         "model": "gemini-nano-banana-3",
         "qaScore": 0.983,
-        "einkContrastSpread": 80,
+        "einkContrastSpread": 91,
         "regenerations": 0
       }
     },
@@ -5248,12 +5248,12 @@
         "depictedLocationId": null,
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-045.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-045.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-045.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-045.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-045.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/plate-ch-045.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.972,
-        "einkContrastSpread": 129,
+        "qaScore": 0.967,
+        "einkContrastSpread": 149,
         "regenerations": 0
       }
     }
@@ -5376,12 +5376,12 @@
       "works": [
         {
           "role": "portrait",
-          "artist": "John Singer Sargent",
-          "title": "The Cossack",
-          "year": "c. 1880s",
+          "artist": "Eugene Delacroix",
+          "title": "Greek Cavalry Men Resting in Forest",
+          "year": "1858",
           "museum": "Cleveland Museum of Art",
           "license": "CC0-1.0",
-          "sourceUrl": "https://openaccess-cdn.clevelandart.org/1927.397/1927.397_web.jpg"
+          "sourceUrl": "https://openaccess-cdn.clevelandart.org/1916.1032/1916.1032_web.jpg"
         },
         {
           "role": "landscape",
@@ -5449,7 +5449,7 @@
         ],
         "styleBlock": "Full-bleed 19th-century oil painting on primed woven linen extending edge-to-edge to all four borders with zero margin, zero parchment frame, and zero vignette. Forms are sculpted by broad directional hog-bristle strokes, temperature shifts, and 60% unified umber shadow grouping with zero dark contour outlines. Lost edges dissolve into shadow while crisp brushwork concentrates solely on the focal plane. Gritty painterly realism rendered with heavy oil-impasto shadows, weathered stone, soot-stained iron, and cool blue gaslight contrasting warm amber hearth glow. Atmospheric",
         "anchorAssetKeys": [
-          "guides/gardens-of-the-moon/v2.3/plates/style-anchor.webp"
+          "guides/gardens-of-the-moon/v2.4/plates/style-anchor.webp"
         ]
       },
       {
@@ -5549,8 +5549,8 @@
         "anchorAssetKeys": []
       }
     ],
-    "styleAnchorAssetKey": "guides/gardens-of-the-moon/v2.3/plates/style-anchor.webp",
-    "styleAnchorThumbKey": "guides/gardens-of-the-moon/v2.3/plates/style-anchor.thumb.webp",
+    "styleAnchorAssetKey": "guides/gardens-of-the-moon/v2.4/plates/style-anchor.webp",
+    "styleAnchorThumbKey": "guides/gardens-of-the-moon/v2.4/plates/style-anchor.thumb.webp",
     "dossiers": [
       {
         "entityId": "ganoes-stabro-paran",
@@ -5599,10 +5599,10 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Ganoes Stabro Paran, a lean young Malazan captain in weathered dark iron half-plate over oiled leather, crimson sash muted with dust, gripping a rust-red Otataral longsword, alert stoic expression, neutral slate backdrop, directional oil-painterly rim light.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-ganoes-stabro-paran.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-ganoes-stabro-paran.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-ganoes-stabro-paran.eink.jpg",
-        "qaScore": 0.92
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-ganoes-stabro-paran.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-ganoes-stabro-paran.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-ganoes-stabro-paran.eink.jpg",
+        "qaScore": 0.953
       },
       {
         "entityId": "sergeant-whiskeyjack",
@@ -5650,10 +5650,10 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Sergeant Whiskeyjack, a weathered veteran soldier in scarred iron plate and a salt-stained wool cloak, iron-grey beard, steady weary eyes, resting a hand on a worn campaign sword hilt, muted slate background.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-sergeant-whiskeyjack.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-sergeant-whiskeyjack.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-sergeant-whiskeyjack.eink.jpg",
-        "qaScore": 0.92
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-sergeant-whiskeyjack.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-sergeant-whiskeyjack.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-sergeant-whiskeyjack.eink.jpg",
+        "qaScore": 0.939
       },
       {
         "entityId": "tattersail",
@@ -5694,10 +5694,10 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Tattersail, a heavyset woman mage in dark soot-stained wool robes belted with brass pouches, holding a single lacquered wooden Deck of Dragons card glowing faintly amber, resolute expression, dark moody studio backdrop.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-tattersail.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-tattersail.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-tattersail.eink.jpg",
-        "qaScore": 0.92
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-tattersail.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-tattersail.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-tattersail.eink.jpg",
+        "qaScore": 0.971
       },
       {
         "entityId": "adjunct-lorn",
@@ -5738,10 +5738,10 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Adjunct Lorn, a disciplined woman in tailored matte-black Imperial armor and a severe dark cloak, drawing a distinctive rust-red Otataral longsword, cold focused gaze, neutral dark grey backdrop.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-adjunct-lorn.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-adjunct-lorn.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-adjunct-lorn.eink.jpg",
-        "qaScore": 0.92
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-adjunct-lorn.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-adjunct-lorn.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-adjunct-lorn.eink.jpg",
+        "qaScore": 0.946
       },
       {
         "entityId": "kruppe",
@@ -5771,10 +5771,10 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Kruppe, a short rotund man with a knowing smile, layered worn crimson and ochre velvet waistcoat, soft linen scarf, holding a sugar-dusted pastry delicately in one hand, warm amber tavern rim light against shadow.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-kruppe.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-kruppe.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-kruppe.eink.jpg",
-        "qaScore": 0.92
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-kruppe.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-kruppe.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-kruppe.eink.jpg",
+        "qaScore": 0.968
       },
       {
         "entityId": "crokus-younghand",
@@ -5814,10 +5814,10 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Crokus Younghand, a slender seventeen-year-old street thief in a patched grey wool tunic and soft leather boots, coiled rope at his belt, tossing a small gleaming gold coin with nervous wonder, cool blue night rim light.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-crokus-younghand.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-crokus-younghand.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-crokus-younghand.eink.jpg",
-        "qaScore": 0.92
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-crokus-younghand.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-crokus-younghand.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-crokus-younghand.eink.jpg",
+        "qaScore": 0.964
       },
       {
         "entityId": "sorry-apsalar",
@@ -5847,10 +5847,10 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Sorry, a slight young woman with dark tied-back hair wearing worn oversized Imperial leather armor, coiled in quiet deadly stillness, faint glint of a hidden dagger, cool shadowed slate backdrop.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-sorry-apsalar.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-sorry-apsalar.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-sorry-apsalar.eink.jpg",
-        "qaScore": 0.92
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-sorry-apsalar.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-sorry-apsalar.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-sorry-apsalar.eink.jpg",
+        "qaScore": 0.965
       },
       {
         "entityId": "anomander-rake",
@@ -5894,10 +5894,10 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Anomander Rake, a towering seven-foot-tall dark-skinned Tiste Andii nobleman with long silver hair, weathered matte-black armor and tattered midnight cloak, gripping the colossal black two-handed greatsword Dragnipur, faint silver-blue moonlight rim.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-anomander-rake.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-anomander-rake.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-anomander-rake.eink.jpg",
-        "qaScore": 0.92
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-anomander-rake.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-anomander-rake.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-anomander-rake.eink.jpg",
+        "qaScore": 0.944
       },
       {
         "entityId": "moons-spawn",
@@ -5926,9 +5926,9 @@
           }
         ],
         "referencePromptSpec": "Wide architectural study of Moon's Spawn, a massive jagged black basalt fortress floating silently above low storm clouds, scarred stone bastions, minuscule distant pinpoints of cold amber light, dramatic overcast sky.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-moons-spawn.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-moons-spawn.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-moons-spawn.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-moons-spawn.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-moons-spawn.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-moons-spawn.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -5958,9 +5958,9 @@
           }
         ],
         "referencePromptSpec": "Panoramic architectural view of Darujhistan at twilight, tiered stone domes and slate rooftops cascading toward the dark waters of Lake Azur, thousands of steady blue gaslight lanterns glowing across winding streets, moody atmospheric mist.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-darujhistan.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-darujhistan.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-darujhistan.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-darujhistan.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-darujhistan.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-darujhistan.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -5991,9 +5991,9 @@
           }
         ],
         "referencePromptSpec": "Architectural plate of K'rul's Belfry at night, a tall weathered stone bell tower rising from a deserted mossy courtyard, crooked iron arches, distant blue gaslight haze over surrounding Darujhistan rooftops.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-kruls-belfry.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-kruls-belfry.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-kruls-belfry.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-kruls-belfry.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-kruls-belfry.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-kruls-belfry.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -6024,9 +6024,9 @@
           }
         ],
         "referencePromptSpec": "Landscape plate of Raest's Barrow in the barren Gadrobi Hills, a sunken earthen mound crowned with a massive fractured basalt slab, pale frost creeping across dry windblown scrub under a leaden dawn sky.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-raests-barrow.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-raests-barrow.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-raests-barrow.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-raests-barrow.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-raests-barrow.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/master-raests-barrow.eink.jpg",
         "qaScore": 0.92
       }
     ],
@@ -6173,24 +6173,24 @@
         "name": "Bridgeburners Ninth Squad Sigil",
         "factionOrConcept": "The Bridgeburners",
         "blazonSpec": "A charred stone bridge arch wreathed in dull ember-red flame stamped on a circle of blackened iron",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/heraldry-heraldry-bridgeburners.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/heraldry-heraldry-bridgeburners.eink.jpg"
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/heraldry-heraldry-bridgeburners.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/heraldry-heraldry-bridgeburners.eink.jpg"
       },
       {
         "id": "heraldry-malazan-claw",
         "name": "Malazan Imperial Claw",
         "factionOrConcept": "The Malazan Empire",
         "blazonSpec": "A stark crimson talon grasping a pale blue globe set on a field of storm-grey iron",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/heraldry-heraldry-malazan-claw.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/heraldry-heraldry-malazan-claw.eink.jpg"
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/heraldry-heraldry-malazan-claw.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/heraldry-heraldry-malazan-claw.eink.jpg"
       },
       {
         "id": "heraldry-oponn-coin",
         "name": "Oponn's Two-Headed Coin",
         "factionOrConcept": "Oponn (Ascendants of Chance)",
         "blazonSpec": "A heavy tarnished gold disc stamped with twin mirrored laughing-and-weeping faces worn smooth at the rim",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/heraldry-heraldry-oponn-coin.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/heraldry-heraldry-oponn-coin.eink.jpg"
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/heraldry-heraldry-oponn-coin.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/heraldry-heraldry-oponn-coin.eink.jpg"
       }
     ],
     "atlasMaps": [
@@ -6199,8 +6199,8 @@
         "title": "Northern Genabackis & Darujhistan",
         "region": "Genabackis",
         "caption": "Regional relief map covering Pale, the Rhivi Plain, Lake Azur, Darujhistan, and the Gadrobi Hills.",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/atlas-map-northern-genabackis.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/atlas-map-northern-genabackis.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.4/plates/atlas-map-northern-genabackis.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.4/plates/atlas-map-northern-genabackis.eink.jpg",
         "labels": [
           {
             "id": "lbl-pale",
@@ -6254,8 +6254,8 @@
       }
     ],
     "totalPlatesGenerated": 30,
-    "totalRegenerations": 9,
-    "estimatedIllustrationCostUsd": 2.562
+    "totalRegenerations": 1,
+    "estimatedIllustrationCostUsd": 2.186
   },
   "verification": {
     "expectedChapters": 26,
@@ -6275,7 +6275,7 @@
       "apiCalls": 16,
       "durationSec": 235.5,
       "pass1InputTokens": 299623,
-      "estimatedCostUsd": 4.8901,
+      "estimatedCostUsd": 4.5144,
       "architecture": "single-context",
       "passBreakdown": [
         {
@@ -6409,8 +6409,8 @@
           "costUsd": 0.0955
         }
       ],
-      "illustrationCostUsd": 2.562,
-      "decisionQaCostUsd": 0.00902
+      "illustrationCostUsd": 2.186,
+      "decisionQaCostUsd": 0.00931
     },
     "wikiGrounding": {
       "wikiName": "Malazan Wiki",

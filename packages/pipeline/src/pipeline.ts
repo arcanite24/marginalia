@@ -60,7 +60,7 @@ import { detectWikiProfile } from "./wiki/profiles.ts";
 export type PipelineThinkingLevel = "low" | "medium" | "high";
 export type PipelineArchitectureMode = "auto" | PipelineArchitecture;
 
-export const PIPELINE_VERSION = "v2.3";
+export const PIPELINE_VERSION = "v2.4";
 export const DEFAULT_PRESET: GuidePreset = "balanced";
 export const DEFAULT_GUIDE_MODEL = process.env.BOOK_GUIDE_MODEL || "gemini-helium";
 export const DEFAULT_CONTEXT_MODEL = process.env.BOOK_GUIDE_CONTEXT_MODEL || "gemini-helium";
@@ -162,6 +162,7 @@ export interface PipelineOptions {
   imageSize?: Nb3ImageSize;
   decisionModel?: string;
   stylePackId?: StylePackId;
+  wikiCharRefs?: boolean;
   reillustrate?: boolean;
   checkpointMasters?: boolean;
   bookSlug?: string;
@@ -2300,6 +2301,10 @@ Never use em-dashes.`;
       imageSize: opts.imageSize,
       decisionModel: opts.decisionModel,
       stylePackId: opts.stylePackId,
+      sourceChapters: selectedChapters,
+      wikiProfile: wikiDetected?.profile ?? null,
+      targetBookIndex,
+      wikiCharRefs: opts.wikiCharRefs,
       reillustrate: opts.reillustrate,
       checkpointMasters: opts.checkpointMasters,
       priorSeriesState,
