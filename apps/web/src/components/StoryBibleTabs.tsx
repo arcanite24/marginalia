@@ -57,7 +57,10 @@ export default function StoryBibleTabs({
           {
             key: "visual" as const,
             label: "Visual Bible",
-            count: visualBible.dossiers.length + visualBible.atlasMaps.length,
+            count:
+              visualBible.dossiers.length +
+              visualBible.heraldryAndSymbols.length +
+              visualBible.atlasMaps.length,
           },
         ]
       : []),
@@ -331,6 +334,37 @@ export default function StoryBibleTabs({
                           )}
                         </div>
                       </article>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {visualBible.heraldryAndSymbols.length > 0 && (
+              <div className="visual-subsection">
+                <h3>Heraldry &amp; Symbols ({visualBible.heraldryAndSymbols.length})</h3>
+                <div className="visual-heraldry-grid">
+                  {visualBible.heraldryAndSymbols.map((emblem) => {
+                    const emblemSrc = resolvePlateSrc(emblem.webAssetKey, plateBaseUrl);
+                    return (
+                      <figure key={emblem.id} className="heraldry-figure">
+                        <div className="visual-plate-mat">
+                          {emblemSrc ? (
+                            <img
+                              src={emblemSrc}
+                              alt={`${emblem.name} emblem`}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          ) : (
+                            <div className="visual-plate-placeholder">Emblem specification ready</div>
+                          )}
+                        </div>
+                        <figcaption className="heraldry-caption">
+                          <strong>{emblem.name}</strong>
+                          <div className="table-sub">{emblem.factionOrConcept}</div>
+                        </figcaption>
+                      </figure>
                     );
                   })}
                 </div>

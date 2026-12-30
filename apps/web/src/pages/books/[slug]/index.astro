@@ -55,8 +55,14 @@ const quotePct = formatPercent(entry.revision.quotesVerified, entry.revision.quo
               <polygon points="2,1 11,6 2,11" />
             </svg>
           </a>
-          <a class="btn-outline" href={`/books/${entry.slug}/download.epub`} download>
-            <span class="btn-outline-label">Download EPUB3</span>
+          <a
+            class="btn-outline"
+            href={guide.visualBible ? `/api/epub/${entry.slug}` : `/books/${entry.slug}/download.epub`}
+            download
+          >
+            <span class="btn-outline-label">
+              {guide.visualBible ? "Download Illustrated EPUB3" : "Download EPUB3"}
+            </span>
             <span class="btn-outline-tab" aria-hidden="true">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6">
                 <path d="M6 1.5v6.5M3 5.5L6 8.5L9 5.5M2 10.5h8" />
@@ -523,6 +529,24 @@ const quotePct = formatPercent(entry.revision.quotesVerified, entry.revision.quo
     font-size: 0.9rem;
   }
 
+  .visual-heraldry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .heraldry-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .heraldry-caption {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+  }
+
   .atlas-figure {
     margin: 0;
     display: flex;
@@ -653,7 +677,8 @@ const quotePct = formatPercent(entry.revision.quotesVerified, entry.revision.quo
     .verdict-grid,
     .arc-row,
     .context-grid,
-    .visual-dossier-row {
+    .visual-dossier-row,
+    .visual-heraldry-grid {
       grid-template-columns: 1fr;
     }
   }
