@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "marginalia-web",
+  "name": "marginalia",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat"],
   "pages_build_output_dir": "./dist",
@@ -8,7 +8,7 @@
     {
       "binding": "DB",
       "database_name": "marginalia-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "07c06d6d-7848-47ec-980f-112ef445e2a2",
       "migrations_dir": "../../packages/db/migrations"
     }
   ],
