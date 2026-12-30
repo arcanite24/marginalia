@@ -17,12 +17,6 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
       - name: Check Cloudflare deployment secrets
         id: cf-check
         env:
@@ -33,8 +27,17 @@ jobs:
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping deploy: configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets to enable automatic Cloudflare Pages deploys."
+            echo "Skipping deploy: set CLOUDFLARE_API_TOKEN repository secret to enable automatic Cloudflare Pages deploys."
           fi
+      - uses: actions/checkout@v4
+        if: steps.cf-check.outputs.enabled == 'true'
+      - uses: pnpm/action-setup@v4
+        if: steps.cf-check.outputs.enabled == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.cf-check.outputs.enabled == 'true'
+        with:
+          node-version: 24
+          cache: pnpm
       - name: Install dependencies
         if: steps.cf-check.outputs.enabled == 'true'
         run: pnpm install --frozen-lockfile
