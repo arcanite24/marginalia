@@ -1,17 +1,23 @@
 ---
+import type { SpoilerAuditReport, VisualBible, WikiGroundingReport } from "@marginalia/schema";
 import { formatCompactNumber, formatPercent, formatUsd, type CatalogBookEntry } from "../lib/guides.ts";
 
 interface Props {
   bookSlug: string;
   revision: CatalogBookEntry["revision"];
   revisionCount: number;
+  wikiGrounding?: WikiGroundingReport;
+  spoilerAudit?: SpoilerAuditReport;
+  visualBible?: VisualBible;
 }
 
-const { bookSlug, revision, revisionCount } = Astro.props;
+const { bookSlug, revision, revisionCount, wikiGrounding, spoilerAudit, visualBible } = Astro.props;
 const cachePct = formatPercent(revision.cachedTokens, revision.inputTokens);
 const quotePct = formatPercent(revision.quotesVerified, revision.quotesTotal);
 const pipelineHref =
-  revision.pipelineVersion === "v2.1" || revision.pipelineVersion === "v1.0"
+  revision.pipelineVersion === "v2.2" ||
+  revision.pipelineVersion === "v2.1" ||
+  revision.pipelineVersion === "v1.0"
     ? `/pipelines/${revision.pipelineVersion}`
     : "/pipelines";
 ---
@@ -35,7 +41,10 @@ const pipelineHref =
     </div>
     <div>
       <dt>Actual API Cost</dt>
-      <dd>{formatUsd(revision.costUsd)} USD</dd>
+      <dd>
+        {formatUsd(revision.costUsd)} USD
+        {visualBible ? ` (text) + ${formatUsd(visualBible.estimatedIllustrationCostUsd)} (plates)` : ""}
+      </dd>
     </div>
     <div>
       <dt>Coverage &amp; Quotes</dt>
@@ -60,6 +69,37 @@ const pipelineHref =
         {revision.contributorHandle ? `@${revision.contributorHandle}` : "maintainer"} ({revision.sourceType})
       </dd>
     </div>
+    {wikiGrounding && (
+      <div>
+        <dt>Wiki Grounding</dt>
+        <dd>
+          {wikiGrounding.wikiName} (
+          <a href={wikiGrounding.licenseUrl} target="_blank" rel="noopener noreferrer">
+            {wikiGrounding.licenseName}
+          </a>
+          ) · ceiling: {wikiGrounding.spoilerCeilingBook} · {wikiGrounding.pagesConsulted.length} pages ·{" "}
+          {wikiGrounding.filteredSectionsCount} future sections pruned
+        </dd>
+      </div>
+    )}
+    {spoilerAudit && (
+      <div>
+        <dt>Spoiler Gate</dt>
+        <dd>
+          {spoilerAudit.model} · {spoilerAudit.checkedItems} sections checked ·{" "}
+          {spoilerAudit.flaggedItems.length} flagged ({formatUsd(spoilerAudit.costUsd)})
+        </dd>
+      </div>
+    )}
+    {visualBible && (
+      <div>
+        <dt>Visual Bible Plates</dt>
+        <dd>
+          {visualBible.model} + {visualBible.qaModel} QA · {visualBible.totalPlatesGenerated} plates (
+          {visualBible.totalRegenerations} retries)
+        </dd>
+      </div>
+    )}
   </dl>
 
   <div class="colophon-foot">

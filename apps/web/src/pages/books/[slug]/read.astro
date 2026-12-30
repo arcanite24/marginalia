@@ -197,6 +197,92 @@ const { entry, guide } = loaded;
     color: var(--ink-muted);
   }
 
+  .chapter-frontispiece {
+    margin: 0 0 28px;
+    max-width: 900px;
+  }
+
+  .chapter-plate-mat {
+    border: 1px solid var(--rule-strong);
+    background-color: var(--bg-stone);
+    padding: 10px;
+  }
+
+  .chapter-plate-mat img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  :root[data-theme="ink"] .chapter-plate-mat img {
+    filter: brightness(0.88) contrast(1.04);
+  }
+
+  .chapter-plate-caption {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  .plate-num {
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .chapter-epigraph {
+    margin: 0 0 24px;
+    max-width: 72ch;
+    padding: 14px 18px;
+    background-color: var(--bg-stone);
+    border-left: 3px solid var(--plane-gold);
+  }
+
+  .epigraph-excerpt {
+    font-style: italic;
+    margin-bottom: 6px;
+  }
+
+  .epigraph-attr {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+
+  .epigraph-meaning {
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    margin: 0;
+  }
+
+  .scenes-accordion {
+    margin-top: 18px;
+    padding: 12px 16px;
+    background-color: var(--bg-stone);
+    border: 1px solid var(--rule);
+  }
+
+  .scenes-accordion summary {
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .scenes-list {
+    margin: 12px 0 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.9rem;
+  }
+
   .quotes-stack,
   .payoff-stack {
     display: flex;
@@ -237,6 +323,7 @@ const { entry, guide } = loaded;
     font-size: 0.875rem;
   }
 
+  .delta-block h3,
   .delta-block h4 {
     font-size: 0.84rem;
     font-weight: 700;

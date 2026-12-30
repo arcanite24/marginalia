@@ -9,8 +9,21 @@ export interface D1DatabaseLike {
   prepare(query: string): D1PreparedStatement;
 }
 
+export interface R2ObjectBodyLike {
+  body: ReadableStream;
+  httpMetadata?: { contentType?: string };
+}
+
+export interface R2BucketLike {
+  get(key: string): Promise<R2ObjectBodyLike | null>;
+}
+
 export function getD1(locals: App.Locals): D1DatabaseLike | null {
   return locals.runtime?.env?.DB ?? null;
+}
+
+export function getGuidesBucket(locals: App.Locals): R2BucketLike | null {
+  return locals.runtime?.env?.GUIDES_BUCKET ?? null;
 }
 
 /**

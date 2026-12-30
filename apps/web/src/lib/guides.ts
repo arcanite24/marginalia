@@ -80,9 +80,69 @@ export interface PipelineSpec {
 
 export const PIPELINE_SPECS: PipelineSpec[] = [
   {
+    version: "v2.2",
+    name: "Skeleton Hybrid + Wiki Grounding + NB3 Visual Bible",
+    status: "active",
+    releasedAt: "2026-12-30",
+    defaultModel: "gemini-helium",
+    contextModel: "gemini-helium",
+    summary:
+      "Built for massive 350k to 450k+ word SFF epics and multi-book series (targeting Malazan Book of the Fallen). Adds automatic Two-Pass Skeleton Hybrid scaling (>250k words), structural Dramatis Personae / Epigraph / Scene-break EPUB parsing, reading-order SeriesPriorState continuity, opt-in spoiler-safe MediaWiki grounding, Gemini Decision 2 calibrated QA, and a consistent Subterranean Press-grade Visual Bible powered by Nano Banana 3.",
+    passes: [
+      {
+        title: "Pass 0: Structural EPUB & Reference Packet",
+        model: "Local Node 24",
+        detail:
+          "Separates Dramatis Personae, Glossary, Maps, and Part-divider poems into an Authoritative Reference Packet while preserving mid-chapter POV scene breaks and chapter epigraphs.",
+        color: "#111111",
+      },
+      {
+        title: "Pass 1A/1B: Skeleton Hybrid + Tiered Cast",
+        model: "gemini-helium (auto >250k words)",
+        detail:
+          "Parallel Act-aligned chunks (~100k words each) prevent Context Rot and feed split whole-book synthesis supporting 80+ tiered characters and 45 foreshadowing links.",
+        color: "#c42e20",
+      },
+      {
+        title: "Pass 1.5A: Spoiler-Safe Wiki Grounding",
+        model: "MediaWiki API + <ref> pruner",
+        detail:
+          "Opt-in book-scoped subpages, per-book section pruning (<= Book N), inline <ref> sentence filtering, CC BY-SA attribution, and 12-word n-gram hygiene.",
+        color: "#195942",
+      },
+      {
+        title: "Pass 2 + 2.5: Hindsight Batches & Decision 2 Gate",
+        model: "gemini-helium + gemini-decision-2",
+        detail:
+          "~76k cached Hindsight Root scales chapter summaries to 1,200w for 20k-word chapters, followed by zero-output-token calibrated spoiler-leak verification.",
+        color: "#1e3a8a",
+      },
+      {
+        title: "Visual Bible & Collector Plates (Optional)",
+        model: "gemini-nano-banana-3 + gemini-decision-2",
+        detail:
+          "Master Style Anchor -> Identity-Before-Drama character/location plates -> curated chapter frontispieces and unlabeled SVG-overlay maps with sharp e-ink grayscale derivatives.",
+        color: "#c28812",
+      },
+    ],
+    guardrails: [
+      "Strict reading-order spoiler boundary (upToBookIndex === N - 1) with reveal-gated aliases for continent-hopping multi-book series.",
+      "EPUB ground truth always overrides optional wiki notes; wiki categories, spoiler boxes, and future-book <ref> citations are dropped deterministically.",
+      "Visual Identity Catalogue enforces one cohesive Subterranean Press painterly style via numbered Style Anchor + Character Master inputs and STYLE_DENYLIST (no living artists).",
+      "Gemini Decision 2 calibrated multimodal QA audits both spoiler safety and visual consistency at $0.10 per 1M input tokens with zero output tokens.",
+      "Zero non-quoted em-dashes, <= 40 word fair-use quote/epigraph ceiling, and full USD receipt separation between text, QA, and plates.",
+    ],
+    changelog: [
+      "v2.2: Added Skeleton Hybrid scaling (>250k words), structural Dramatis Personae/Epigraph/Scene-break EPUB parser, SeriesPriorState continuity, spoiler-safe MediaWiki grounder, Gemini Decision 2 QA, and Nano Banana 3 Visual Bible + e-ink plates.",
+      "v2.1: Added Recency-Echo chapter boundary text (+14.6% middle-chapter summary fidelity on Mistborn), 2-step search grounding preserving all 15 web citations, and exact post-Jan 12 USD rate card accounting.",
+      "v2.0: Introduced canonical foreshadowingLedger in Pass 1, parallel 8-chapter hindsight batches, and switched default preset from gemini-4-neon to gemini-helium.",
+      "v1.0: Initial whole-book sequential baseline on gemini-4-neon.",
+    ],
+  },
+  {
     version: "v2.1",
     name: "Helium Hindsight + Recency-Echo",
-    status: "active",
+    status: "legacy",
     releasedAt: "2026-12-29",
     defaultModel: "gemini-helium",
     contextModel: "gemini-helium",

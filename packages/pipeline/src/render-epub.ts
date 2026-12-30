@@ -1,6 +1,15 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { basename, join } from "node:path";
 import JSZip from "jszip";
 import type { BookGuide, ChapterGuide, Theme } from "./schema.ts";
+
+export interface RenderEpubOptions {
+  /** Optional local directory containing rendered plates (expects `<basename(einkAssetKey)>` files). */
+  platesDir?: string;
+  /** Skip embedding chapter plates even when present (produces ultra-light text-only EPUB3). */
+  textOnly?: boolean;
+}
 
 function xmlEsc(s: string): string {
   return String(s ?? "")
@@ -107,6 +116,11 @@ blockquote {
 }
 .cover-wrap { text-align: center; margin-top: 1.5em; }
 .cover-wrap img { max-width: 90%; max-height: 85vh; }
+.plate-fig { margin: 0.9em 0 1.2em 0; text-align: center; page-break-inside: avoid; }
+.plate-fig img { max-width: 100%; height: auto; border: 1px solid #222222; }
+.plate-cap { font-family: -apple-system, Arial, sans-serif; font-size: 0.82em; color: #333333; margin-top: 0.4em; text-align: left; }
+.epigraph-box { border-left: 2px solid #555555; padding: 0.35em 0.8em; margin: 0.7em 0 1em 0; font-style: italic; }
+.scene-list { margin: 0.4em 0 1em 1.2em; }
 `;
 
 interface SpineDoc {
@@ -152,6 +166,7 @@ function renderChapterXhtml(
   ch: ChapterGuide,
   themeMap: Map<string, Theme>,
   chapterHrefById: Map<string, ChapterLinkTarget>,
+  embeddedPlateHref?: string,
 ): string {
   const themeNames = ch.themeIds.map((id) => themeMap.get(id)?.name).filter(Boolean) as string[];
   const parts: string[] = [];
@@ -161,10 +176,33 @@ function renderChapterXhtml(
   parts.push(
     `<div class="meta"><strong>POV:</strong> ${xmlEsc(ch.povCharacters.join(", ") || "Narrator")} &#183; <strong>Setting:</strong> ${xmlEsc(ch.setting)}${themeNames.length ? ` &#183; <strong>Themes:</strong> ${xmlEsc(themeNames.join(", "))}` : ""}</div>`,
   );
+
+  if (embeddedPlateHref && ch.plate) {
+    parts.push(
+      `<figure class="plate-fig"><img src="${xmlEsc(embeddedPlateHref)}" alt="${xmlEsc(ch.plate.caption)}"/><figcaption class="plate-cap"><strong>${xmlEsc(ch.plate.plateNumber)}.</strong> ${xmlEsc(ch.plate.caption)}</figcaption></figure>`,
+    );
+  }
+
+  if (ch.epigraph) {
+    parts.push(
+      `<div class="epigraph-box">${ch.epigraph.excerpt ? `<p>"${xmlEsc(ch.epigraph.excerpt)}"</p>` : ""}${ch.epigraph.attribution ? `<div class="quote-src">${xmlEsc(ch.epigraph.attribution)}</div>` : ""}<div class="quote-src"><strong>Epigraph note:</strong> ${xmlEsc(ch.epigraph.thematicMeaning)}</div></div>`,
+    );
+  }
+
   parts.push(`<div class="beat">${xmlEsc(ch.oneLineBeat)}</div>`);
 
   parts.push(`<h2>Plot &amp; POV Summary</h2>`);
   parts.push(toParagraphs(ch.summary));
+
+  if (ch.scenes && ch.scenes.length > 1) {
+    parts.push(`<h3>Scene-by-Scene Breakdown</h3><ol class="scene-list">`);
+    for (const sc of ch.scenes) {
+      parts.push(
+        `<li><strong>${xmlEsc(sc.povCharacter)}</strong> (${xmlEsc(sc.setting)}): ${xmlEsc(sc.beatSummary)}</li>`,
+      );
+    }
+    parts.push(`</ol>`);
+  }
 
   parts.push(`<div class="callout"><div class="callout-title">Literary Analysis &amp; Whole-Book Hindsight</div>`);
   parts.push(toParagraphs(ch.analysis));
@@ -212,7 +250,7 @@ function renderChapterXhtml(
 /**
  * Exports a canonical BookGuide into a valid, e-ink-friendly EPUB3 archive (with EPUB2 NCX fallback).
  */
-export async function renderGuideEpub(guide: BookGuide): Promise<Buffer> {
+export async function renderGuideEpub(guide: BookGuide, opts: RenderEpubOptions = {}): Promise<Buffer> {
   const zip = new JSZip();
   const bookUuid = `urn:uuid:${randomUUID()}`;
   const guideTitle = `${guide.meta.title}: In-Depth Study Guide`;
@@ -225,6 +263,7 @@ export async function renderGuideEpub(guide: BookGuide): Promise<Buffer> {
     }),
   );
   const cover = parseCoverDataUrl(guide.meta.coverDataUrl);
+  const embeddedImages: Array<{ id: string; href: string; mediaType: string }> = [];
 
   // EPUB spec requires uncompressed mimetype as the very first entry.
   zip.file("mimetype", "application/epub+zip", { compression: "STORE" });
@@ -355,14 +394,32 @@ export async function renderGuideEpub(guide: BookGuide): Promise<Buffer> {
   ].join("\n");
   docs.push({ id: "bible", href: "story-bible.xhtml", title: "Story Bible & Worldbuilding", content: xhtmlDoc("Story Bible", bibleBody) });
 
-  // Individual chapter XHTML files
+  // Individual chapter XHTML files (embedding optional e-ink grayscale plates when available locally)
   for (const ch of guide.chapters) {
     const id = `chap-${String(ch.index).padStart(3, "0")}`;
+    let plateHref: string | undefined;
+    if (!opts.textOnly && opts.platesDir && ch.plate) {
+      const key = ch.plate.einkAssetKey ?? ch.plate.webAssetKey;
+      const fname = basename(key);
+      try {
+        const bytes = await readFile(join(opts.platesDir, fname));
+        plateHref = `plates/${fname}`;
+        const mediaType = fname.endsWith(".png")
+          ? "image/png"
+          : fname.endsWith(".webp")
+            ? "image/webp"
+            : "image/jpeg";
+        zip.file(`OEBPS/${plateHref}`, bytes);
+        embeddedImages.push({ id: `img-${id}`, href: plateHref, mediaType });
+      } catch {
+        // Plate file not present locally; render text cleanly without broken image link
+      }
+    }
     docs.push({
       id,
       href: `${id}.xhtml`,
       title: `${ch.index}. ${ch.title}`,
-      content: renderChapterXhtml(ch, themeMap, chapterHrefById),
+      content: renderChapterXhtml(ch, themeMap, chapterHrefById, plateHref),
     });
   }
 
@@ -458,6 +515,9 @@ ${ncxPoints}
     ...(cover
       ? [`    <item id="cover-image" href="cover.${cover.ext}" media-type="${xmlEsc(cover.mime)}" properties="cover-image"/>`]
       : []),
+    ...embeddedImages.map(
+      (img) => `    <item id="${xmlEsc(img.id)}" href="${xmlEsc(img.href)}" media-type="${xmlEsc(img.mediaType)}"/>`,
+    ),
     ...docs.map((d) => `    <item id="${xmlEsc(d.id)}" href="${xmlEsc(d.href)}" media-type="application/xhtml+xml"/>`),
   ].join("\n");
 

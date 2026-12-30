@@ -5,6 +5,7 @@ declare namespace App {
     runtime?: {
       env?: {
         DB?: import("./lib/cloudflare.ts").D1DatabaseLike;
+        GUIDES_BUCKET?: import("./lib/cloudflare.ts").R2BucketLike;
       };
     };
   }

@@ -3,6 +3,23 @@ import { basename, posix } from "node:path";
 import { XMLParser } from "fast-xml-parser";
 import JSZip from "jszip";
 
+export const SFF_TOKENS_PER_WORD = 1.42;
+
+export type SectionKind =
+  | "narrative"
+  | "dramatis_personae"
+  | "glossary"
+  | "appendix"
+  | "epigraph_page"
+  | "map"
+  | "part_divider"
+  | "front_back_matter";
+
+export interface ExtractedEpigraph {
+  text: string;
+  attribution: string | null;
+}
+
 export interface ParsedChapter {
   id: string;
   index: number;
@@ -14,6 +31,18 @@ export interface ParsedChapter {
   estimatedTokens: number;
   isMatter: boolean;
   matterReason: string | null;
+  sectionKind: SectionKind;
+  sceneCount: number;
+  scenes: string[];
+  epigraph: ExtractedEpigraph | null;
+}
+
+export interface ParsedReferenceMatter {
+  dramatisPersonaeText: string | null;
+  glossaryText: string | null;
+  appendixTexts: Array<{ title: string; text: string }>;
+  bookEpigraphs: Array<{ title: string; text: string }>;
+  mapsListed: string[];
 }
 
 export interface ParsedBook {
@@ -26,6 +55,7 @@ export interface ParsedBook {
   sourceFilename: string;
   cover: { bytes: Uint8Array; mimeType: string } | null;
   chapters: ParsedChapter[];
+  referenceMatter: ParsedReferenceMatter;
   totalWords: number;
   narrativeWords: number;
   estimatedNarrativeTokens: number;
@@ -69,11 +99,11 @@ function decodeEntities(text: string): string {
     .replace(/&gt;/gi, ">")
     .replace(/&quot;/gi, '"')
     .replace(/&apos;|&#39;/gi, "'")
-    .replace(/&mdash;/gi, " -- ")
-    .replace(/&ndash;/gi, "-")
-    .replace(/&hellip;/gi, "...")
-    .replace(/&lsquo;|&rsquo;/gi, "'")
-    .replace(/&ldquo;|&rdquo;/gi, '"')
+    .replace(/&mdash;|&#8212;|&#x2014;/gi, "\u2014")
+    .replace(/&ndash;|&#8211;|&#x2013;/gi, "-")
+    .replace(/&hellip;|&#8230;/gi, "...")
+    .replace(/&lsquo;|&rsquo;|&#8216;|&#8217;/gi, "'")
+    .replace(/&ldquo;|&rdquo;|&#8220;|&#8221;/gi, '"')
     .replace(/&#(\d+);/g, (_, n) => {
       const code = Number(n);
       return Number.isFinite(code) ? String.fromCodePoint(code) : "";
@@ -84,6 +114,12 @@ function decodeEntities(text: string): string {
     });
 }
 
+const SCENE_BREAK_MARKER = "\n\n* * *\n\n";
+
+/**
+ * Converts chapter XHTML to clean plain text while preserving mid-chapter POV scene breaks
+ * (including `<hr>`, CSS spacer/ornament paragraphs, empty `&nbsp;` breaks, and ornament images).
+ */
 export function htmlToCleanText(html: string): string {
   const bodyMatch = /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(html);
   const body = bodyMatch ? bodyMatch[1]! : html;
@@ -93,9 +129,20 @@ export function htmlToCleanText(html: string): string {
     .replace(/<style\b[\s\S]*?<\/style>/gi, "")
     .replace(/<svg\b[\s\S]*?<\/svg>/gi, "")
     .replace(/<!--[\s\S]*?-->/g, "")
+    // Explicit scene-break divs/paragraphs (CSS class-based, ornament images, or blank &nbsp; spacers)
+    .replace(
+      /<(p|div)\b[^>]*class=["'][^"']*\b(spacebreak|scenebreak|scene-break|ornament|asterism|section-break|break|sep|divider|tx1-break)\b[^"']*["'][^>]*>[\s\S]*?<\/\1>/gi,
+      SCENE_BREAK_MARKER,
+    )
+    .replace(
+      /<(p|div)\b[^>]*>\s*(?:&nbsp;|&#160;|\*\s*\*\s*\*|\u2022\s*\u2022\s*\u2022|\u2766|\u2042|<img\b[^>]*\/?>)\s*<\/\1>/gi,
+      SCENE_BREAK_MARKER,
+    )
+    .replace(/<\s*hr\b[^>]*>/gi, SCENE_BREAK_MARKER)
     .replace(/<\s*br\s*\/?>/gi, "\n")
+    // Keep verse lines tight rather than turning every poem line into a blank-line paragraph
+    .replace(/<\/\s*(p|div)\s*>(?=\s*<(?:p|div)\b[^>]*class=["'][^"']*\b(?:verse|poem|line|epigraph|poetry|stanza)\b)/gi, "\n")
     .replace(/<\/\s*(p|div|li|h[1-6]|blockquote|section|article|tr|dd|dt)\s*>/gi, "\n\n")
-    .replace(/<\s*hr\b[^>]*>/gi, "\n\n* * *\n\n")
     .replace(/<[^>]+>/g, "");
 
   return decodeEntities(cleaned)
@@ -103,8 +150,71 @@ export function htmlToCleanText(html: string): string {
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n[ \t]+/g, "\n")
     .replace(/[ \t]{2,}/g, " ")
+    // Collapse duplicate adjacent scene-break markers
+    .replace(/(?:\n*\* \* \*\n*){2,}/g, SCENE_BREAK_MARKER)
     .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .replace(/^(?:\* \* \*\s*)+/, "")
+    .replace(/(?:\s*\* \* \*)+$/, "")
     .trim();
+}
+
+/**
+ * Extracts a chapter-opening epigraph block (common in Malazan, Dune, Mistborn, Stormlight)
+ * when explicitly marked in HTML (`blockquote`, `class="epigraph"`, `class="verse"`, or `<cite>`).
+ */
+export function extractOpeningEpigraph(html: string): ExtractedEpigraph | null {
+  const bodyMatch = /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(html);
+  const body = (bodyMatch ? bodyMatch[1]! : html)
+    .replace(/<script\b[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, "");
+
+  // Inspect only the opening ~4500 chars after any initial chapter heading so mid-chapter quotes aren't misread
+  const headWindow = body.slice(0, 4500);
+  const epMatch =
+    /<(blockquote|div|section)\b[^>]*class=["'][^"']*\b(epigraph|epig|poem|verse|chapter-epigraph|quote-head)\b[^"']*["'][^>]*>([\s\S]*?)<\/\1>/i.exec(
+      headWindow,
+    ) ??
+    /<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/i.exec(headWindow);
+
+  if (!epMatch) return null;
+
+  const fullMatchIdx = epMatch.index;
+  const beforeHtml = headWindow.slice(0, fullMatchIdx);
+  // Strip headings from prefix; if substantial narrative prose already appeared before the blockquote, skip
+  const prefixNoHeadings = beforeHtml.replace(/<h[1-6]\b[\s\S]*?<\/h[1-6]>/gi, "");
+  const prefixWords = countWords(htmlToCleanText(prefixNoHeadings));
+  if (prefixWords > 45) return null;
+
+  const innerHtml = epMatch[3] ?? epMatch[1] ?? "";
+  let attribution: string | null = null;
+  const citeMatch =
+    /<cite\b[^>]*>([\s\S]*?)<\/cite>/i.exec(innerHtml) ??
+    /<(?:p|div|span)\b[^>]*class=["'][^"']*\b(attribution|attrib|source|author|epigraph-source|epig-src|right)\b[^"']*["'][^>]*>([\s\S]*?)<\/(?:p|div|span)>/i.exec(
+      innerHtml,
+    );
+  let bodyPart = innerHtml;
+  if (citeMatch) {
+    attribution = decodeEntities((citeMatch[2] ?? citeMatch[1] ?? "").replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    bodyPart = innerHtml.replace(citeMatch[0], "");
+  }
+
+  const epText = htmlToCleanText(bodyPart);
+  const wc = countWords(epText);
+  if (wc < 2 || wc > 450) return null;
+
+  return { text: epText, attribution: attribution || null };
+}
+
+/** Splits cleaned chapter text into individual POV/scene segments along `* * *` markers. */
+export function splitScenes(text: string): string[] {
+  const raw = text
+    .split(/\n\s*\*\s*\*\s*\*\s*\n/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+  return raw.length > 0 ? raw : text.trim() ? [text.trim()] : [];
 }
 
 function extractFirstHeading(html: string): string | null {
@@ -171,14 +281,12 @@ function parseNcxToc(ncxXml: string, ncxDir: string): TocEntry[] {
 }
 
 function parseNavXhtmlToc(navHtml: string, navDir: string): TocEntry[] {
-  // Isolate <nav ... epub:type="toc" ...> or first <nav>
   const tocNavMatch =
     /<nav\b[^>]*epub:type=["'][^"']*\btoc\b[^"']*["'][^>]*>([\s\S]*?)<\/nav>/i.exec(navHtml) ??
     /<nav\b[^>]*>([\s\S]*?)<\/nav>/i.exec(navHtml);
   if (!tocNavMatch) return [];
   const navBody = tocNavMatch[1]!;
 
-  // Lightweight stack parser for nested <ol> / <li> / <a>|<span>
   const entries: TocEntry[] = [];
   const tokenRe = /<(\/?)(ol|li|a|span)\b([^>]*)>|([^<]+)/gi;
   const partStack: string[] = [];
@@ -240,38 +348,93 @@ function parseNavXhtmlToc(navHtml: string, navDir: string): TocEntry[] {
   return entries.map((e) => ({ ...e, part: e.part || null }));
 }
 
-const MATTER_PATTERNS: Array<{ re: RegExp; reason: string }> = [
-  { re: /^(cover|front\s*cover|back\s*cover)$/i, reason: "cover" },
-  { re: /^(half\s*)?title(\s*page)?$/i, reason: "title page" },
-  { re: /^copyright(\s+(page|notice|information|info|statement))?$/i, reason: "copyright" },
-  { re: /^(table\s+of\s+)?contents$|^toc$/i, reason: "table of contents" },
-  { re: /^dedication$/i, reason: "dedication" },
-  { re: /^acknowledg(e)?ments?$/i, reason: "acknowledgments" },
-  { re: /^about\s+the\s+author/i, reason: "about the author" },
-  { re: /^also\s+by\b|^other\s+books\s+by\b|^books\s+by\b/i, reason: "bibliography/promo" },
-  { re: /^colophon$/i, reason: "colophon" },
-  { re: /^(illustration|illustrations|map|maps|frontispiece|artwork|list\s+of\s+illustrations)$/i, reason: "illustration/map" },
-  { re: /^(sneak\s+peek|preview|excerpt\s+from|teaser|newsletter|sign\s+up|advertisement|praise\s+for)/i, reason: "promotional/preview" },
-  { re: /^(credits|permissions|imprint|legal|publisher'?s?\s+note)$/i, reason: "legal/credits" },
+const MATTER_PATTERNS: Array<{ re: RegExp; reason: string; kind: SectionKind }> = [
+  { re: /^(cover|front\s*cover|back\s*cover)$/i, reason: "cover", kind: "front_back_matter" },
+  { re: /^(half\s*)?title(\s*page)?$/i, reason: "title page", kind: "front_back_matter" },
+  { re: /^copyright(\s+(page|notice|information|info|statement))?$/i, reason: "copyright", kind: "front_back_matter" },
+  { re: /^(table\s+of\s+)?contents$|^toc$/i, reason: "table of contents", kind: "front_back_matter" },
+  { re: /^dedication$/i, reason: "dedication", kind: "front_back_matter" },
+  { re: /^acknowledg(e)?ments?$/i, reason: "acknowledgments", kind: "front_back_matter" },
+  { re: /^about\s+the\s+author/i, reason: "about the author", kind: "front_back_matter" },
+  { re: /^also\s+by\b|^other\s+books\s+by\b|^books\s+by\b/i, reason: "bibliography/promo", kind: "front_back_matter" },
+  { re: /^colophon$/i, reason: "colophon", kind: "front_back_matter" },
+  {
+    re: /^(dramatis\s+personae|cast\s+of\s+characters|list\s+of\s+characters|characters)$/i,
+    reason: "dramatis personae (reference packet)",
+    kind: "dramatis_personae",
+  },
+  {
+    re: /^(glossary|glossary\s+of\s+terms|lexicon|terminology|pronunciation\s+guide)$/i,
+    reason: "glossary (reference packet)",
+    kind: "glossary",
+  },
+  {
+    re: /^(ars\s+arcanum|appendix(\s+[a-z0-9]+)?|appendices|chronology|timeline\s+of\s+events)$/i,
+    reason: "appendix (reference packet)",
+    kind: "appendix",
+  },
+  {
+    re: /^(epigraph|opening\s+poem|preface\s+poem)$/i,
+    reason: "book epigraph page",
+    kind: "epigraph_page",
+  },
+  {
+    re: /^(illustration|illustrations|map|maps|map\s+of\b.+|frontispiece|artwork|list\s+of\s+illustrations|cartography)/i,
+    reason: "illustration/map",
+    kind: "map",
+  },
+  {
+    re: /^(sneak\s+peek|preview|excerpt\s+from|teaser|newsletter|sign\s+up|advertisement|praise\s+for)/i,
+    reason: "promotional/preview",
+    kind: "front_back_matter",
+  },
+  { re: /^(credits|permissions|imprint|legal|publisher'?s?\s+note)$/i, reason: "legal/credits", kind: "front_back_matter" },
 ];
 
-const MATTER_HREF_RE = /(?:^|\/)(cover|cubierta|title|titulo|portada|halftitle|copyright|copy|info|sinopsis|toc|nav|contents|dedication|dedicatoria|epigraph|ack|acknowledg|about|author|autor|alsoby|promo|colophon|adcard|praise|excerpt|frontmatter|backmatter)[._\-\d]*\.x?html?$/i;
+const MATTER_HREF_RE =
+  /(?:^|\/)(cover|cubierta|title|titulo|portada|halftitle|copyright|copy|info|sinopsis|toc|nav|contents|dedication|dedicatoria|ack|acknowledg|about|author|autor|alsoby|promo|colophon|adcard|praise|excerpt|frontmatter|backmatter)[._\-\d]*\.x?html?$/i;
 
-function classifyMatter(title: string, href: string, wordCount: number): { isMatter: boolean; reason: string | null } {
+const DRAMATIS_HREF_RE = /(?:^|\/)(dramatis|cast|characters)[._\-\d]*\.x?html?$/i;
+const GLOSSARY_HREF_RE = /(?:^|\/)(glossary|lexicon)[._\-\d]*\.x?html?$/i;
+const EPIGRAPH_HREF_RE = /(?:^|\/)(epigraph|epig)[._\-\d]*\.x?html?$/i;
+const MAP_HREF_RE = /(?:^|\/)(map|maps|atlas)[._\-\d]*\.x?html?$/i;
+
+function classifySection(
+  title: string,
+  href: string,
+  wordCount: number,
+  rawHtml: string,
+): { isMatter: boolean; reason: string | null; kind: SectionKind } {
   const cleanTitle = title.trim();
-  for (const { re, reason } of MATTER_PATTERNS) {
-    if (re.test(cleanTitle)) return { isMatter: true, reason };
+  for (const { re, reason, kind } of MATTER_PATTERNS) {
+    if (re.test(cleanTitle)) return { isMatter: true, reason, kind };
+  }
+  if (DRAMATIS_HREF_RE.test(href)) {
+    return { isMatter: true, reason: "dramatis personae (reference packet)", kind: "dramatis_personae" };
+  }
+  if (GLOSSARY_HREF_RE.test(href)) {
+    return { isMatter: true, reason: "glossary (reference packet)", kind: "glossary" };
+  }
+  if (EPIGRAPH_HREF_RE.test(href) && wordCount < 600) {
+    return { isMatter: true, reason: "book epigraph page", kind: "epigraph_page" };
+  }
+  if (MAP_HREF_RE.test(href) && wordCount < 300) {
+    return { isMatter: true, reason: "illustration/map", kind: "map" };
   }
   if (wordCount === 0) {
-    return { isMatter: true, reason: "empty page" };
+    // Check if an image-only page is a map via alt text or image src
+    if (/<(?:img|svg)\b[^>]*(?:map|atlas|genabackis|continent|city|realm)/i.test(rawHtml)) {
+      return { isMatter: true, reason: "image-only map", kind: "map" };
+    }
+    return { isMatter: true, reason: "empty page", kind: "front_back_matter" };
   }
   if (MATTER_HREF_RE.test(href) && wordCount < 900) {
-    return { isMatter: true, reason: "front/back matter filename" };
+    return { isMatter: true, reason: "front/back matter filename", kind: "front_back_matter" };
   }
   if (wordCount < 60 && !/^(prologue|epilogue|interlude|chapter|part|book|act|letter|appendix)/i.test(cleanTitle)) {
-    return { isMatter: true, reason: "short non-narrative page (<60 words)" };
+    return { isMatter: true, reason: "short non-narrative page (<60 words)", kind: "front_back_matter" };
   }
-  return { isMatter: false, reason: null };
+  return { isMatter: false, reason: null, kind: "narrative" };
 }
 
 function calibreSplitStem(filePath: string): string | null {
@@ -279,8 +442,17 @@ function calibreSplitStem(filePath: string): string | null {
   return m ? m[1]!.toLowerCase() : null;
 }
 
-function isPartDividerHeading(title: string, wordCount: number): boolean {
-  return wordCount < 60 && /^(part|book|act|section)\b/i.test(title.trim());
+/**
+ * Recognizes Part / Book / Act divider pages, including Malazan's internal "Book One: Pale"
+ * dividers that carry a 60 to 300 word opening poem epigraph.
+ */
+function isPartDividerHeading(title: string, wordCount: number, hasEpigraph: boolean): boolean {
+  const clean = title.trim();
+  if (!/^(part|book|act|section)\b/i.test(clean)) return false;
+  if (wordCount < 60) return true;
+  // Malazan-style Book divider with poem epigraph (no narrative prose body)
+  if (wordCount <= 320 && hasEpigraph) return true;
+  return false;
 }
 
 function scoreSplitTitle(title: string, fromToc: boolean): number {
@@ -289,7 +461,7 @@ function scoreSplitTitle(title: string, fromToc: boolean): number {
   let score = 0;
   if (/\.(x?html?|xml)$/i.test(t)) score -= 100;
   if (/^\d+$|^[ivxlcdm]+$/i.test(t)) score -= 20;
-  if (/^(prologue|epilogue|interlude|chapter|part|book|act|section|appendix|ars\s+arcanum)\b/i.test(t)) {
+  if (/^(prologue|epilogue|interlude|chapter|part|book|act|section|appendix|ars\s+arcanum|dramatis|glossary)\b/i.test(t)) {
     score += 40;
   }
   if (fromToc) score += 20;
@@ -413,7 +585,6 @@ export async function parseEpub(filePath: string): Promise<ParsedBook> {
     });
   }
 
-  // Cover extraction
   let cover: { bytes: Uint8Array; mimeType: string } | null = null;
   const coverItem =
     [...manifest.values()].find((m) => m.properties.split(/\s+/).includes("cover-image")) ??
@@ -457,14 +628,15 @@ export async function parseEpub(filePath: string): Promise<ParsedBook> {
     else tocByPath.set(entry.path, [entry]);
   }
 
-  // --- Walk spine in reading order, then merge consecutive Calibre _split_N chapters ---
   interface RawSpineSection {
     path: string;
     href: string;
     title: string;
     titleCandidates: Array<{ title: string; fromToc: boolean }>;
     tocPart: string | null;
+    rawHtml: string;
     text: string;
+    epigraph: ExtractedEpigraph | null;
     wordCount: number;
     multiAnchor: boolean;
   }
@@ -494,7 +666,9 @@ export async function parseEpub(filePath: string): Promise<ParsedBook> {
           title: entry.title,
           titleCandidates: [{ title: entry.title, fromToc: true }],
           tocPart: entry.part,
+          rawHtml: html,
           text,
+          epigraph: extractOpeningEpigraph(html),
           wordCount: countWords(text),
           multiAnchor: true,
         });
@@ -515,14 +689,16 @@ export async function parseEpub(filePath: string): Promise<ParsedBook> {
         title: titleCandidate,
         titleCandidates,
         tocPart: tocEntry?.part ?? null,
+        rawHtml,
         text,
+        epigraph: extractOpeningEpigraph(rawHtml),
         wordCount: countWords(text),
         multiAnchor: false,
       });
     }
   }
 
-  // Merge consecutive Calibre split files sharing the same `_split_\d+` stem before matter classification.
+  // Merge consecutive Calibre split files sharing the same `_split_\d+` stem before classification.
   const mergedSections: RawSpineSection[] = [];
   for (const cur of rawSections) {
     const prev = mergedSections[mergedSections.length - 1];
@@ -531,14 +707,16 @@ export async function parseEpub(filePath: string): Promise<ParsedBook> {
 
     const prevIsStandalonePartDivider =
       prev !== undefined &&
-      isPartDividerHeading(prev.title, prev.wordCount) &&
+      isPartDividerHeading(prev.title, prev.wordCount, prev.epigraph !== null) &&
       (cur.wordCount >= 60 || /^(chapter|prologue|epilogue|interlude)\b/i.test(cur.title.trim()));
 
     if (prev && prevStem && curStem && prevStem === curStem && !prevIsStandalonePartDivider) {
       const combinedText = [prev.text, cur.text].filter(Boolean).join("\n\n");
       const combinedCandidates = [...prev.titleCandidates, ...cur.titleCandidates];
+      prev.rawHtml = `${prev.rawHtml}\n${cur.rawHtml}`;
       prev.text = combinedText;
       prev.wordCount = countWords(combinedText);
+      prev.epigraph = prev.epigraph ?? cur.epigraph;
       prev.titleCandidates = combinedCandidates;
       prev.title = pickBestSplitTitle(combinedCandidates);
       prev.tocPart = prev.tocPart ?? cur.tocPart;
@@ -549,19 +727,46 @@ export async function parseEpub(filePath: string): Promise<ParsedBook> {
   }
 
   const chapters: ParsedChapter[] = [];
+  const referenceMatter: ParsedReferenceMatter = {
+    dramatisPersonaeText: null,
+    glossaryText: null,
+    appendixTexts: [],
+    bookEpigraphs: [],
+    mapsListed: [],
+  };
+
   let runningPart: string | null = null;
   let seq = 0;
 
   for (const sec of mergedSections) {
     if (sec.tocPart) runningPart = sec.tocPart;
-    // Treat standalone Part title divider pages as setting runningPart rather than full chapters.
-    const isPartDivider = !sec.multiAnchor && isPartDividerHeading(sec.title, sec.wordCount);
+    const isPartDivider = !sec.multiAnchor && isPartDividerHeading(sec.title, sec.wordCount, sec.epigraph !== null);
     if (isPartDivider) {
       runningPart = sec.title;
+      if (sec.epigraph) {
+        referenceMatter.bookEpigraphs.push({ title: sec.title, text: sec.epigraph.text });
+      }
     }
-    const { isMatter, reason } = isPartDivider
-      ? { isMatter: true, reason: "part divider page" }
-      : classifyMatter(sec.title, sec.path, sec.wordCount);
+
+    const classified = isPartDivider
+      ? { isMatter: true, reason: "part divider page", kind: "part_divider" as SectionKind }
+      : classifySection(sec.title, sec.path, sec.wordCount, sec.rawHtml);
+
+    if (classified.kind === "dramatis_personae" && sec.text) {
+      referenceMatter.dramatisPersonaeText = [referenceMatter.dramatisPersonaeText, sec.text].filter(Boolean).join("\n\n");
+    } else if (classified.kind === "glossary" && sec.text) {
+      referenceMatter.glossaryText = [referenceMatter.glossaryText, sec.text].filter(Boolean).join("\n\n");
+    } else if (classified.kind === "appendix" && sec.text) {
+      referenceMatter.appendixTexts.push({ title: sec.title, text: sec.text });
+    } else if (classified.kind === "epigraph_page" && sec.text) {
+      referenceMatter.bookEpigraphs.push({ title: sec.title, text: sec.text });
+    } else if (classified.kind === "map") {
+      if (!referenceMatter.mapsListed.includes(sec.title)) {
+        referenceMatter.mapsListed.push(sec.title);
+      }
+    }
+
+    const scenes = classified.kind === "narrative" ? splitScenes(sec.text) : [];
     seq++;
     chapters.push({
       id: `ch-${String(seq).padStart(3, "0")}`,
@@ -571,9 +776,13 @@ export async function parseEpub(filePath: string): Promise<ParsedBook> {
       href: sec.href,
       text: sec.text,
       wordCount: sec.wordCount,
-      estimatedTokens: Math.ceil(sec.wordCount * 1.35),
-      isMatter,
-      matterReason: reason,
+      estimatedTokens: Math.ceil(sec.wordCount * SFF_TOKENS_PER_WORD),
+      isMatter: classified.isMatter,
+      matterReason: classified.reason,
+      sectionKind: classified.kind,
+      sceneCount: scenes.length,
+      scenes,
+      epigraph: sec.epigraph,
     });
   }
 
@@ -590,10 +799,38 @@ export async function parseEpub(filePath: string): Promise<ParsedBook> {
     sourceFilename: basename(filePath),
     cover,
     chapters,
+    referenceMatter,
     totalWords,
     narrativeWords,
-    estimatedNarrativeTokens: Math.ceil(narrativeWords * 1.35),
+    estimatedNarrativeTokens: Math.ceil(narrativeWords * SFF_TOKENS_PER_WORD),
   };
+}
+
+/** Builds a compact, authoritative reference packet (Dramatis Personae + Glossary) for Pass 1 grounding. */
+export function buildReferencePacket(book: ParsedBook, maxChars = 28_000): string {
+  const blocks: string[] = [];
+  if (book.referenceMatter.dramatisPersonaeText) {
+    blocks.push(
+      `<DRAMATIS_PERSONAE>\n${book.referenceMatter.dramatisPersonaeText.slice(0, Math.floor(maxChars * 0.55))}\n</DRAMATIS_PERSONAE>`,
+    );
+  }
+  if (book.referenceMatter.glossaryText) {
+    blocks.push(
+      `<SOURCE_GLOSSARY>\n${book.referenceMatter.glossaryText.slice(0, Math.floor(maxChars * 0.35))}\n</SOURCE_GLOSSARY>`,
+    );
+  }
+  if (book.referenceMatter.bookEpigraphs.length > 0) {
+    const epLines = book.referenceMatter.bookEpigraphs
+      .slice(0, 6)
+      .map((e) => `[${e.title}]\n${e.text.slice(0, 600)}`)
+      .join("\n\n");
+    blocks.push(`<BOOK_EPIGRAPHS>\n${epLines}\n</BOOK_EPIGRAPHS>`);
+  }
+  if (book.referenceMatter.mapsListed.length > 0) {
+    blocks.push(`<MAPS_LISTED>${book.referenceMatter.mapsListed.join(" | ")}</MAPS_LISTED>`);
+  }
+  if (blocks.length === 0) return "";
+  return `<AUTHORITATIVE_REFERENCE_PACKET>\n${blocks.join("\n\n")}\n</AUTHORITATIVE_REFERENCE_PACKET>`;
 }
 
 export interface ChapterSelection {
@@ -624,7 +861,6 @@ export function selectChapters(
     parts.push(`chapters ${start}-${end}`);
   }
 
-  // Re-number sequentially for the selected slice while preserving stable IDs.
   const selected = list.map((c, i) => ({ ...c, index: i + 1 }));
   return {
     chapters: selected,

@@ -7,6 +7,12 @@ interface Props {
   revisionId: string;
   chapters: ChapterGuide[];
   themes: Theme[];
+  plateBaseUrl?: string;
+}
+
+function resolvePlateSrc(assetKey: string, plateBaseUrl: string): string {
+  if (/^https?:\/\//i.test(assetKey) || assetKey.startsWith("/")) return assetKey;
+  return `${plateBaseUrl.replace(/\/+$/, "")}/${assetKey.replace(/^\/+/, "")}`;
 }
 
 function splitParas(text: string): string[] {
@@ -22,10 +28,13 @@ export default function SideBySideReader({
   revisionId,
   chapters,
   themes,
+  plateBaseUrl = "/api/plates",
 }: Props) {
   const [activeThemeId, setActiveThemeId] = useState<string | null>(null);
   const [showThemes, setShowThemes] = useState(false);
+  const [showPlates, setShowPlates] = useState(true);
   const [viewMode, setViewMode] = useState<"focused" | "all">("focused");
+  const hasAnyPlates = useMemo(() => chapters.some((c) => Boolean(c.plate)), [chapters]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [errataChapter, setErrataChapter] = useState<ChapterGuide | null>(null);
   const [errataCategory, setErrataCategory] = useState("factual_error");
@@ -183,6 +192,8 @@ export default function SideBySideReader({
 
   const renderChapterSpread = (ch: ChapterGuide, isFirst: boolean, deferred: boolean) => {
     const HeadingTag = isFirst && viewMode === "focused" ? "h1" : "h2";
+    const ColHeadingTag = HeadingTag === "h1" ? "h2" : "h3";
+    const DeltaHeadingTag = HeadingTag === "h1" ? "h3" : "h4";
 
     return (
       <section
@@ -202,21 +213,67 @@ export default function SideBySideReader({
           </p>
         </div>
 
+        {showPlates && ch.plate && (
+          <figure className="chapter-frontispiece">
+            <div className="chapter-plate-mat">
+              <img
+                src={resolvePlateSrc(ch.plate.webAssetKey, plateBaseUrl)}
+                alt={ch.plate.caption}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <figcaption className="chapter-plate-caption">
+              <span className="tabular plate-num">{ch.plate.plateNumber}</span>
+              <span>{ch.plate.caption}</span>
+            </figcaption>
+          </figure>
+        )}
+
+        {ch.epigraph && (
+          <aside className="chapter-epigraph" aria-label="Chapter epigraph">
+            {ch.epigraph.excerpt && <p className="epigraph-excerpt">"{ch.epigraph.excerpt}"</p>}
+            {ch.epigraph.attribution && (
+              <p className="epigraph-attr">
+                {ch.epigraph.attribution}
+                {ch.epigraph.sourceWork ? `, ${ch.epigraph.sourceWork}` : ""}
+              </p>
+            )}
+            <p className="epigraph-meaning">
+              <strong>Epigraph meaning:</strong> {ch.epigraph.thematicMeaning}
+              {ch.epigraph.hindsightConnection ? ` ${ch.epigraph.hindsightConnection}` : ""}
+            </p>
+          </aside>
+        )}
+
         <div className="split-columns">
           <article>
-            <h3 className="col-heading">
+            <ColHeadingTag className="col-heading">
               <span
                 className="plane-sq"
                 style={{ backgroundColor: "var(--plane-vermilion)" }}
                 aria-hidden="true"
               />
               <span>Plot summary</span>
-            </h3>
+            </ColHeadingTag>
             <div className="prose-column">
               {splitParas(ch.summary).map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
             </div>
+
+            {ch.scenes && ch.scenes.length > 1 && (
+              <details className="scenes-accordion">
+                <summary>Scene-by-scene breakdown ({ch.scenes.length} POV cuts)</summary>
+                <ol className="scenes-list">
+                  {ch.scenes.map((sc) => (
+                    <li key={sc.sceneIndex}>
+                      <strong>{sc.povCharacter}</strong> ({sc.setting}): {sc.beatSummary}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
 
             {ch.anchorQuotes.length > 0 && (
               <div className="quotes-stack">
@@ -235,14 +292,14 @@ export default function SideBySideReader({
           </article>
 
           <article>
-            <h3 className="col-heading">
+            <ColHeadingTag className="col-heading">
               <span
                 className="plane-sq"
                 style={{ backgroundColor: "var(--plane-indigo)" }}
                 aria-hidden="true"
               />
               <span>Literary analysis</span>
-            </h3>
+            </ColHeadingTag>
             <div className="prose-column">
               {splitParas(ch.analysis).map((p, i) => (
                 <p key={i}>{p}</p>
@@ -283,7 +340,7 @@ export default function SideBySideReader({
               <div className="delta-grid">
                 {ch.characterShifts.length > 0 && (
                   <div className="delta-block">
-                    <h4>Character shifts</h4>
+                    <DeltaHeadingTag>Character shifts</DeltaHeadingTag>
                     <ul>
                       {ch.characterShifts.map((s, i) => (
                         <li key={i}>
@@ -295,7 +352,7 @@ export default function SideBySideReader({
                 )}
                 {ch.worldbuildingDelta.length > 0 && (
                   <div className="delta-block">
-                    <h4>Worldbuilding revealed</h4>
+                    <DeltaHeadingTag>Worldbuilding revealed</DeltaHeadingTag>
                     <ul>
                       {ch.worldbuildingDelta.map((w, i) => (
                         <li key={i}>{w}</li>
@@ -347,6 +404,16 @@ export default function SideBySideReader({
                 ? `Theme: ${themeMap.get(activeThemeId)?.name ?? "Filtered"}`
                 : "Themes & map"}
             </button>
+            {hasAnyPlates && (
+              <button
+                type="button"
+                className="quiet-btn"
+                aria-pressed={showPlates}
+                onClick={() => setShowPlates((v) => !v)}
+              >
+                {showPlates ? "Hide plates" : "Show plates"}
+              </button>
+            )}
             <button
               type="button"
               className="quiet-btn"

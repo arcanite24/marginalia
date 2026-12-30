@@ -2,8 +2,17 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
-import { type ParsedBook, type ParsedChapter } from "./epub-parser.ts";
+import { runDecisionSpoilerAudit } from "./decision-qa.ts";
 import {
+  buildReferencePacket,
+  SFF_TOKENS_PER_WORD,
+  type ParsedBook,
+  type ParsedChapter,
+} from "./epub-parser.ts";
+import {
+  ActSkeletonResponseSchema,
+  BiblePassCastResponseSchema,
+  BiblePassCoreResponseSchema,
   BiblePassResponseSchema,
   BookGuideSchema,
   ChapterBatchResponseSchema,
@@ -17,23 +26,53 @@ import {
   type GuidePreset,
   type GuideUsage,
   type Overview,
+  type PipelineArchitecture,
+  type SeriesContinuity,
+  type SeriesPriorState,
   type ServiceTier,
+  type SpoilerAuditReport,
   type StoryBible,
   type Theme,
+  type VisualBible,
+  type WikiGroundingReport,
 } from "./schema.ts";
+import {
+  buildActiveSeriesBrief,
+  distillNextSeriesState,
+  loadSeriesPriorState,
+  saveSeriesPriorState,
+  type ActiveSeriesBrief,
+} from "./series-state.ts";
+import {
+  formatCompressedSkeleton,
+  formatStructuredChapterBlock,
+  partitionActChunks,
+  SKELETON_HYBRID_TOKEN_THRESHOLD,
+  SKELETON_HYBRID_WORD_THRESHOLD,
+  type ActSkeleton,
+} from "./skeleton-hybrid.ts";
+import { runVisualBiblePipeline, type IllustrateMode } from "./visual/pipeline-visual.ts";
+import type { Nb3ImageSize, Nb3Provider } from "./visual/nb3-provider.ts";
+import { countNgramOverlaps, runSpoilerSafeWikiGrounding } from "./wiki/grounder.ts";
+import { detectWikiProfile } from "./wiki/profiles.ts";
 
 export type PipelineThinkingLevel = "low" | "medium" | "high";
+export type PipelineArchitectureMode = "auto" | PipelineArchitecture;
 
+export const PIPELINE_VERSION = "v2.2";
 export const DEFAULT_PRESET: GuidePreset = "balanced";
 export const DEFAULT_GUIDE_MODEL = process.env.BOOK_GUIDE_MODEL || "gemini-helium";
 export const DEFAULT_CONTEXT_MODEL = process.env.BOOK_GUIDE_CONTEXT_MODEL || "gemini-helium";
 
-/** Safe cap under the 1M-token window leaving headroom for system prompt + output + thinking. */
+/** Safe cap under the 1M-token window for single-context mode before Skeleton Hybrid takes over. */
 const MAX_SINGLE_CONTEXT_TOKENS = 720_000;
+
+/** Implicit Gemini prefix cache TTL safety ceiling (4 minutes < 5-minute TTL). */
+const ROOT_CACHE_TTL_MS = 240_000;
 
 /** Verified request timeouts for @google/genai@3.12.0 Interactions API. */
 const FLEX_TIMEOUT_MS = 900_000;
-const STANDARD_TIMEOUT_MS = 240_000;
+const STANDARD_TIMEOUT_MS = 360_000;
 
 /** Exponential backoff delays for 4 retry attempts (5s, 15s, 45s). */
 const RETRY_DELAYS_MS = [5_000, 15_000, 45_000] as const;
@@ -94,6 +133,7 @@ export const GUIDE_PRESETS: Record<GuidePreset, PresetConfig> = {
 
 export interface PipelineOptions {
   preset?: GuidePreset;
+  architecture?: PipelineArchitectureMode;
   model?: string;
   contextModel?: string;
   serviceTier?: ServiceTier;
@@ -106,6 +146,23 @@ export interface PipelineOptions {
   checkpointDir?: string;
   resume?: boolean;
   skipExternalContext?: boolean;
+  // v2.2 Series Continuity
+  seriesBookIndex?: number;
+  seriesTheater?: string;
+  priorSeriesStatePath?: string;
+  saveSeriesStatePath?: string;
+  // v2.2 Optional Spoiler-Safe Wiki Grounding
+  wikiSource?: string;
+  wikiDumpPath?: string;
+  spoilerAudit?: boolean;
+  // v2.2 Visual Bible & Nano Banana 3
+  illustrate?: IllustrateMode;
+  imageModel?: string;
+  imageSize?: Nb3ImageSize;
+  decisionModel?: string;
+  checkpointMasters?: boolean;
+  bookSlug?: string;
+  imageProvider?: Nb3Provider;
   onProgress?: (msg: string) => void;
 }
 
@@ -251,17 +308,27 @@ export function estimateCostUsd(
 interface CheckpointData {
   bookSignature: string;
   preset: GuidePreset;
+  architecture?: PipelineArchitecture;
   model: string;
   contextModel: string;
   serviceTier: ServiceTier;
   thinkingLevel: PipelineThinkingLevel;
   recencyEcho: boolean;
   rootInteractionId?: string;
+  rootCreatedAt?: number;
+  actSkeletons?: ActSkeleton[];
+  compressedSkeleton?: string;
   themes?: Theme[];
   storyBible?: StoryBible;
+  wikiPromptBlock?: string;
+  wikiReport?: WikiGroundingReport;
+  forbiddenFutureTerms?: string[];
+  wikiSanitizedText?: string;
   chaptersById: Record<string, ChapterGuide>;
   externalContext?: ExternalContext;
   overview?: Overview;
+  visualBible?: VisualBible;
+  spoilerAudit?: SpoilerAuditReport;
   usage: GuideUsage;
 }
 
@@ -275,7 +342,7 @@ const EDITORIAL_STYLE_RULES = `Editorial craft standards (SuperSummary + LitChar
 - Because you have the entire book in context, use full hindsight: when analyzing early chapters, explicitly flag planted clues and setups with exact references to where they pay off.
 - Never print internal chapter IDs like "ch-054" inside human prose (summary, analysis, arcSummary, detail, executiveSummary, or takeaways). Write natural chapter names such as "Chapter 38" or "Prologue" in prose, and put "ch-NNN" strictly in structured ID fields (targetChapterIds, setupChapterId, payoffChapterId).
 - If an appendix or back-matter section contradicts the narrative chapters (for example, a first-edition erratum), follow the narrative chapters in the Story Bible and flag the discrepancy in the appendix chapter's analysis.
-- Keep sequel-coined or series-wide terms that do not appear in the source EPUB text strictly in External Context rather than the Story Bible or chapter summaries.
+- Series Spoiler Boundary: For standalone or Book 1 guides, keep sequel-coined or series-wide terms that do not appear in the source EPUB text strictly in External Context. For Book N > 1 when an <ACTIVE_SERIES_BRIEF> is supplied, you may reference canon established in Books 1..N-1 (clearly attributing the prior volume), while NEVER revealing identities, deaths, ascensions, or retcons from Book N+1 or later.
 - For anchor quotes: copy SHORT verbatim phrases (8 to 35 words) directly from the exact chapter text with zero paraphrasing.`;
 
 /**
@@ -342,19 +409,26 @@ function slugifyId(text: string, fallback = "item"): string {
 }
 
 function formatChapterBlock(c: ParsedChapter): string {
-  return `<CHAPTER id="${c.id}" index="${c.index}" part=${JSON.stringify(c.part ?? "")} title=${JSON.stringify(c.title)} words="${c.wordCount}">\n${c.text}\n</CHAPTER>`;
+  return formatStructuredChapterBlock(c);
 }
 
-function formatBookPayload(book: ParsedBook, chapters: ParsedChapter[]): string {
+function formatBookPayload(
+  book: ParsedBook,
+  chapters: ParsedChapter[],
+  referencePacket = "",
+  activeSeriesBlock = "",
+): string {
   const header = [
     `<BOOK title=${JSON.stringify(book.title)} author=${JSON.stringify(book.author)} total_chapters="${chapters.length}">`,
     book.series ? `<SERIES name=${JSON.stringify(book.series.name)} index="${book.series.index ?? ""}" />` : "",
     "<CHAPTER_INDEX>",
     ...chapters.map(
       (c) =>
-        `  - ${c.id} | #${c.index} | ${c.part ? `[${c.part}] ` : ""}${c.title} (${c.wordCount} words)`,
+        `  - ${c.id} | #${c.index} | ${c.part ? `[${c.part}] ` : ""}${c.title} (${c.wordCount} words, ${Math.max(1, c.sceneCount)} scenes)`,
     ),
     "</CHAPTER_INDEX>",
+    referencePacket,
+    activeSeriesBlock,
   ]
     .filter(Boolean)
     .join("\n");
@@ -363,12 +437,31 @@ function formatBookPayload(book: ParsedBook, chapters: ParsedChapter[]): string 
   return `${header}\n\n${body}\n</BOOK>`;
 }
 
-function computeChapterBudgets(wordCount: number): { summaryRange: string; analysisRange: string } {
-  const sumMin = Math.max(120, Math.min(500, Math.round(wordCount * 0.1)));
-  const sumMax = Math.max(sumMin, Math.min(500, Math.round(wordCount * 0.12)));
+/**
+ * Scale-aware chapter depth budgets:
+ * - Standard chapters (1k to 6k words): ~10-12% summary (120-600w), 150-230w analysis, 0-2 shifts.
+ * - Massive Malazan/Stormlight chapters (8k to 35k words): up to 1,200w scene-structured summary,
+ *   250-400w analysis (3-4 paragraphs), up to 6 characterShifts/worldbuildingDelta, and 2-4 anchor quotes.
+ */
+export function computeChapterBudgets(
+  wordCount: number,
+  sceneCount = 1,
+): { summaryRange: string; analysisRange: string; maxDeltas: number; quoteRange: string } {
+  const isMega = wordCount >= 10_000;
+  const maxSummary = isMega ? 1_200 : wordCount >= 6_000 ? 750 : 500;
+  const ratio = isMega ? 0.08 : 0.1;
+  const sumMin = Math.max(120, Math.min(maxSummary, Math.round(wordCount * ratio)));
+  const sumMax = Math.max(sumMin, Math.min(maxSummary, Math.round(wordCount * (ratio + 0.02))));
   const summaryRange = sumMin === sumMax ? `~${sumMin}w` : `${sumMin}-${sumMax}w`;
-  const analysisRange = wordCount < 1000 ? "100-150w (short interlude)" : "150-230w (2 paragraphs)";
-  return { summaryRange, analysisRange };
+  const analysisRange =
+    wordCount < 1000
+      ? "100-150w (short interlude)"
+      : isMega
+        ? "250-400w (3-4 paragraphs)"
+        : "150-230w (2 paragraphs)";
+  const maxDeltas = isMega || sceneCount >= 5 ? Math.min(6, Math.max(2, Math.ceil(sceneCount / 2))) : 2;
+  const quoteRange = isMega ? "2 to 4" : "1 to 2";
+  return { summaryRange, analysisRange, maxDeltas, quoteRange };
 }
 
 function buildChapterBatches(
@@ -416,7 +509,7 @@ function extractCallUsage(interaction: unknown): CallUsageDelta {
 function addUsage(
   target: GuideUsage,
   interaction: unknown,
-  opts: { model: string; tier: ServiceTier; isPass1Write?: boolean },
+  opts: { model: string; tier: ServiceTier; isPass1Write?: boolean; passLabel?: string },
 ) {
   target.apiCalls += 1;
   const delta = extractCallUsage(interaction);
@@ -442,6 +535,21 @@ function addUsage(
     opts.tier,
   );
   target.estimatedCostUsd = Math.round(((target.estimatedCostUsd ?? 0) + callCost) * 10_000) / 10_000;
+
+  if (opts.passLabel) {
+    const breakdown = target.passBreakdown ?? [];
+    breakdown.push({
+      pass: opts.passLabel,
+      model: opts.model,
+      tier: opts.tier,
+      inputTokens: delta.inputTokens,
+      cachedTokens: delta.cachedTokens,
+      outputTokens: delta.outputTokens,
+      thoughtTokens: delta.thoughtTokens,
+      costUsd: callCost,
+    });
+    target.passBreakdown = breakdown;
+  }
 }
 
 function extractOutputText(interaction: unknown): string {
@@ -964,6 +1072,32 @@ export function sanitizeGuideEmDashes(guide: BookGuide): { guide: BookGuide; rep
         quote: q.verified ? q.quote : clean(q.quote),
         significance: clean(q.significance),
       })),
+      ...(ch.scenes
+        ? {
+            scenes: ch.scenes.map((sc) => ({
+              ...sc,
+              setting: clean(sc.setting),
+              beatSummary: clean(sc.beatSummary),
+            })),
+          }
+        : {}),
+      ...(ch.epigraph
+        ? {
+            epigraph: {
+              ...ch.epigraph,
+              excerpt: ch.epigraph.excerpt
+                ? ch.epigraph.verified
+                  ? ch.epigraph.excerpt
+                  : clean(ch.epigraph.excerpt)
+                : undefined,
+              thematicMeaning: clean(ch.epigraph.thematicMeaning),
+              ...(ch.epigraph.hindsightConnection
+                ? { hindsightConnection: clean(ch.epigraph.hindsightConnection) }
+                : {}),
+            },
+          }
+        : {}),
+      ...(ch.plate ? { plate: { ...ch.plate, caption: clean(ch.plate.caption) } } : {}),
     })),
     externalContext: {
       ...guide.externalContext,
@@ -1021,6 +1155,7 @@ function normalizeChapterItem(
   validThemeIds: Set<string>,
   chapterMap: Map<string, ParsedChapter>,
 ): ChapterGuide {
+  const { maxDeltas } = computeChapterBudgets(src.wordCount, src.sceneCount);
   const normalizedForeshadowing = item.foreshadowingAndPayoffs.map((f) => {
     const validIds: string[] = [];
     const fallbackRefs: string[] = [];
@@ -1038,6 +1173,8 @@ function normalizeChapterItem(
       detail: f.detail,
       targetChapterIds: validIds,
       ...(validIds.length === 0 && fallbackRefs.length > 0 ? { targetChapterRef: fallbackRefs.join(", ") } : {}),
+      ...(f.scope ? { scope: f.scope } : {}),
+      ...(f.sourceBookIndex ? { sourceBookIndex: f.sourceBookIndex } : {}),
     };
   });
 
@@ -1050,6 +1187,29 @@ function normalizeChapterItem(
       snapped: snapped.snapped,
     };
   });
+
+  let normalizedEpigraph: ChapterGuide["epigraph"] = undefined;
+  if (item.epigraph) {
+    const epSource = src.epigraph?.text ?? src.text;
+    let excerpt = item.epigraph.excerpt;
+    let verified: boolean | undefined;
+    if (excerpt) {
+      const snappedEp = snapAnchorQuote(excerpt, epSource);
+      excerpt = snappedEp.quote;
+      verified = snappedEp.verified;
+      // Enforce <= 40 word fair-use ceiling deterministically
+      const epWords = excerpt.trim().split(/\s+/);
+      if (epWords.length > 40) {
+        excerpt = epWords.slice(0, 38).join(" ");
+        verified = false;
+      }
+    }
+    normalizedEpigraph = {
+      ...item.epigraph,
+      ...(excerpt ? { excerpt } : {}),
+      ...(verified !== undefined ? { verified } : {}),
+    };
+  }
 
   return {
     chapterId: src.id,
@@ -1064,10 +1224,26 @@ function normalizeChapterItem(
     analysis: item.analysis,
     themeIds: item.themeIds.filter((id) => validThemeIds.has(id)),
     foreshadowingAndPayoffs: normalizedForeshadowing,
-    worldbuildingDelta: item.worldbuildingDelta.slice(0, 2),
-    characterShifts: item.characterShifts.slice(0, 2),
+    worldbuildingDelta: item.worldbuildingDelta.slice(0, maxDeltas),
+    characterShifts: item.characterShifts.slice(0, maxDeltas),
     anchorQuotes: snappedQuotes,
+    ...(item.scenes && item.scenes.length > 0 ? { scenes: item.scenes } : {}),
+    ...(normalizedEpigraph ? { epigraph: normalizedEpigraph } : {}),
   };
+}
+
+function assignCharacterIds(chars: z.infer<typeof BiblePassResponseSchema>["storyBible"]["characters"]) {
+  const usedCharIds = new Set<string>();
+  return chars.map((c) => {
+    const baseId = slugifyId(c.name, "character");
+    let id = baseId;
+    let suffix = 2;
+    while (usedCharIds.has(id)) {
+      id = `${baseId}-${suffix++}`;
+    }
+    usedCharIds.add(id);
+    return { ...c, id };
+  });
 }
 
 export async function generateBookGuide(
@@ -1084,10 +1260,18 @@ export async function generateBookGuide(
   }
 
   const totalSelectedWords = selectedChapters.reduce((acc, c) => acc + c.wordCount, 0);
-  const estimatedTokens = Math.ceil(totalSelectedWords * 1.35);
-  if (estimatedTokens > MAX_SINGLE_CONTEXT_TOKENS) {
+  const estimatedTokens = Math.ceil(totalSelectedWords * SFF_TOKENS_PER_WORD);
+  const requestedArch = opts.architecture ?? "auto";
+  const effectiveArchitecture: PipelineArchitecture =
+    requestedArch === "auto"
+      ? totalSelectedWords > SKELETON_HYBRID_WORD_THRESHOLD || estimatedTokens > SKELETON_HYBRID_TOKEN_THRESHOLD
+        ? "skeleton-hybrid"
+        : "single-context"
+      : requestedArch;
+
+  if (effectiveArchitecture === "single-context" && estimatedTokens > MAX_SINGLE_CONTEXT_TOKENS) {
     throw new Error(
-      `Selected text is ~${estimatedTokens.toLocaleString()} tokens (${totalSelectedWords.toLocaleString()} words), which exceeds the safe single-context cap (${MAX_SINGLE_CONTEXT_TOKENS.toLocaleString()} tokens). For an omnibus or massive book, run with --part "<Book Name>" or --range "1-40".`,
+      `Selected text is ~${estimatedTokens.toLocaleString()} tokens (${totalSelectedWords.toLocaleString()} words), exceeding the single-context cap (${MAX_SINGLE_CONTEXT_TOKENS.toLocaleString()} tokens). Re-run with --architecture skeleton-hybrid (or --architecture auto).`,
     );
   }
 
@@ -1097,12 +1281,27 @@ export async function generateBookGuide(
 
   const ai = new GoogleGenAI({ apiKey });
 
+  // --- Optional Series Continuity (Book N > 1) ---
+  const targetBookIndex = opts.seriesBookIndex ?? book.series?.index ?? 1;
+  let priorSeriesState: SeriesPriorState | null = null;
+  let activeSeriesBrief: ActiveSeriesBrief | null = null;
+  if (opts.priorSeriesStatePath) {
+    priorSeriesState = await loadSeriesPriorState(opts.priorSeriesStatePath);
+    activeSeriesBrief = buildActiveSeriesBrief(priorSeriesState, targetBookIndex, book, selectedChapters);
+    log(
+      `[series] Loaded SeriesPriorState up to Book ${priorSeriesState.upToBookIndex} -> matched ${activeSeriesBrief.returningEntities.length} returning entities (~${activeSeriesBrief.estimatedTokens.toLocaleString()} tokens).`,
+    );
+  }
+
+  const referencePacket = buildReferencePacket(book);
+
   // --- Checkpoint setup ---
-  const bookSignature = `${book.sourceFilename}:${selectedChapters.map((c) => `${c.id}:${c.wordCount}`).join(",")}`;
+  const bookSignature = `${book.sourceFilename}:${effectiveArchitecture}:${selectedChapters.map((c) => `${c.id}:${c.wordCount}`).join(",")}`;
   const checkpointPath = opts.checkpointDir ? join(opts.checkpointDir, "checkpoint.json") : null;
   let state: CheckpointData = {
     bookSignature,
     preset: config.preset,
+    architecture: effectiveArchitecture,
     model: config.model,
     contextModel: config.contextModel,
     serviceTier: config.serviceTier,
@@ -1118,6 +1317,8 @@ export async function generateBookGuide(
       durationSec: 0,
       pass1InputTokens: 0,
       estimatedCostUsd: 0,
+      architecture: effectiveArchitecture,
+      passBreakdown: [],
     },
   };
 
@@ -1129,6 +1330,7 @@ export async function generateBookGuide(
           ...state,
           ...raw,
           preset: config.preset,
+          architecture: effectiveArchitecture,
           model: config.model,
           contextModel: config.contextModel,
           serviceTier: config.serviceTier,
@@ -1137,12 +1339,22 @@ export async function generateBookGuide(
         };
         if (raw.rootInteractionId && (raw.model !== config.model || raw.thinkingLevel !== config.thinkingLevel)) {
           log(
-            `[resume] Model or thinking_level changed (${raw.model}/${raw.thinkingLevel} -> ${config.model}/${config.thinkingLevel}); clearing stale rootInteractionId to preserve prefix cache.`,
+            `[resume] Model or thinking_level changed (${raw.model}/${raw.thinkingLevel} -> ${config.model}/${config.thinkingLevel}); clearing stale rootInteractionId.`,
           );
           state.rootInteractionId = undefined;
+          state.rootCreatedAt = undefined;
+        } else if (
+          raw.rootInteractionId &&
+          (!raw.rootCreatedAt || Date.now() - raw.rootCreatedAt > ROOT_CACHE_TTL_MS)
+        ) {
+          log(
+            `[resume] Cached rootInteractionId is older than 4 minutes (implicit cache expired); will re-seed cleanly to avoid a 20x cache-miss cliff.`,
+          );
+          state.rootInteractionId = undefined;
+          state.rootCreatedAt = undefined;
         }
         log(
-          `[resume] Loaded checkpoint: root=${state.rootInteractionId ? "yes" : "no"}, chapters=${Object.keys(state.chaptersById).length}/${selectedChapters.length}, context=${state.externalContext ? "yes" : "no"}, overview=${state.overview ? "yes" : "no"}`,
+          `[resume] Loaded checkpoint: arch=${effectiveArchitecture}, root=${state.rootInteractionId ? "hot" : "cold"}, chapters=${Object.keys(state.chaptersById).length}/${selectedChapters.length}, context=${state.externalContext ? "yes" : "no"}, overview=${state.overview ? "yes" : "no"}`,
         );
       } else {
         log("[resume] Checkpoint book signature differs; starting fresh.");
@@ -1160,29 +1372,348 @@ export async function generateBookGuide(
 
   const chapterMap = new Map(selectedChapters.map((c) => [c.id, c]));
 
-  // --- PASS 1: Seed Full Book + Master Story Bible, Themes & Foreshadowing Ledger ---
-  if (!state.rootInteractionId || !state.themes || !state.storyBible) {
-    log(
-      `[pass 1/4] Seeding full book (${selectedChapters.length} chapters, ~${totalSelectedWords.toLocaleString()} words / ~${estimatedTokens.toLocaleString()} tokens) + extracting Story Bible, Themes & Foreshadowing Ledger (preset=${config.preset}, model=${config.model}, tier=${config.serviceTier}, thinking=${config.thinkingLevel})...`,
-    );
-    const fullBookText = formatBookPayload(book, selectedChapters);
-    const biblePrompt = `${fullBookText}
+  // --- PASS 1: Story Bible, Themes & Foreshadowing Ledger (Single-Context OR Skeleton Hybrid) ---
+  if (effectiveArchitecture === "skeleton-hybrid") {
+    // PASS 1A: Parallel Act-Aligned Skeleton + Local Entity Harvest
+    if (!state.actSkeletons || state.actSkeletons.length === 0) {
+      const actChunks = partitionActChunks(selectedChapters, 100_000);
+      log(
+        `[pass 1A | skeleton-hybrid] Extracting dense Act skeletons across ${actChunks.length} parallel chunks (~${totalSelectedWords.toLocaleString()} words / ~${estimatedTokens.toLocaleString()} tokens)...`,
+      );
+      const skeletons: ActSkeleton[] = new Array(actChunks.length);
+      await runPool(actChunks, Math.min(4, actChunks.length), async (chunk, idx) => {
+        const chunkPayload = [
+          `<ACT_CHUNK label=${JSON.stringify(chunk.actLabel)} book=${JSON.stringify(book.title)} author=${JSON.stringify(book.author)}>`,
+          referencePacket,
+          activeSeriesBrief?.promptBlock ?? "",
+          chunk.chapters.map(formatChapterBlock).join("\n\n"),
+          "</ACT_CHUNK>",
+        ]
+          .filter(Boolean)
+          .join("\n\n");
+
+        const actPrompt = `${chunkPayload}
+
+PASS 1A TASK (Skeleton Hybrid Chunk ${idx + 1}/${actChunks.length}):
+Read every chapter in this Act chunk carefully and produce a dense, high-recall Act Skeleton in JSON.
+Requirements:
+- chapterSkeletons: Cover EVERY chapterId in this chunk in exact order. Capture all POVs, concrete scene-by-scene beats (1 to 2 sentences per scene), epigraph note if present, setups/mysteries/clues, and permanent state deltas (deaths, betrayals, ascensions, lore reveals).
+- localCharacters: Harvest EVERY named character active in this chunk (including minor squad POVs and Dramatis Personae figures) with aliases, faction, isPov flag, and their arc/status at the end of this chunk.
+- localFactions, localMechanics, localGlossary, localTimeline: Capture all distinct organizations, magic/cosmology rules, glossary terms, and dated historical milestones appearing here.
+Never use em-dashes.`;
+
+        const { result: actInt, effectiveTier } = await runWithTierFallback(
+          `Pass 1A Chunk ${idx + 1}/${actChunks.length}`,
+          config.serviceTier,
+          config.fallbackStandard,
+          (tier, reqOpts) =>
+            ai.interactions.create(
+              {
+                model: config.model,
+                store: false,
+                service_tier: tier,
+                cache_control: { mode: "off" },
+                system_instruction: SYSTEM_UNIFIED,
+                input: actPrompt,
+                generation_config: {
+                  thinking_level: "low",
+                  max_output_tokens: 24_000,
+                },
+                response_format: {
+                  type: "text",
+                  mime_type: "application/json",
+                  schema: zodToGeminiSchema(ActSkeletonResponseSchema),
+                },
+              },
+              reqOpts,
+            ),
+          log,
+        );
+
+        addUsage(state.usage, actInt, {
+          model: config.model,
+          tier: effectiveTier,
+          passLabel: `pass-1a-chunk-${idx + 1}`,
+        });
+        skeletons[idx] = parseJsonResponse(
+          extractOutputText(actInt),
+          ActSkeletonResponseSchema,
+          `Pass 1A Chunk ${idx + 1}`,
+        );
+        log(`[pass 1A] Completed chunk ${idx + 1}/${actChunks.length} ("${chunk.actLabel}").`);
+      });
+
+      state.actSkeletons = skeletons;
+      state.compressedSkeleton = formatCompressedSkeleton(
+        book,
+        selectedChapters,
+        skeletons,
+        referencePacket,
+        activeSeriesBrief?.promptBlock,
+      );
+      await saveCheckpoint();
+    }
+
+    // PASS 1B: Split Whole-Book Synthesis over the 11x Compressed Skeleton
+    if (!state.themes || !state.storyBible) {
+      const skeletonPayload = state.compressedSkeleton!;
+      log(`[pass 1B-1 | skeleton-hybrid] Synthesizing Themes, Factions, Mechanics, Timeline & Foreshadowing Ledger...`);
+
+      const corePrompt = `${skeletonPayload}
+
+PASS 1B-1 TASK: Using the complete Compressed Book Skeleton, Authoritative Reference Packet, and Series Brief above, produce the book's Master Themes, Setting Overview, Factions, World Mechanics, Timeline, and Foreshadowing Ledger in JSON.
+Requirements:
+- themes: 5 to 8 substantive themes with 2-3 paragraph deepEssay tracing evolution across the entire book.
+- settingOverview: 2-3 vivid paragraphs on geography, era, cosmology, and atmosphere.
+- factions: all major political, military, magical, and cultural groups (10 to 30 as warranted).
+- mechanicsAndRules: every important magic/cosmology/political system; populate parentSystem (e.g. "Warrens", "Holds", "Deck of Dragons") where systems group hierarchically.
+- timeline: 12 to 28 chronological milestones (including deep backstory eras plus major in-book convergences).
+- foreshadowingLedger: 20 to 45 major cross-chapter foreshadowing, payoff, parallel, and lore-clue links using exact chapterIds from <CHAPTER_INDEX> (tag scope="prior-book-payoff" or "series-open-thread" when appropriate).
+Never use em-dashes.`;
+
+      const { result: coreInt, effectiveTier: coreTier } = await runWithTierFallback(
+        "Pass 1B-1 (Core Bible)",
+        config.serviceTier,
+        config.fallbackStandard,
+        (tier, reqOpts) =>
+          ai.interactions.create(
+            {
+              model: config.model,
+              store: true,
+              service_tier: tier,
+              system_instruction: SYSTEM_UNIFIED,
+              input: corePrompt,
+              generation_config: {
+                thinking_level: config.thinkingLevel,
+                max_output_tokens: 24_000,
+              },
+              response_format: {
+                type: "text",
+                mime_type: "application/json",
+                schema: zodToGeminiSchema(BiblePassCoreResponseSchema),
+              },
+            },
+            reqOpts,
+          ),
+        log,
+      );
+      addUsage(state.usage, coreInt, {
+        model: config.model,
+        tier: coreTier,
+        isPass1Write: true,
+        passLabel: "pass-1b-core",
+      });
+      const parsedCore = parseJsonResponse(
+        extractOutputText(coreInt),
+        BiblePassCoreResponseSchema,
+        "Pass 1B-1 (Core Bible)",
+      );
+
+      log(`[pass 1B-2 | skeleton-hybrid] Reconciling Tiered Character Cast (Core + Supporting/Dramatis) & Full Glossary...`);
+      const castPrompt = `PASS 1B-2 TASK: Using the Compressed Book Skeleton, Dramatis Personae, and Glossary already in context, produce the deduplicated, tiered Character Roster and complete Glossary in JSON.
+Requirements:
+- characters:
+  - Tier "core" (15 to 25 protagonists, antagonists, and major POV leads): rich 2 to 4 sentence arcSummary, motivations, spoilerFate, dramatisGroup, isPovCharacter, firstAppearanceChapterId, and aliasEvolutions if their name/title/ascension shifts.
+  - Tier "supporting" or "dramatis" (25 to 75 additional recurring officers, mages, gods, and Dramatis Personae figures): concise 1 to 2 sentence arcSummary, motivations, spoilerFate, and dramatisGroup so readers never lose track of who someone is.
+- glossary: 25 to 60 load-bearing in-world terms, Warrens, places, races, titles, and artifacts (set fromSourceGlossary=true when grounded in <SOURCE_GLOSSARY>).
+Never use em-dashes.`;
+
+      const { result: castInt, effectiveTier: castTier } = await runWithTierFallback(
+        "Pass 1B-2 (Tiered Cast & Glossary)",
+        config.serviceTier,
+        config.fallbackStandard,
+        (tier, reqOpts) =>
+          ai.interactions.create(
+            {
+              model: config.model,
+              store: false,
+              service_tier: tier,
+              cache_control: { mode: "off" },
+              previous_interaction_id: coreInt.id,
+              system_instruction: SYSTEM_UNIFIED,
+              input: castPrompt,
+              generation_config: {
+                thinking_level: config.thinkingLevel,
+                max_output_tokens: 32_000,
+              },
+              response_format: {
+                type: "text",
+                mime_type: "application/json",
+                schema: zodToGeminiSchema(BiblePassCastResponseSchema),
+              },
+            },
+            reqOpts,
+          ),
+        log,
+      );
+      addUsage(state.usage, castInt, {
+        model: config.model,
+        tier: castTier,
+        passLabel: "pass-1b-cast",
+      });
+      const parsedCast = parseJsonResponse(
+        extractOutputText(castInt),
+        BiblePassCastResponseSchema,
+        "Pass 1B-2 (Tiered Cast & Glossary)",
+      );
+
+      state.themes = parsedCore.themes.map((t, i) => ({
+        ...t,
+        color: THEME_PALETTE[i % THEME_PALETTE.length]!,
+      }));
+
+      const cleanedLedger = parsedCore.foreshadowingLedger.filter(
+        (entry) => chapterMap.has(entry.setupChapterId) || chapterMap.has(entry.payoffChapterId),
+      );
+
+      state.storyBible = {
+        settingOverview: parsedCore.settingOverview,
+        characters: assignCharacterIds(parsedCast.characters),
+        factions: parsedCore.factions,
+        mechanicsAndRules: parsedCore.mechanicsAndRules,
+        glossary: parsedCast.glossary,
+        timeline: parsedCore.timeline,
+        foreshadowingLedger: cleanedLedger,
+      };
+      await saveCheckpoint();
+      log(
+        `[pass 1B] Done: ${state.themes.length} themes, ${state.storyBible.characters.length} tiered characters, ${state.storyBible.glossary.length} glossary entries, ${state.storyBible.foreshadowingLedger.length} foreshadowing links.`,
+      );
+    }
+  } else {
+    // --- SINGLE-CONTEXT PASS 1 (Books <= 250k words) ---
+    if (!state.rootInteractionId || !state.themes || !state.storyBible) {
+      log(
+        `[pass 1/4 | single-context] Seeding full book (${selectedChapters.length} chapters, ~${totalSelectedWords.toLocaleString()} words / ~${estimatedTokens.toLocaleString()} tokens) + extracting Story Bible, Themes & Foreshadowing Ledger (preset=${config.preset}, model=${config.model}, tier=${config.serviceTier}, thinking=${config.thinkingLevel})...`,
+      );
+      const fullBookText = formatBookPayload(
+        book,
+        selectedChapters,
+        referencePacket,
+        activeSeriesBrief?.promptBlock ?? "",
+      );
+      const biblePrompt = `${fullBookText}
 
 PASS 1 TASK: Read the ENTIRE book above from first chapter to last, then produce the Master Themes, Story Bible, and Foreshadowing Ledger in JSON.
 Requirements:
 1. themes: Create 5 to 7 distinct, substantive Themes (short lowercase kebab-case id like "power-and-cost"). Each theme needs a sharp 2-3 paragraph deepEssay tracing its evolution across the whole book, plus 2-5 recurring symbols/motifs.
 2. storyBible:
    - settingOverview: 2-3 vivid paragraphs explaining geography, era, cosmology, and atmosphere.
-   - characters: include all protagonists, antagonists, major characters, and pivotal supporting/lore figures (typically 10-22 characters). Include aliases, role, affiliations, full spoiler arcSummary, motivations, and spoilerFate.
+   - characters: include all protagonists, antagonists, major characters, and pivotal supporting/lore figures (15 to 45 characters as warranted by the cast; populate tier "core" vs "supporting" vs "dramatis" and dramatisGroup when a Dramatis Personae is present). Include aliases, role, affiliations, full spoiler arcSummary, motivations, and spoilerFate.
    - factions: key political, magical, military, or cultural groups.
-   - mechanicsAndRules: every important magic system, technology, political structure, or cosmological rule, with explicit limitationsAndCosts and plotSignificance.
-   - glossary: 8-20 key in-world terms, places, titles, or artifacts (term + concise definition).
-   - timeline: 8-15 major chronological milestones (including essential backstory lore before Chapter 1, plus major in-book turns).
-3. foreshadowingLedger: Extract 10 to 25 major cross-chapter foreshadowing, payoff, parallel, and lore-clue links across the entire book. Every entry MUST use exact chapterIds from <CHAPTER_INDEX> for setupChapterId and payoffChapterId, with a short id ("fs-01", "fs-02", ...) and a crisp 1-sentence summary (use natural chapter names like "Chapter 38" inside summary prose, never raw "ch-NNN" IDs).
-4. Ground all Story Bible entries strictly in this book's narrative chapters (if an appendix contradicts narrative chapters, trust the narrative chapters; keep sequel-coined or series-wide terms not printed in this EPUB out of the Story Bible). Never use em-dashes anywhere.`;
+   - mechanicsAndRules: every important magic system, technology, political structure, or cosmological rule, with explicit limitationsAndCosts, plotSignificance, and optional parentSystem.
+   - glossary: 12 to 35 key in-world terms, places, titles, or artifacts (term + concise definition).
+   - timeline: 8 to 20 major chronological milestones (including essential backstory lore before Chapter 1, plus major in-book turns).
+3. foreshadowingLedger: Extract 12 to 30 major cross-chapter foreshadowing, payoff, parallel, and lore-clue links across the entire book. Every entry MUST use exact chapterIds from <CHAPTER_INDEX> for setupChapterId and payoffChapterId, with a short id ("fs-01", "fs-02", ...) and a crisp 1-sentence summary (use natural chapter names like "Chapter 38" inside summary prose, never raw "ch-NNN" IDs).
+4. Ground all Story Bible entries strictly in this book's narrative chapters (plus Books 1..N-1 if <ACTIVE_SERIES_BRIEF> is present). Never leak sequel reveals and never use em-dashes anywhere.`;
 
-    const { result: bibleInteraction, effectiveTier } = await runWithTierFallback(
-      "Pass 1 (Story Bible)",
+      const { result: bibleInteraction, effectiveTier } = await runWithTierFallback(
+        "Pass 1 (Story Bible)",
+        config.serviceTier,
+        config.fallbackStandard,
+        (tier, reqOpts) =>
+          ai.interactions.create(
+            {
+              model: config.model,
+              store: true,
+              service_tier: tier,
+              system_instruction: SYSTEM_UNIFIED,
+              input: biblePrompt,
+              generation_config: {
+                thinking_level: config.thinkingLevel,
+                max_output_tokens: 32_000,
+              },
+              response_format: {
+                type: "text",
+                mime_type: "application/json",
+                schema: zodToGeminiSchema(BiblePassResponseSchema),
+              },
+            },
+            reqOpts,
+          ),
+        log,
+      );
+
+      addUsage(state.usage, bibleInteraction, {
+        model: config.model,
+        tier: effectiveTier,
+        isPass1Write: true,
+        passLabel: "pass-1-bible",
+      });
+      const parsedBible = parseJsonResponse(
+        extractOutputText(bibleInteraction),
+        BiblePassResponseSchema,
+        "Pass 1 (Story Bible)",
+      );
+
+      state.themes = parsedBible.themes.map((t, i) => ({
+        ...t,
+        color: THEME_PALETTE[i % THEME_PALETTE.length]!,
+      }));
+
+      const cleanedLedger = parsedBible.foreshadowingLedger.filter(
+        (entry) => chapterMap.has(entry.setupChapterId) || chapterMap.has(entry.payoffChapterId),
+      );
+
+      state.storyBible = {
+        ...parsedBible.storyBible,
+        characters: assignCharacterIds(parsedBible.storyBible.characters),
+        foreshadowingLedger: cleanedLedger,
+      };
+      state.rootInteractionId = bibleInteraction.id;
+      state.rootCreatedAt = Date.now();
+      await saveCheckpoint();
+      log(
+        `[pass 1/4] Done: ${state.themes.length} themes, ${state.storyBible.characters.length} characters, ${state.storyBible.mechanicsAndRules.length} mechanics, ${state.storyBible.foreshadowingLedger.length} foreshadowing links (root ${state.rootInteractionId}).`,
+      );
+    }
+  }
+
+  // --- PASS 1.5A: Optional Spoiler-Safe Wiki Grounding ---
+  const wikiDetected =
+    opts.wikiSource && opts.wikiSource !== "off" && opts.wikiSource !== "none"
+      ? detectWikiProfile(book.title, book.series?.name, opts.wikiSource)
+      : null;
+
+  if (wikiDetected && !state.wikiReport) {
+    const whitelist = [
+      ...state.storyBible!.characters.map((c) => c.name),
+      ...state.storyBible!.factions.map((f) => f.name),
+      ...state.storyBible!.mechanicsAndRules.map((m) => m.name),
+      ...state.storyBible!.glossary.map((g) => g.term),
+    ];
+    const effectiveBookIdx = opts.seriesBookIndex ?? wikiDetected.bookIndex;
+    const wikiRes = await runSpoilerSafeWikiGrounding({
+      profile: wikiDetected.profile,
+      targetBookIndex: effectiveBookIdx,
+      epubEntityWhitelist: whitelist,
+      localDumpPath: opts.wikiDumpPath,
+      onProgress: log,
+    });
+    if (wikiRes) {
+      state.wikiPromptBlock = wikiRes.promptBlock;
+      state.wikiReport = wikiRes.report;
+      state.forbiddenFutureTerms = wikiRes.forbiddenFutureTerms;
+      state.wikiSanitizedText = wikiRes.sanitizedReferenceText;
+      await saveCheckpoint();
+    }
+  }
+
+  // --- PASS 2 ROOT SEED (For Skeleton Hybrid: ~76k Cached Hindsight Root) ---
+  const remainingChapters = selectedChapters.filter((c) => !state.chaptersById[c.id]);
+  if (effectiveArchitecture === "skeleton-hybrid" && remainingChapters.length > 0 && !state.rootInteractionId) {
+    log(`[pass 2 root | skeleton-hybrid] Seeding compact Hindsight Context Root (~76k tokens)...`);
+    const rootPayload = [
+      state.compressedSkeleton ?? "",
+      `<CANONICAL_STORY_BIBLE>\n${JSON.stringify({ themes: state.themes, storyBible: state.storyBible })}\n</CANONICAL_STORY_BIBLE>`,
+      state.wikiPromptBlock ?? "",
+      "Acknowledge readiness to analyze chapter batches with full hindsight. Respond with OK.",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    const { result: rootInt, effectiveTier } = await runWithTierFallback(
+      "Pass 2 Hindsight Root",
       config.serviceTier,
       config.fallbackStandard,
       (tier, reqOpts) =>
@@ -1192,97 +1723,65 @@ Requirements:
             store: true,
             service_tier: tier,
             system_instruction: SYSTEM_UNIFIED,
-            input: biblePrompt,
+            input: rootPayload,
             generation_config: {
               thinking_level: config.thinkingLevel,
-              max_output_tokens: 32_000,
-            },
-            response_format: {
-              type: "text",
-              mime_type: "application/json",
-              schema: zodToGeminiSchema(BiblePassResponseSchema),
+              max_output_tokens: 1_024,
             },
           },
           reqOpts,
         ),
       log,
     );
-
-    addUsage(state.usage, bibleInteraction, {
+    addUsage(state.usage, rootInt, {
       model: config.model,
       tier: effectiveTier,
       isPass1Write: true,
+      passLabel: "pass-2-hindsight-root",
     });
-    const parsedBible = parseJsonResponse(
-      extractOutputText(bibleInteraction),
-      BiblePassResponseSchema,
-      "Pass 1 (Story Bible)",
-    );
-
-    // Deterministically assign palette colors to themes and unique slug IDs to characters in TS
-    state.themes = parsedBible.themes.map((t, i) => ({
-      ...t,
-      color: THEME_PALETTE[i % THEME_PALETTE.length]!,
-    }));
-
-    const usedCharIds = new Set<string>();
-    const charactersWithIds = parsedBible.storyBible.characters.map((c) => {
-      const baseId = slugifyId(c.name, "character");
-      let id = baseId;
-      let suffix = 2;
-      while (usedCharIds.has(id)) {
-        id = `${baseId}-${suffix++}`;
-      }
-      usedCharIds.add(id);
-      return { ...c, id };
-    });
-
-    const cleanedLedger = parsedBible.foreshadowingLedger.filter(
-      (entry) => chapterMap.has(entry.setupChapterId) || chapterMap.has(entry.payoffChapterId),
-    );
-
-    state.storyBible = {
-      ...parsedBible.storyBible,
-      characters: charactersWithIds,
-      foreshadowingLedger: cleanedLedger,
-    };
-    state.rootInteractionId = bibleInteraction.id;
+    state.rootInteractionId = rootInt.id;
+    state.rootCreatedAt = Date.now();
     await saveCheckpoint();
-    log(
-      `[pass 1/4] Done: ${state.themes.length} themes, ${state.storyBible.characters.length} characters, ${state.storyBible.mechanicsAndRules.length} mechanics, ${state.storyBible.foreshadowingLedger.length} foreshadowing links (root ${state.rootInteractionId}).`,
-    );
   }
 
-  const validThemeIds = new Set(state.themes.map((t) => t.id));
-  const ledger = state.storyBible.foreshadowingLedger ?? [];
+  const validThemeIds = new Set(state.themes!.map((t) => t.id));
+  const ledger = state.storyBible!.foreshadowingLedger ?? [];
 
   // --- PASS 2: Parallel Hindsight-Aware Chapter Batches (branched from rootInteractionId) ---
-  const remainingChapters = selectedChapters.filter((c) => !state.chaptersById[c.id]);
   if (remainingChapters.length > 0) {
-    const batches = buildChapterBatches(remainingChapters, config.batchMaxWords, config.batchMaxChapters);
+    const effectiveBatchMaxWords =
+      effectiveArchitecture === "skeleton-hybrid" ? Math.max(config.batchMaxWords, 28_000) : config.batchMaxWords;
+    const effectiveConcurrency =
+      effectiveArchitecture === "skeleton-hybrid" ? Math.max(config.concurrency, 6) : config.concurrency;
+    const batches = buildChapterBatches(remainingChapters, effectiveBatchMaxWords, config.batchMaxChapters);
+    const mustEchoRaw = effectiveArchitecture === "skeleton-hybrid" || config.recencyEcho;
     log(
-      `[pass 2/4] Analyzing ${remainingChapters.length} chapters across ${batches.length} cached batches (concurrency=${config.concurrency}, recencyEcho=${config.recencyEcho})...`,
+      `[pass 2/4] Analyzing ${remainingChapters.length} chapters across ${batches.length} cached batches (arch=${effectiveArchitecture}, concurrency=${effectiveConcurrency}, echo=${mustEchoRaw})...`,
     );
 
-    const themeRefList = state.themes.map((t) => `  - "${t.id}": ${t.name} (${t.shortSummary})`).join("\n");
+    const themeRefList = state.themes!.map((t) => `  - "${t.id}": ${t.name} (${t.shortSummary})`).join("\n");
 
-    await runPool(batches, config.concurrency, async (batch, batchIdx) => {
+    await runPool(batches, effectiveConcurrency, async (batch, batchIdx) => {
       const batchLabel = `Batch ${batchIdx + 1}/${batches.length} (${batch[0]!.id}..${batch[batch.length - 1]!.id})`;
       const batchIdSet = new Set(batch.map((c) => c.id));
       const targetSpec = batch
         .map((c) => {
-          const { summaryRange, analysisRange } = computeChapterBudgets(c.wordCount);
-          return `- chapterId="${c.id}" | #${c.index} | "${c.title}" (${c.wordCount} words) | target summary: ${summaryRange} | target analysis: ${analysisRange}`;
+          const { summaryRange, analysisRange, maxDeltas, quoteRange } = computeChapterBudgets(c.wordCount, c.sceneCount);
+          return `- chapterId="${c.id}" | #${c.index} | "${c.title}" (${c.wordCount} words, ${Math.max(1, c.sceneCount)} scenes${c.epigraph ? ", has <EPIGRAPH>" : ""}) | summary: ${summaryRange} | analysis: ${analysisRange} | max shifts/deltas: ${maxDeltas} | quotes: ${quoteRange}`;
         })
         .join("\n");
 
       const ledgerSection = formatBatchLedgerSection(ledger, batchIdSet, chapterMap);
-      const echoSection = config.recencyEcho
+      const echoSection = mustEchoRaw
         ? `\n<BATCH_SOURCE_ECHO>\n${batch.map(formatChapterBlock).join("\n\n")}\n</BATCH_SOURCE_ECHO>\n`
         : "";
+      const wikiSection =
+        effectiveArchitecture === "single-context" && state.wikiPromptBlock
+          ? `\n${state.wikiPromptBlock.slice(0, 6_000)}\n`
+          : "";
 
       const prompt = `PASS 2 TASK: Continue the study guide for the book in context. Cover EVERY single chapterId listed below, in exact order, with zero omissions.
-${echoSection}
+${echoSection}${wikiSection}
 Target chapters and per-chapter depth budgets:
 ${targetSpec}
 ${ledgerSection}
@@ -1291,18 +1790,20 @@ ${themeRefList}
 
 Requirements for EACH chapter:
 - chapterId: MUST match the exact ID above.
-- povCharacters: array of POV character names (or ["Narrator"] for omniscient/framing text).
+- povCharacters: array of POV character names (or ["Narrator"]).
 - setting: specific location and relative time.
 - oneLineBeat: 1 crisp sentence summarizing the decisive plot turn in this chapter.
-- summary: spoiler-complete, chronological beat-by-beat narrative recap (paragraphs separated by \\n\\n). Hit the chapter's target summary budget (~10-12% of source wordCount, min 120w, max 500w) with consistent density across early, middle, and late chapters.
-- analysis: LitCharts / Reactor Re-reads literary commentary (paragraphs separated by \\n\\n) hitting the chapter's target analysis budget (150-230w for standard chapters; 100-150w for short interludes). Focus on character psychology, thematic progression, structural craft, irony, and subtext. NEVER repeat the plot summary.
+- summary: spoiler-complete, chronological beat-by-beat narrative recap (paragraphs separated by \\n\\n) hitting the chapter's target summary budget.
+- scenes: OPTIONAL but strongly encouraged for multi-POV or >8,000-word chapters with multiple <SCENE> blocks (array of { sceneIndex, povCharacter, setting, beatSummary }).
+- epigraph: When the chapter opens with an <EPIGRAPH>, include { sourceWork?, attribution?, excerpt (<=35 verbatim words), thematicMeaning, hindsightConnection? }.
+- analysis: LitCharts / Reactor Re-reads literary commentary hitting the chapter's target analysis budget. Focus on character psychology, thematic progression, structural craft, irony, and subtext. NEVER repeat the plot summary.
 - themeIds: 1 to 4 matching theme IDs from the list above.
-- foreshadowingAndPayoffs: 1 to 4 specific connections using full-book hindsight and the ledger rows above. Populate targetChapterIds with exact chapterId(s) from <CHAPTER_INDEX> (e.g. ["ch-014"]), and write natural chapter names (e.g. "Chapter 14") rather than raw "ch-NNN" IDs inside detail prose.
-- worldbuildingDelta: 0 to 2 items. Leave [] for at least half the chapters; ONLY emit when a genuinely new magic/tech rule, faction, or cosmological fact is first revealed.
-- characterShifts: 0 to 2 permanent deltas in status, allegiance, or knowledge (<=15 words each); leave [] when no permanent shift occurs.
-- anchorQuotes: 1 to 2 SHORT verbatim quotes (8-35 words) copied word-for-word from this chapter's text, with speaker and significance.
+- foreshadowingAndPayoffs: 1 to 4 specific connections using full-book hindsight and the ledger rows above. Populate targetChapterIds with exact chapterId(s) from <CHAPTER_INDEX>, and write natural chapter names inside detail prose.
+- worldbuildingDelta: up to the chapter's max shifts/deltas budget; ONLY emit when a genuinely new magic/tech rule, faction, or cosmological fact is first revealed (or expanded from a prior volume).
+- characterShifts: up to the chapter's max shifts/deltas budget (permanent deltas in status, allegiance, or knowledge, <=15 words each); leave [] when none.
+- anchorQuotes: SHORT verbatim quotes (8-35 words) copied word-for-word from this chapter's text, hitting the chapter's target quote range.
 
-Keep sequel-coined or series-wide terms not printed in this EPUB out of chapter prose, flag any appendix-vs-narrative errata in appendix analysis, and never use em-dashes.`;
+Never leak Book ${targetBookIndex + 1}+ spoilers, and never use em-dashes.`;
 
       const { result: interaction, effectiveTier } = await runWithTierFallback(
         batchLabel,
@@ -1333,7 +1834,11 @@ Keep sequel-coined or series-wide terms not printed in this EPUB out of chapter 
         log,
       );
 
-      addUsage(state.usage, interaction, { model: config.model, tier: effectiveTier });
+      addUsage(state.usage, interaction, {
+        model: config.model,
+        tier: effectiveTier,
+        passLabel: `pass-2-batch-${batchIdx + 1}`,
+      });
       const parsed = parseJsonResponse(extractOutputText(interaction), ChapterBatchResponseSchema, batchLabel);
 
       for (const item of parsed.chapters) {
@@ -1441,6 +1946,7 @@ Search the web to verify accurate facts for each of these six sections:
 5. Critical Reception: awards/nominations, critical and reader consensus, common praise, and recurring critiques.
 6. Comparable Works: 4 to 6 strong comparable books (title, author, and concrete thematic/structural/stylistic connection).
 
+SPOILER GUARDRAIL: Never reveal plot twists, deaths, or secret identities from books published AFTER "${book.title}" (Book #${targetBookIndex}${book.series ? ` of ${book.series.name}` : ""}). If consulting Reactor/Tor Re-read posts, ignore re-reader future-book hints and reader comment sections.
 Write clean plain text (not JSON) with clear headings. Never use em-dashes.`;
 
       // Pass 3a: Plain-text grounded research (always standard tier; Flex + google_search can hang indefinitely)
@@ -1667,8 +2173,33 @@ Never use em-dashes.`;
     ? `data:${book.cover.mimeType};base64,${Buffer.from(book.cover.bytes).toString("base64")}`
     : null;
 
-  const rawGuide: BookGuide = BookGuideSchema.parse({
-    schemaVersion: 1,
+  const seriesContinuity: SeriesContinuity | undefined =
+    book.series || activeSeriesBrief || opts.seriesTheater
+      ? {
+          seriesName: priorSeriesState?.seriesName ?? book.series?.name ?? book.title,
+          bookIndex: targetBookIndex,
+          theater: opts.seriesTheater ?? wikiDetected?.profile.orderedBooks.find((b) => b.index === targetBookIndex)?.theater ?? "Primary Theater",
+          priorBooksIngested: activeSeriesBrief?.priorBooksIngested ?? [],
+          ...(activeSeriesBrief ? { priorStateHash: activeSeriesBrief.priorStateHash } : {}),
+          returningCharacterIds: activeSeriesBrief?.matchedEntityIds ?? [],
+        }
+      : undefined;
+
+  const referenceMatterMeta = {
+    hasDramatisPersonae: Boolean(book.referenceMatter.dramatisPersonaeText),
+    hasGlossary: Boolean(book.referenceMatter.glossaryText),
+    hasBookEpigraph: book.referenceMatter.bookEpigraphs.length > 0,
+    mapsListed: book.referenceMatter.mapsListed,
+    ...(book.referenceMatter.dramatisPersonaeText
+      ? { dramatisWordCount: book.referenceMatter.dramatisPersonaeText.split(/\s+/).length }
+      : {}),
+    ...(book.referenceMatter.glossaryText
+      ? { glossaryWordCount: book.referenceMatter.glossaryText.split(/\s+/).length }
+      : {}),
+  };
+
+  let rawGuide: BookGuide = BookGuideSchema.parse({
+    schemaVersion: 3,
     meta: {
       title: book.title,
       author: book.author,
@@ -1681,18 +2212,22 @@ Never use em-dashes.`;
       totalChapters: selectedChapters.length,
       model: config.model,
       contextModel: config.contextModel,
+      pipelineVersion: PIPELINE_VERSION,
       preset: config.preset,
       serviceTier: config.serviceTier,
       thinkingLevel: config.thinkingLevel,
-      recencyEcho: config.recencyEcho,
+      recencyEcho: effectiveArchitecture === "skeleton-hybrid" ? true : config.recencyEcho,
       generatedAt: new Date().toISOString(),
       coverDataUrl,
+      referenceMatter: referenceMatterMeta,
     },
-    overview: state.overview,
-    themes: state.themes,
-    storyBible: state.storyBible,
+    overview: state.overview!,
+    themes: state.themes!,
+    storyBible: state.storyBible!,
     chapters: orderedChapters,
-    externalContext: state.externalContext,
+    externalContext: state.externalContext!,
+    ...(seriesContinuity ? { seriesContinuity } : {}),
+    ...(state.visualBible ? { visualBible: state.visualBible } : {}),
     verification: {
       expectedChapters: selectedChapters.length,
       coveredChapters: orderedChapters.length,
@@ -1702,13 +2237,105 @@ Never use em-dashes.`;
       snappedQuotes,
       warnings,
       usage: state.usage,
+      ...(state.wikiReport ? { wikiGrounding: state.wikiReport } : {}),
+      ...(state.spoilerAudit ? { spoilerAudit: state.spoilerAudit } : {}),
     },
   });
+
+  // --- CC BY-SA 12-word n-gram overlap hygiene check when Wiki Grounding was used ---
+  if (state.wikiReport && state.wikiSanitizedText) {
+    const generatedAllText = rawGuide.chapters.map((c) => `${c.summary} ${c.analysis}`).join(" ");
+    const overlapCount = countNgramOverlaps(generatedAllText, state.wikiSanitizedText, 12);
+    state.wikiReport.ngramOverlapWarnings = overlapCount;
+    rawGuide.verification.wikiGrounding = state.wikiReport;
+    if (overlapCount > 0) {
+      rawGuide.verification.warnings.push(
+        `Detected ${overlapCount} 12-word n-gram overlap(s) against consulted wiki text; review for CC BY-SA synthesis hygiene.`,
+      );
+    }
+  }
+
+  // --- PASS 2.5: Optional Gemini Decision 2 Calibrated Spoiler-Leak Gate ---
+  const shouldRunSpoilerAudit =
+    opts.spoilerAudit ?? Boolean(priorSeriesState || state.wikiReport || (book.series && targetBookIndex >= 1));
+  if (shouldRunSpoilerAudit && !state.spoilerAudit && (book.series || wikiDetected)) {
+    const audit = await runDecisionSpoilerAudit(rawGuide, {
+      apiKey,
+      seriesName: book.series?.name ?? wikiDetected?.profile.seriesName ?? book.title,
+      targetBookIndex,
+      targetBookTitle: book.title,
+      forbiddenFutureTerms: state.forbiddenFutureTerms,
+      model: opts.decisionModel,
+      onProgress: log,
+    });
+    state.spoilerAudit = audit;
+    rawGuide.verification.spoilerAudit = audit;
+    rawGuide.verification.usage.decisionQaCostUsd =
+      Math.round(((rawGuide.verification.usage.decisionQaCostUsd ?? 0) + audit.costUsd) * 100_000) / 100_000;
+    if (audit.flaggedItems.length > 0) {
+      rawGuide.verification.warnings.push(
+        `Gemini Decision 2 spoiler audit flagged ${audit.flaggedItems.length} section(s) for possible Book ${targetBookIndex + 1}+ spoilers.`,
+      );
+    }
+    await saveCheckpoint();
+  }
+
+  // --- OPTIONAL VISUAL BIBLE & NANO BANANA 3 ILLUSTRATION PIPELINE ---
+  if (opts.illustrate && opts.illustrate !== "off") {
+    const visualOutDir = opts.checkpointDir ?? join(process.cwd(), "out", opts.bookSlug ?? slugifyId(book.title));
+    const visualResult = await runVisualBiblePipeline(rawGuide, {
+      mode: opts.illustrate,
+      outDir: visualOutDir,
+      bookSlug: opts.bookSlug ?? slugifyId(book.title),
+      revisionId: PIPELINE_VERSION,
+      apiKey,
+      textModel: config.model,
+      imageModel: opts.imageModel,
+      imageSize: opts.imageSize,
+      decisionModel: opts.decisionModel,
+      checkpointMasters: opts.checkpointMasters,
+      priorSeriesState,
+      imageProvider: opts.imageProvider,
+      onProgress: log,
+    });
+    if (visualResult) {
+      state.visualBible = visualResult.visualBible;
+      rawGuide.visualBible = visualResult.visualBible;
+      rawGuide.chapters = rawGuide.chapters.map((ch) =>
+        visualResult.chapterPlatesById[ch.chapterId]
+          ? { ...ch, plate: visualResult.chapterPlatesById[ch.chapterId] }
+          : ch,
+      );
+      rawGuide.verification.usage.illustrationCostUsd = visualResult.illustrationCostUsd;
+      rawGuide.verification.usage.decisionQaCostUsd =
+        Math.round(
+          ((rawGuide.verification.usage.decisionQaCostUsd ?? 0) + visualResult.decisionQaCostUsd) * 100_000,
+        ) / 100_000;
+      await saveCheckpoint();
+    }
+  }
 
   const { guide: cleanGuide, replacements: emDashCount } = sanitizeGuideEmDashes(rawGuide);
   if (emDashCount > 0) {
     cleanGuide.verification.warnings.push(`Sanitized ${emDashCount} leaked em-dash(es) in generated prose.`);
   }
 
-  return BookGuideSchema.parse(cleanGuide);
+  const finalGuide = BookGuideSchema.parse(cleanGuide);
+
+  // --- PASS 5: Persist Updated Multi-Book SeriesPriorState ---
+  if (opts.saveSeriesStatePath) {
+    const nextSeriesState = distillNextSeriesState(finalGuide, {
+      seriesSlug: slugifyId(book.series?.name ?? wikiDetected?.profile.seriesName ?? book.title),
+      seriesName: book.series?.name ?? wikiDetected?.profile.seriesName ?? book.title,
+      bookIndex: targetBookIndex,
+      theater: seriesContinuity?.theater ?? "Primary Theater",
+      priorState: priorSeriesState,
+    });
+    await saveSeriesPriorState(opts.saveSeriesStatePath, nextSeriesState);
+    log(
+      `[pass 5 | series] Saved SeriesPriorState up to Book ${nextSeriesState.upToBookIndex} (${nextSeriesState.entityRegistry.length} canonical entities) -> ${opts.saveSeriesStatePath}`,
+    );
+  }
+
+  return finalGuide;
 }

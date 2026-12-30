@@ -8,11 +8,14 @@ import {
   estimateCostUsd,
   generateBookGuide,
   resolvePipelineConfig,
+  type PipelineArchitectureMode,
   type PipelineThinkingLevel,
 } from "./pipeline.ts";
 import { renderGuideEpub } from "./render-epub.ts";
 import { renderGuideHtml } from "./render-html.ts";
 import { BookGuideSchema, GuidePresetSchema, ServiceTierSchema, type GuidePreset, type ServiceTier } from "./schema.ts";
+import type { IllustrateMode } from "./visual/pipeline-visual.ts";
+import type { Nb3ImageSize } from "./visual/nb3-provider.ts";
 
 const BOOLEAN_FLAGS = new Set([
   "help",
@@ -25,6 +28,9 @@ const BOOLEAN_FLAGS = new Set([
   "no-recency-echo",
   "recency-echo",
   "fallback-standard",
+  "checkpoint-masters",
+  "spoiler-audit",
+  "skip-spoiler-audit",
 ]);
 
 function slugify(s: string): string {
@@ -107,50 +113,90 @@ function parseThinkingFlag(flags: Record<string, string | boolean>): PipelineThi
   throw new Error(`Invalid --thinking "${raw}". Expected one of: low, medium, high.`);
 }
 
+function parseArchitectureFlag(flags: Record<string, string | boolean>): PipelineArchitectureMode | undefined {
+  const raw = strFlag(flags, "architecture");
+  if (!raw) return undefined;
+  if (raw === "auto" || raw === "single-context" || raw === "skeleton-hybrid") return raw;
+  throw new Error(`Invalid --architecture "${raw}". Expected one of: auto, single-context, skeleton-hybrid.`);
+}
+
+function parseIllustrateFlag(flags: Record<string, string | boolean>): IllustrateMode | undefined {
+  const raw = strFlag(flags, "illustrate");
+  if (!raw) return undefined;
+  if (raw === "off" || raw === "curated" || raw === "full") return raw;
+  throw new Error(`Invalid --illustrate "${raw}". Expected one of: off, curated, full.`);
+}
+
+function parseImageSizeFlag(flags: Record<string, string | boolean>): Nb3ImageSize | undefined {
+  const raw = strFlag(flags, "image-size");
+  if (!raw) return undefined;
+  const upper = raw.toUpperCase();
+  if (upper === "1K" || upper === "2K" || upper === "4K" || upper === "8K") return upper;
+  throw new Error(`Invalid --image-size "${raw}". Expected one of: 1K, 2K, 4K, 8K.`);
+}
+
 function printHelp() {
-  console.log(`Prime Radiant Book Guide v2 CLI
+  console.log(`Marginalia Book Guide v2.2 CLI (Big SFF Epics, Spoiler-Safe Wiki Grounding & Visual Bible)
 
 Usage:
-  pnpm --filter @prime/book-guide guide <command> [args] [flags]
+  pnpm --filter @marginalia/pipeline guide <command> [args] [flags]
 
 Commands:
   inspect <book.epub>
-      Inspect EPUB metadata, TOC, chapter boundaries, front/back matter detection, and token counts.
+      Inspect EPUB metadata, Dramatis Personae/Glossary reference packet, epigraphs, scene counts, and token estimates.
       Flags: --part <substr>  --range <1-10>  --include-matter
 
   generate <book.epub>
-      Run the v2 4-pass Gemini pipeline and export guide.json, guide.html (LitCharts view), and guide.epub (e-ink EPUB3).
+      Run the v2.2 Gemini pipeline and export guide.json, guide.html, guide.epub (with optional e-ink plates),
+      plus optional SeriesPriorState and Visual Bible plates.
       Presets:
-        --preset balanced      (DEFAULT) gemini-helium, standard tier, low thinking, Recency-Echo on, concurrency 4 (cache-TTL-safe)
-        --preset eco           gemini-helium, flex tier, low thinking, Recency-Echo off, concurrency 6 (~$0.49/book)
+        --preset balanced      (DEFAULT) gemini-helium, standard tier, low thinking, Recency-Echo on, concurrency 4
+        --preset eco           gemini-helium, flex tier, low thinking, Recency-Echo off, concurrency 6
         --preset fast          gemini-helium, standard tier, low thinking, Recency-Echo on, concurrency 4
-        --preset flagship      gemini-4-neon (Pass 3 on gemini-helium), flex tier, medium thinking, Recency-Echo on (~$1.25/book)
-      Flags:
-        --out <dir>            Output directory (default: ./out/<book-slug>)
-        --tier <flex|standard> Override service tier for Pass 1 and Pass 2 (Pass 3 and Pass 4 always use standard)
-        --model <name>         Override main Gemini model (e.g. gemini-helium, gemini-4-neon)
-        --context-model <name> Override Pass 3 Search Grounding model (default: gemini-helium)
-        --thinking <level>     Override thinking level: low | medium | high
-        --no-recency-echo      Disable Pass 2 Recency-Echo chapter re-injection
-        --recency-echo         Enable Pass 2 Recency-Echo chapter re-injection
-        --fallback-standard    Retry on standard tier if Flex fails after retries
-        --part <substr>        Filter to a specific Part/Book inside an omnibus
-        --range <1-10>         Filter to a 1-based narrative chapter range
-        --batch-words <n>      Max source words per chapter batch (default: 22000)
-        --batch-chapters <n>   Max chapters per batch (default: 8)
-        --concurrency <n>      Parallel cached batches (default: 4 for balanced/fast, 6 for eco)
-        --resume               Resume from <out>/checkpoint.json if present
-        --skip-context         Skip Google Search external context pass
-        --include-matter       Include front/back matter pages
-        --notebooklm           Also push book + companion dossier to NotebookLM via 'nlm'
-        --audio                With --notebooklm, trigger Deep Dive Audio Overview + download
+        --preset flagship      gemini-4-neon (Pass 3 on gemini-helium), flex tier, medium thinking, Recency-Echo on
+      Core Flags:
+        --out <dir>                    Output directory (default: ./out/<book-slug>)
+        --architecture <mode>          auto (default, >250k words -> skeleton-hybrid) | single-context | skeleton-hybrid
+        --tier <flex|standard>         Override service tier for Pass 1 and Pass 2
+        --model <name>                 Override main Gemini model (e.g. gemini-helium, gemini-4-neon)
+        --context-model <name>         Override Pass 3 Search Grounding model (default: gemini-helium)
+        --thinking <level>             Override thinking level: low | medium | high
+        --no-recency-echo              Disable Pass 2 Recency-Echo chapter re-injection
+        --recency-echo                 Enable Pass 2 Recency-Echo chapter re-injection
+        --fallback-standard            Retry on standard tier if Flex fails after retries
+        --part <substr>                Filter to a specific Part/Book inside an omnibus
+        --range <1-10>                 Filter to a 1-based narrative chapter range
+        --batch-words <n>              Max source words per chapter batch (default: 22000)
+        --batch-chapters <n>           Max chapters per batch (default: 8)
+        --concurrency <n>              Parallel cached batches
+        --resume                       Resume from <out>/checkpoint.json if present (with 4-min cache TTL guard)
+        --skip-context                 Skip Google Search external context pass
+        --include-matter               Include front/back matter pages
+      Series & Wiki Grounding (v2.2):
+        --series-book-index <n>        1-based reading order book index (enforces spoiler ceiling <= Book N)
+        --series-theater <name>        Primary theater/continent (e.g. "Genabackis", "Seven Cities", "Letheras")
+        --prior-series-state <json>    Inject SeriesPriorState compiled strictly from Books 1..N-1
+        --save-series-state <json>     Distill and write updated SeriesPriorState after Book N completes
+        --wiki-source <id>             off | auto | malazan | wot | coppermind | awoiaf (spoiler-safe Pass 1.5A)
+        --wiki-dump <xml>              Optional local MediaWiki XML dump for offline/Cloudflare-gated wikis
+        --spoiler-audit                Run Gemini Decision 2 calibrated spoiler-leak gate (auto-on for series/wiki)
+        --skip-spoiler-audit           Disable Gemini Decision 2 spoiler-leak gate
+      Visual Bible & Nano Banana 3 (v2.2):
+        --illustrate <mode>            off (default) | curated (~14 ch plates + masters) | full (~24 ch plates + masters)
+        --image-model <name>           Default: gemini-nano-banana-3
+        --image-size <1K|2K|4K|8K>     Default: 2K
+        --decision-model <name>        Default: gemini-decision-2 (calibrated multimodal QA)
+        --checkpoint-masters           Pause after Stage 2 Style Anchor + Stage 3 Masters to review visual-bible-sheet.html
+      Extras:
+        --notebooklm                   Push book + companion dossier to NotebookLM via 'nlm'
+        --audio                        With --notebooklm, trigger Deep Dive Audio Overview + download
 
   render <guide.json>
       Re-render guide.html and guide.epub from an existing guide.json (zero API calls).
-      Flags: --out <dir>
+      Flags: --out <dir>  --plates-dir <dir>
 
   notebooklm <guide.json> [book.epub]
-      Push an existing guide (plus optional original EPUB) into NotebookLM via 'nlm' (notebooklm-mcp-cli).
+      Push an existing guide (plus optional original EPUB) into NotebookLM via 'nlm'.
       Flags: --out <dir>  --audio  --audio-focus "<prompt>"  --check
 `);
 }
@@ -180,14 +226,17 @@ async function main() {
     console.log(`Language:   ${book.language ?? "unknown"} | Publisher: ${book.publisher ?? "unknown"}`);
     console.log(`Cover:      ${book.cover ? `${book.cover.mimeType} (${Math.round(book.cover.bytes.byteLength / 1024)} KB)` : "none"}`);
     console.log(
+      `Reference:  Dramatis=${book.referenceMatter.dramatisPersonaeText ? "yes" : "no"} | Glossary=${book.referenceMatter.glossaryText ? "yes" : "no"} | Epigraphs=${book.referenceMatter.bookEpigraphs.length} | Maps=${book.referenceMatter.mapsListed.length}`,
+    );
+    console.log(
       `Total:      ${book.chapters.length} spine sections (${book.totalWords.toLocaleString()} words) | Narrative: ${book.chapters.filter((c) => !c.isMatter).length} (${book.narrativeWords.toLocaleString()} words, ~${book.estimatedNarrativeTokens.toLocaleString()} tokens)`,
     );
     console.log(`Selected:   ${sel.chapters.length} chapters (${sel.label})\n`);
 
     for (const c of book.chapters) {
-      const tag = c.isMatter ? `[MATTER: ${c.matterReason}]` : "[CHAPTER]";
+      const tag = c.isMatter ? `[${c.sectionKind.toUpperCase()}: ${c.matterReason}]` : `[CHAPTER | ${c.sceneCount}sc${c.epigraph ? " | ep" : ""}]`;
       const partStr = c.part ? ` {${c.part}}` : "";
-      console.log(`  ${c.id}  ${tag.padEnd(36)} ${String(c.wordCount).padStart(6)}w  ${c.title}${partStr}`);
+      console.log(`  ${c.id}  ${tag.padEnd(40)} ${String(c.wordCount).padStart(6)}w  ${c.title}${partStr}`);
     }
     return;
   }
@@ -215,6 +264,7 @@ async function main() {
 
     const pipelineOpts = {
       preset: parsePresetFlag(flags),
+      architecture: parseArchitectureFlag(flags),
       model: strFlag(flags, "model"),
       contextModel: strFlag(flags, "context-model"),
       serviceTier: parseTierFlag(flags),
@@ -227,11 +277,24 @@ async function main() {
       checkpointDir: outDir,
       resume: Boolean(flags.resume),
       skipExternalContext: Boolean(flags["skip-context"]),
+      seriesBookIndex: numFlag(flags, "series-book-index"),
+      seriesTheater: strFlag(flags, "series-theater"),
+      priorSeriesStatePath: strFlag(flags, "prior-series-state") ? resolve(strFlag(flags, "prior-series-state")!) : undefined,
+      saveSeriesStatePath: strFlag(flags, "save-series-state") ? resolve(strFlag(flags, "save-series-state")!) : undefined,
+      wikiSource: strFlag(flags, "wiki-source"),
+      wikiDumpPath: strFlag(flags, "wiki-dump") ? resolve(strFlag(flags, "wiki-dump")!) : undefined,
+      spoilerAudit: flags["skip-spoiler-audit"] ? false : flags["spoiler-audit"] ? true : undefined,
+      illustrate: parseIllustrateFlag(flags) ?? "off",
+      imageModel: strFlag(flags, "image-model"),
+      imageSize: parseImageSizeFlag(flags),
+      decisionModel: strFlag(flags, "decision-model"),
+      checkpointMasters: Boolean(flags["checkpoint-masters"]),
+      bookSlug: slug,
     };
 
     const resolved = resolvePipelineConfig(pipelineOpts);
     console.error(
-      `[parse] "${book.title}" by ${book.author}: ${sel.chapters.length} chapters (${sel.label}) | preset=${resolved.preset} model=${resolved.model} tier=${resolved.serviceTier} thinking=${resolved.thinkingLevel} recencyEcho=${resolved.recencyEcho}`,
+      `[parse] "${book.title}" by ${book.author}: ${sel.chapters.length} chapters (${sel.label}) | preset=${resolved.preset} model=${resolved.model} tier=${resolved.serviceTier} thinking=${resolved.thinkingLevel} arch=${pipelineOpts.architecture ?? "auto"} wiki=${pipelineOpts.wikiSource ?? "off"} illustrate=${pipelineOpts.illustrate}`,
     );
 
     const guide = await generateBookGuide(book, sel.chapters, pipelineOpts);
@@ -242,7 +305,7 @@ async function main() {
 
     await writeFile(jsonPath, JSON.stringify(guide, null, 2), "utf8");
     await writeFile(htmlPath, renderGuideHtml(guide), "utf8");
-    await writeFile(epubPath, await renderGuideEpub(guide));
+    await writeFile(epubPath, await renderGuideEpub(guide, { platesDir: join(outDir, "plates") }));
 
     const v = guide.verification;
     const u = v.usage;
@@ -252,19 +315,29 @@ async function main() {
     const snappedSuffix = v.snappedQuotes ? ` (${v.snappedQuotes} snapped)` : "";
     const billedOut = u.totalOutputTokens + u.totalThoughtTokens;
 
-    console.log(`\nGuide generated successfully!`);
+    console.log(`\nGuide generated successfully (Pipeline ${guide.meta.pipelineVersion ?? "v2.2"})!`);
     console.log(`  JSON:   ${jsonPath}`);
     console.log(`  HTML:   ${htmlPath}`);
     console.log(`  EPUB3:  ${epubPath}`);
     console.log(
-      `  Config: preset=${guide.meta.preset ?? DEFAULT_PRESET} | tier=${guide.meta.serviceTier ?? "flex"} | model=${guide.meta.model} | thinking=${guide.meta.thinkingLevel ?? resolved.thinkingLevel} | recencyEcho=${guide.meta.recencyEcho ?? resolved.recencyEcho}`,
+      `  Config: preset=${guide.meta.preset ?? DEFAULT_PRESET} | arch=${u.architecture ?? "single-context"} | tier=${guide.meta.serviceTier ?? "flex"} | model=${guide.meta.model}`,
     );
     console.log(
       `  Audit:  ${v.coveredChapters}/${v.expectedChapters} chapters | ${v.verifiedQuotes}/${v.totalQuotes} verified quotes${snappedSuffix} | ${u.apiCalls} API calls`,
     );
     console.log(
-      `  Usage:  ${u.totalInputTokens.toLocaleString()} in (${cachePct}% cached) | ${billedOut.toLocaleString()} billed out (${u.totalOutputTokens.toLocaleString()} text + ${u.totalThoughtTokens.toLocaleString()} thought) | est. $${estCost.toFixed(2)} | ${u.durationSec}s`,
+      `  Usage:  ${u.totalInputTokens.toLocaleString()} in (${cachePct}% cached) | ${billedOut.toLocaleString()} billed out | text $${estCost.toFixed(2)}${u.illustrationCostUsd ? ` + visual $${u.illustrationCostUsd.toFixed(2)}` : ""}${u.decisionQaCostUsd ? ` + decision-qa $${u.decisionQaCostUsd.toFixed(4)}` : ""} | ${u.durationSec}s`,
     );
+    if (v.wikiGrounding) {
+      console.log(
+        `  Wiki:   ${v.wikiGrounding.wikiName} (${v.wikiGrounding.licenseName}) | ${v.wikiGrounding.pagesConsulted.length} pages | ${v.wikiGrounding.filteredSectionsCount} future sections pruned`,
+      );
+    }
+    if (guide.visualBible) {
+      console.log(
+        `  Visual: ${guide.visualBible.model} | ${guide.visualBible.totalPlatesGenerated} plates (${guide.visualBible.totalRegenerations} retries) | sheet: ${join(outDir, "visual-bible-sheet.html")}`,
+      );
+    }
     if (v.warnings.length) {
       console.log(`  Warnings:\n    - ${v.warnings.join("\n    - ")}`);
     }
@@ -289,12 +362,13 @@ async function main() {
     const guide = BookGuideSchema.parse(JSON.parse(await readFile(absJson, "utf8")));
     const slug = slugify(guide.meta.title);
     const outDir = resolve(strFlag(flags, "out") || join(absJson, ".."));
+    const platesDir = strFlag(flags, "plates-dir") ? resolve(strFlag(flags, "plates-dir")!) : join(outDir, "plates");
     await mkdir(outDir, { recursive: true });
 
     const htmlPath = join(outDir, `${slug}-guide.html`);
     const epubPath = join(outDir, `${slug}-guide.epub`);
     await writeFile(htmlPath, renderGuideHtml(guide), "utf8");
-    await writeFile(epubPath, await renderGuideEpub(guide));
+    await writeFile(epubPath, await renderGuideEpub(guide, { platesDir }));
 
     console.log(`Rendered:`);
     console.log(`  HTML:  ${htmlPath}`);
@@ -328,7 +402,7 @@ async function main() {
     console.log(`Synced to NotebookLM:`);
     console.log(`  Notebook: ${res.notebookTitle}${res.notebookId ? ` (${res.notebookId})` : ""}`);
     console.log(`  Dossier:  ${res.dossierPath}`);
-    if (res.audioDownloadDir) console.log(`  Audio:    ${res.audioDownloadDir}`);
+    if (res.audioDownloadDir) console.log(`  Audio dir: ${res.audioDownloadDir}`);
     return;
   }
 

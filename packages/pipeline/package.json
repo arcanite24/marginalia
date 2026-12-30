@@ -1,6 +1,6 @@
 {
   "name": "@marginalia/pipeline",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -22,6 +22,7 @@
     "@marginalia/schema": "workspace:*",
     "fast-xml-parser": "5.11.2",
     "jszip": "3.10.2",
+    "sharp": "^0.34.5",
     "zod": "4.6.7"
   },
   "devDependencies": {
