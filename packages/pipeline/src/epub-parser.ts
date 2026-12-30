@@ -129,15 +129,17 @@ export function htmlToCleanText(html: string): string {
     .replace(/<style\b[\s\S]*?<\/style>/gi, "")
     .replace(/<svg\b[\s\S]*?<\/svg>/gi, "")
     .replace(/<!--[\s\S]*?-->/g, "")
-    // Explicit scene-break divs/paragraphs (CSS class-based, ornament images, or blank &nbsp; spacers)
+    // Explicit scene-break divs/paragraphs (CSS class-based, ornament images, underscore rules, or &nbsp; spacers)
     .replace(
       /<(p|div)\b[^>]*class=["'][^"']*\b(spacebreak|scenebreak|scene-break|ornament|asterism|section-break|break|sep|divider|tx1-break)\b[^"']*["'][^>]*>[\s\S]*?<\/\1>/gi,
       SCENE_BREAK_MARKER,
     )
     .replace(
-      /<(p|div)\b[^>]*>\s*(?:&nbsp;|&#160;|\*\s*\*\s*\*|\u2022\s*\u2022\s*\u2022|\u2766|\u2042|<img\b[^>]*\/?>)\s*<\/\1>/gi,
+      /<(p|div)\b[^>]*>\s*(?:&nbsp;|&#160;|\*\s*\*\s*\*|\u2022\s*\u2022\s*\u2022|\u2766|\u2042|_{3,}|-{3,}|<img\b[^>]*\/?>)\s*<\/\1>/gi,
       SCENE_BREAK_MARKER,
     )
+    // Tor/Macmillan scene-break paragraph convention: `<p class="noindent3">` after prior body text
+    .replace(/(<\/p>\s*)(?=<p\b[^>]*class=["'][^"']*\bnoindent3\b[^"']*["'][^>]*>)/gi, `$1${SCENE_BREAK_MARKER}`)
     .replace(/<\s*hr\b[^>]*>/gi, SCENE_BREAK_MARKER)
     .replace(/<\s*br\s*\/?>/gi, "\n")
     // Keep verse lines tight rather than turning every poem line into a blank-line paragraph
@@ -169,7 +171,6 @@ export function extractOpeningEpigraph(html: string): ExtractedEpigraph | null {
     .replace(/<script\b[\s\S]*?<\/script>/gi, "")
     .replace(/<style\b[\s\S]*?<\/style>/gi, "");
 
-  // Inspect only the opening ~4500 chars after any initial chapter heading so mid-chapter quotes aren't misread
   const headWindow = body.slice(0, 4500);
   const epMatch =
     /<(blockquote|div|section)\b[^>]*class=["'][^"']*\b(epigraph|epig|poem|verse|chapter-epigraph|quote-head)\b[^"']*["'][^>]*>([\s\S]*?)<\/\1>/i.exec(
@@ -177,35 +178,53 @@ export function extractOpeningEpigraph(html: string): ExtractedEpigraph | null {
     ) ??
     /<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/i.exec(headWindow);
 
-  if (!epMatch) return null;
+  if (epMatch) {
+    const fullMatchIdx = epMatch.index;
+    const beforeHtml = headWindow.slice(0, fullMatchIdx);
+    const prefixNoHeadings = beforeHtml.replace(/<h[1-6]\b[\s\S]*?<\/h[1-6]>/gi, "");
+    const prefixWords = countWords(htmlToCleanText(prefixNoHeadings));
+    if (prefixWords <= 45) {
+      const innerHtml = epMatch[3] ?? epMatch[1] ?? "";
+      let attribution: string | null = null;
+      const citeMatch =
+        /<cite\b[^>]*>([\s\S]*?)<\/cite>/i.exec(innerHtml) ??
+        /<(?:p|div|span)\b[^>]*class=["'][^"']*\b(attribution|attrib|attribute|source|author|epigraph-source|epig-src|right)\b[^"']*["'][^>]*>([\s\S]*?)<\/(?:p|div|span)>/i.exec(
+          innerHtml,
+        );
+      let bodyPart = innerHtml;
+      if (citeMatch) {
+        attribution = decodeEntities((citeMatch[2] ?? citeMatch[1] ?? "").replace(/<[^>]+>/g, " "))
+          .replace(/\s+/g, " ")
+          .trim();
+        bodyPart = innerHtml.replace(citeMatch[0], "");
+      }
 
-  const fullMatchIdx = epMatch.index;
-  const beforeHtml = headWindow.slice(0, fullMatchIdx);
-  // Strip headings from prefix; if substantial narrative prose already appeared before the blockquote, skip
-  const prefixNoHeadings = beforeHtml.replace(/<h[1-6]\b[\s\S]*?<\/h[1-6]>/gi, "");
-  const prefixWords = countWords(htmlToCleanText(prefixNoHeadings));
-  if (prefixWords > 45) return null;
-
-  const innerHtml = epMatch[3] ?? epMatch[1] ?? "";
-  let attribution: string | null = null;
-  const citeMatch =
-    /<cite\b[^>]*>([\s\S]*?)<\/cite>/i.exec(innerHtml) ??
-    /<(?:p|div|span)\b[^>]*class=["'][^"']*\b(attribution|attrib|source|author|epigraph-source|epig-src|right)\b[^"']*["'][^>]*>([\s\S]*?)<\/(?:p|div|span)>/i.exec(
-      innerHtml,
-    );
-  let bodyPart = innerHtml;
-  if (citeMatch) {
-    attribution = decodeEntities((citeMatch[2] ?? citeMatch[1] ?? "").replace(/<[^>]+>/g, " "))
-      .replace(/\s+/g, " ")
-      .trim();
-    bodyPart = innerHtml.replace(citeMatch[0], "");
+      const epText = htmlToCleanText(bodyPart);
+      const wc = countWords(epText);
+      if (wc >= 2 && wc <= 450) {
+        return { text: epText, attribution: attribution || null };
+      }
+    }
   }
 
-  const epText = htmlToCleanText(bodyPart);
-  const wc = countWords(epText);
-  if (wc < 2 || wc > 450) return null;
+  // Tor/Macmillan epigraph pattern: consecutive `<p class="blockquote...">` lines optionally followed by `<p class="attribute">`
+  const torEpMatch =
+    /((?:<p\b[^>]*class=["'][^"']*\bblockquote[a-z0-9_-]*\b[^"']*["'][^>]*>[\s\S]*?<\/p>\s*)+)(<p\b[^>]*class=["'][^"']*\battribute\b[^"']*["'][^>]*>[\s\S]*?<\/p>)?/i.exec(
+      headWindow,
+    );
+  if (torEpMatch) {
+    const prefixNoHeadings = headWindow.slice(0, torEpMatch.index).replace(/<h[1-6]\b[\s\S]*?<\/h[1-6]>/gi, "");
+    if (countWords(htmlToCleanText(prefixNoHeadings)) <= 35) {
+      const epText = htmlToCleanText(torEpMatch[1]!);
+      const attrText = torEpMatch[2] ? htmlToCleanText(torEpMatch[2]).replace(/\n+/g, " / ") : null;
+      const wc = countWords(epText);
+      if (wc >= 2 && wc <= 450) {
+        return { text: epText, attribution: attrText || null };
+      }
+    }
+  }
 
-  return { text: epText, attribution: attribution || null };
+  return null;
 }
 
 /** Splits cleaned chapter text into individual POV/scene segments along `* * *` markers. */
@@ -404,6 +423,8 @@ function classifySection(
   href: string,
   wordCount: number,
   rawHtml: string,
+  text: string,
+  seenNarrativeYet: boolean,
 ): { isMatter: boolean; reason: string | null; kind: SectionKind } {
   const cleanTitle = title.trim();
   for (const { re, reason, kind } of MATTER_PATTERNS) {
@@ -428,10 +449,31 @@ function classifySection(
     }
     return { isMatter: true, reason: "empty page", kind: "front_back_matter" };
   }
+  // Detect untitled publisher half-title / promo / front-matter epigraph files (e.g. Tor/Macmillan part0000.html, part0009.html, part0046.html)
+  const isUntitledFile = /\.x?html?$/i.test(cleanTitle);
+  if (isUntitledFile) {
+    if (/class=["'][^"']*\bhalftitle\b/i.test(rawHtml) && wordCount < 40) {
+      return { isMatter: true, reason: "half-title page", kind: "front_back_matter" };
+    }
+    const firstLine = text.split("\n")[0]?.trim() ?? "";
+    if (
+      /^(?:[a-z]+\s+)?(?:books\s+by|other\s+books\s+by|also\s+by|about\s+the\s+author|praise\s+for)\b/i.test(firstLine) &&
+      wordCount < 1000
+    ) {
+      return { isMatter: true, reason: "bibliography/promo", kind: "front_back_matter" };
+    }
+    if (
+      !seenNarrativeYet &&
+      wordCount < 350 &&
+      (/id=["']front\d+["']/i.test(rawHtml) || /class=["'][^"']*\b(?:blockquote|epigraph|verse|centert)/i.test(rawHtml))
+    ) {
+      return { isMatter: true, reason: "book opening epigraph poem", kind: "epigraph_page" };
+    }
+  }
   if (MATTER_HREF_RE.test(href) && wordCount < 900) {
     return { isMatter: true, reason: "front/back matter filename", kind: "front_back_matter" };
   }
-  if (wordCount < 60 && !/^(prologue|epilogue|interlude|chapter|part|book|act|letter|appendix)/i.test(cleanTitle)) {
+  if (wordCount < 60 && !/^(prologue|epilogue|interlude|chapter|part|book|act|section|letter|appendix)/i.test(cleanTitle)) {
     return { isMatter: true, reason: "short non-narrative page (<60 words)", kind: "front_back_matter" };
   }
   return { isMatter: false, reason: null, kind: "narrative" };
@@ -698,17 +740,23 @@ export async function parseEpub(filePath: string): Promise<ParsedBook> {
     }
   }
 
-  // Merge consecutive Calibre split files sharing the same `_split_\d+` stem before classification.
+  // Merge consecutive Calibre split files sharing the same `_split_\d+` stem,
+  // AND merge standalone 1-word narrative title cards (e.g. `Prologue` in part0011.html) with their immediately following untitled body file.
   const mergedSections: RawSpineSection[] = [];
   for (const cur of rawSections) {
     const prev = mergedSections[mergedSections.length - 1];
     const prevStem = prev && !prev.multiAnchor ? calibreSplitStem(prev.path) : null;
     const curStem = !cur.multiAnchor ? calibreSplitStem(cur.path) : null;
 
+    const curLooksLikeRealChapter =
+      /^(chapter|prologue|epilogue|interlude)\b/i.test(cur.title.trim()) ||
+      (cur.wordCount >= 350 && !/\.x?html?$/i.test(cur.title.trim())) ||
+      cur.wordCount >= 600;
+
     const prevIsStandalonePartDivider =
       prev !== undefined &&
       isPartDividerHeading(prev.title, prev.wordCount, prev.epigraph !== null) &&
-      (cur.wordCount >= 60 || /^(chapter|prologue|epilogue|interlude)\b/i.test(cur.title.trim()));
+      curLooksLikeRealChapter;
 
     if (prev && prevStem && curStem && prevStem === curStem && !prevIsStandalonePartDivider) {
       const combinedText = [prev.text, cur.text].filter(Boolean).join("\n\n");
@@ -716,10 +764,29 @@ export async function parseEpub(filePath: string): Promise<ParsedBook> {
       prev.rawHtml = `${prev.rawHtml}\n${cur.rawHtml}`;
       prev.text = combinedText;
       prev.wordCount = countWords(combinedText);
-      prev.epigraph = prev.epigraph ?? cur.epigraph;
+      prev.epigraph = prev.epigraph ?? cur.epigraph ?? extractOpeningEpigraph(cur.rawHtml);
       prev.titleCandidates = combinedCandidates;
       prev.title = pickBestSplitTitle(combinedCandidates);
       prev.tocPart = prev.tocPart ?? cur.tocPart;
+      continue;
+    }
+
+    // Merge a bare narrative heading page (e.g. 1-word "Prologue" in part0011.html) with its untitled body file (part0012.html)
+    const prevIsBareNarrativeTitle =
+      prev !== undefined &&
+      !prev.multiAnchor &&
+      prev.wordCount < 15 &&
+      /^(prologue|epilogue|interlude|chapter\s+[a-z0-9-]+)$/i.test(prev.title.trim()) &&
+      !cur.multiAnchor &&
+      /\.x?html?$/i.test(cur.title.trim()) &&
+      cur.wordCount >= 60;
+
+    if (prev && prevIsBareNarrativeTitle) {
+      const combinedText = [prev.text, cur.text].filter(Boolean).join("\n\n");
+      prev.rawHtml = `${prev.rawHtml}\n${cur.rawHtml}`;
+      prev.text = combinedText;
+      prev.wordCount = countWords(combinedText);
+      prev.epigraph = prev.epigraph ?? cur.epigraph;
       continue;
     }
 
@@ -736,6 +803,7 @@ export async function parseEpub(filePath: string): Promise<ParsedBook> {
   };
 
   let runningPart: string | null = null;
+  let seenNarrativeYet = false;
   let seq = 0;
 
   for (const sec of mergedSections) {
@@ -750,7 +818,9 @@ export async function parseEpub(filePath: string): Promise<ParsedBook> {
 
     const classified = isPartDivider
       ? { isMatter: true, reason: "part divider page", kind: "part_divider" as SectionKind }
-      : classifySection(sec.title, sec.path, sec.wordCount, sec.rawHtml);
+      : classifySection(sec.title, sec.path, sec.wordCount, sec.rawHtml, sec.text, seenNarrativeYet);
+
+    if (classified.kind === "narrative") seenNarrativeYet = true;
 
     if (classified.kind === "dramatis_personae" && sec.text) {
       referenceMatter.dramatisPersonaeText = [referenceMatter.dramatisPersonaeText, sec.text].filter(Boolean).join("\n\n");

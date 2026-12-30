@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { GoogleGenAI } from "@google/genai";
@@ -461,25 +462,32 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
   let totalRegenerations = 0;
 
   // --- STAGE 2: Master Style Anchor Sheet (16:9 2K) ---
-  log(`[visual 2/5] Generating Master Style Anchor Sheet (${provider.model}, ${imageSize})...`);
   const styleAnchorRawPath = join(platesDir, "style-anchor.png");
-  const styleAnchorPrompt = compilePlatePrompt({
-    inputs: [],
-    identity: houseIdentity,
-    sceneDescription: `A four-panel fine-art printmaker look-development sheet arranged in a clean 2x2 grid on warm archival linen, establishing one cohesive collector-edition painting language for ${guide.meta.title}: top-left shows a weathered architectural monument under dramatic overcast sky; top-right shows a grounded three-quarter human figure study in practical campaign attire under natural sidelight; bottom-left shows natural materials (stone, worn leather, oxidized iron, rough linen) in warm ochre and deep umber shadows; bottom-right shows atmospheric sorcerous mist and twilight clouds using the palette ${plan.housePalette.map((p) => p.name).join(", ")}.`,
-  });
+  let styleAnchorMime = "image/png";
+  if (existsSync(styleAnchorRawPath) && provider.name !== "fake") {
+    log(`[visual 2/5] Reusing approved Master Style Anchor Sheet (${styleAnchorRawPath}).`);
+    totalPlatesGenerated++;
+  } else {
+    log(`[visual 2/5] Generating Master Style Anchor Sheet (${provider.model}, ${imageSize})...`);
+    const styleAnchorPrompt = compilePlatePrompt({
+      inputs: [],
+      identity: houseIdentity,
+      sceneDescription: `A four-panel fine-art printmaker look-development sheet arranged in a clean 2x2 grid on warm archival linen, establishing one cohesive collector-edition painting language for ${guide.meta.title}: top-left shows a weathered architectural monument under dramatic overcast sky; top-right shows a grounded three-quarter human figure study in practical campaign attire under natural sidelight; bottom-left shows natural materials (stone, worn leather, oxidized iron, rough linen) in warm ochre and deep umber shadows; bottom-right shows atmospheric sorcerous mist and twilight clouds using the palette ${plan.housePalette.map((p) => p.name).join(", ")}.`,
+    });
 
-  const styleAnchorRes = await provider.generate({
-    prompt: styleAnchorPrompt,
-    aspectRatio: "16:9",
-    imageSize,
-    mimeType: "image/png",
-    background: "opaque",
-    thinkingLevel: "medium",
-    outputPath: styleAnchorRawPath,
-  });
-  illustrationCostUsd += styleAnchorRes.estimatedCostUsd;
-  totalPlatesGenerated++;
+    const styleAnchorRes = await provider.generate({
+      prompt: styleAnchorPrompt,
+      aspectRatio: "16:9",
+      imageSize,
+      mimeType: "image/png",
+      background: "opaque",
+      thinkingLevel: "medium",
+      outputPath: styleAnchorRawPath,
+    });
+    styleAnchorMime = styleAnchorRes.mimeType;
+    illustrationCostUsd += styleAnchorRes.estimatedCostUsd;
+    totalPlatesGenerated++;
+  }
 
   const styleAnchorDerivs = await transcodePlateDerivatives(
     styleAnchorRawPath,
@@ -490,7 +498,7 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
   houseIdentity.anchorAssetKeys = [styleAnchorDerivs.webAssetKey];
 
   // --- STAGE 3: Canonical Character & Location Master Reference Plates ---
-  log(`[visual 3/5] Generating ${plan.dossiers.length} Canonical Master Reference Plates (Identity-Before-Drama)...`);
+  log(`[visual 3/5] Preparing ${plan.dossiers.length} Canonical Master Reference Plates (Identity-Before-Drama)...`);
   const dossiersOut: VisualDossier[] = [];
   const masterLocalPathById = new Map<string, { path: string; mimeType: string; name: string; kind: "character" | "place" | "object" }>();
 
@@ -509,96 +517,103 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
     const aspectRatio = isPlace ? "3:2" : "3:4";
     const localRules = selectLocalAntiGenericRules(plan.antiGenericRules, [dossier.entityId, dossier.name]);
     const inputs: Nb3PromptInput[] = [{ role: "style" }];
-    const refFiles: Nb3InputFile[] = [{ path: styleAnchorRawPath, mimeType: styleAnchorRes.mimeType }];
-
-    const masterPrompt = compilePlatePrompt({
-      inputs,
-      identity: houseIdentity,
-      localRules,
-      sceneDescription: `${dossier.referencePromptSpec} Silhouette focus: ${dossier.silhouetteHook}. Neutral clean presentation with readable costume construction, accurate facial structure, and even gallery light.`,
-    });
+    const refFiles: Nb3InputFile[] = [{ path: styleAnchorRawPath, mimeType: styleAnchorMime }];
 
     const plateSlug = `master-${dossier.entityId.replace(/[^a-z0-9-]/gi, "-").toLowerCase()}`;
     const rawPath = join(platesDir, `${plateSlug}.png`);
 
-    const genRes = await provider.generate({
-      prompt: masterPrompt,
-      aspectRatio,
-      imageSize,
-      mimeType: "image/png",
-      background: "opaque",
-      thinkingLevel: "medium",
-      referenceFiles: refFiles,
-      outputPath: rawPath,
-    });
-    illustrationCostUsd += genRes.estimatedCostUsd;
-    totalPlatesGenerated++;
-
-    // Stage 5a QA on master reference plate via Gemini Decision 2
+    let genMime = "image/png";
     let qaScore = 0.92;
-    if (!opts.skipDecisionQa && opts.apiKey && provider.name !== "fake") {
-      const checklist: DecisionChecklistItem[] = [
-        {
-          id: "style_match",
-          instruction: "Does the painting medium, brushwork, edge discipline, and palette cohesively match REFERENCE IMAGE 1 (the style anchor)?",
-          hardFail: true,
-        },
-        {
-          id: "silhouette_match",
-          instruction: `Does the image accurately depict ${dossier.name} matching this visual brief: "${dossier.silhouetteHook}"?`,
-        },
-        {
-          id: "zero_text",
-          instruction: "Is the image completely free of text, garbled letters, captions, signatures, or watermarks?",
-          hardFail: true,
-        },
-      ];
-      try {
-        const qa = await runDecisionVisualQa({
-          apiKey: opts.apiKey,
-          candidatePath: rawPath,
-          candidateMimeType: genRes.mimeType,
-          referenceImages: [
-            {
-              path: styleAnchorRawPath,
-              mimeType: styleAnchorRes.mimeType,
-              roleDescription: "Master Style Anchor Sheet governing medium, brushwork, and palette.",
-            },
-          ],
-          checklist,
-          model: decisionModel,
-        });
-        qaScore = qa.score;
-        decisionQaCostUsd += qa.costUsd;
+    if (existsSync(rawPath) && provider.name !== "fake") {
+      log(`[visual 3/5] Reusing approved master plate: ${dossier.name}`);
+      totalPlatesGenerated++;
+    } else {
+      const masterPrompt = compilePlatePrompt({
+        inputs,
+        identity: houseIdentity,
+        localRules,
+        sceneDescription: `${dossier.referencePromptSpec} Silhouette focus: ${dossier.silhouetteHook}. Neutral clean presentation with readable costume construction, accurate facial structure, and even gallery light.`,
+      });
 
-        if (!qa.passed) {
-          log(`[visual qa] Master "${dossier.name}" scored ${qa.score.toFixed(2)}; running 1 targeted NB3 edit...`);
-          const fixNotes = qa.failedChecks.map((f) => f.instruction).join(" ");
-          const editPrompt = compilePlatePrompt({
-            inputs: [{ role: "edit-target" }, { role: "style" }],
-            identity: houseIdentity,
-            localRules,
-            isEdit: true,
-            sceneDescription: `Refine Image 1 to fix these specific issues: ${fixNotes}. Ensure ${dossier.name} faithfully matches: ${dossier.silhouetteHook}.`,
-          });
-          const retryRes = await provider.generate({
-            prompt: editPrompt,
-            aspectRatio,
-            imageSize,
-            mimeType: "image/png",
-            background: "opaque",
-            thinkingLevel: "medium",
-            referenceFiles: [
-              { path: rawPath, mimeType: genRes.mimeType },
-              { path: styleAnchorRawPath, mimeType: styleAnchorRes.mimeType },
+      const genRes = await provider.generate({
+        prompt: masterPrompt,
+        aspectRatio,
+        imageSize,
+        mimeType: "image/png",
+        background: "opaque",
+        thinkingLevel: "medium",
+        referenceFiles: refFiles,
+        outputPath: rawPath,
+      });
+      genMime = genRes.mimeType;
+      illustrationCostUsd += genRes.estimatedCostUsd;
+      totalPlatesGenerated++;
+
+      // Stage 5a QA on master reference plate via Gemini Decision 2
+      if (!opts.skipDecisionQa && opts.apiKey && provider.name !== "fake") {
+        const checklist: DecisionChecklistItem[] = [
+          {
+            id: "style_match",
+            instruction: "Does the painting medium, brushwork, edge discipline, and palette cohesively match REFERENCE IMAGE 1 (the style anchor)?",
+            hardFail: true,
+          },
+          {
+            id: "silhouette_match",
+            instruction: `Does the image accurately depict ${dossier.name} matching this visual brief: "${dossier.silhouetteHook}"?`,
+          },
+          {
+            id: "zero_text",
+            instruction: "Is the image completely free of text, garbled letters, captions, signatures, or watermarks?",
+            hardFail: true,
+          },
+        ];
+        try {
+          const qa = await runDecisionVisualQa({
+            apiKey: opts.apiKey,
+            candidatePath: rawPath,
+            candidateMimeType: genMime,
+            referenceImages: [
+              {
+                path: styleAnchorRawPath,
+                mimeType: styleAnchorMime,
+                roleDescription: "Master Style Anchor Sheet governing medium, brushwork, and palette.",
+              },
             ],
-            outputPath: rawPath,
+            checklist,
+            model: decisionModel,
           });
-          illustrationCostUsd += retryRes.estimatedCostUsd;
-          totalRegenerations++;
+          qaScore = qa.score;
+          decisionQaCostUsd += qa.costUsd;
+
+          if (!qa.passed) {
+            log(`[visual qa] Master "${dossier.name}" scored ${qa.score.toFixed(2)}; running 1 targeted NB3 edit...`);
+            const fixNotes = qa.failedChecks.map((f) => f.instruction).join(" ");
+            const editPrompt = compilePlatePrompt({
+              inputs: [{ role: "edit-target" }, { role: "style" }],
+              identity: houseIdentity,
+              localRules,
+              isEdit: true,
+              sceneDescription: `Refine Image 1 to fix these specific issues: ${fixNotes}. Ensure ${dossier.name} faithfully matches: ${dossier.silhouetteHook}.`,
+            });
+            const retryRes = await provider.generate({
+              prompt: editPrompt,
+              aspectRatio,
+              imageSize,
+              mimeType: "image/png",
+              background: "opaque",
+              thinkingLevel: "medium",
+              referenceFiles: [
+                { path: rawPath, mimeType: genMime },
+                { path: styleAnchorRawPath, mimeType: styleAnchorMime },
+              ],
+              outputPath: rawPath,
+            });
+            illustrationCostUsd += retryRes.estimatedCostUsd;
+            totalRegenerations++;
+          }
+        } catch (err) {
+          log(`[visual qa] Decision 2 master check skipped for "${dossier.name}": ${err instanceof Error ? err.message : String(err)}`);
         }
-      } catch (err) {
-        log(`[visual qa] Decision 2 master check skipped for "${dossier.name}": ${err instanceof Error ? err.message : String(err)}`);
       }
     }
 
@@ -616,7 +631,7 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
 
     masterLocalPathById.set(dossier.entityId, {
       path: rawPath,
-      mimeType: genRes.mimeType,
+      mimeType: genMime,
       name: dossier.name,
       kind: isPlace ? "place" : dossier.kind === "artifact" ? "object" : "character",
     });
@@ -666,11 +681,11 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
 
     // Reference hygiene: strictly 2 to 4 images (Image 1 = Style Anchor, Image 2..3 = focal chars, Image 4? = location)
     const inputs: Nb3PromptInput[] = [{ role: "style" }];
-    const refFiles: Nb3InputFile[] = [{ path: styleAnchorRawPath, mimeType: styleAnchorRes.mimeType }];
+    const refFiles: Nb3InputFile[] = [{ path: styleAnchorRawPath, mimeType: styleAnchorMime }];
     const qaRefs: Array<{ path: string; mimeType: string; roleDescription: string }> = [
       {
         path: styleAnchorRawPath,
-        mimeType: styleAnchorRes.mimeType,
+        mimeType: styleAnchorMime,
         roleDescription: "Master Style Anchor Sheet governing painting medium, brushwork, and palette.",
       },
     ];

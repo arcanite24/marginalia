@@ -1180,10 +1180,12 @@ function normalizeChapterItem(
 
   const snappedQuotes = item.anchorQuotes.map((q) => {
     const snapped = snapAnchorQuote(q.quote, src.text);
+    const words = snapped.quote.trim().split(/\s+/);
+    const cappedQuote = words.length > 40 ? words.slice(0, 38).join(" ") : snapped.quote;
     return {
       ...q,
-      quote: snapped.quote,
-      verified: snapped.verified,
+      quote: cappedQuote,
+      verified: words.length > 40 ? false : snapped.verified,
       snapped: snapped.snapped,
     };
   });
@@ -1582,7 +1584,8 @@ Never use em-dashes.`;
     }
   } else {
     // --- SINGLE-CONTEXT PASS 1 (Books <= 250k words) ---
-    if (!state.rootInteractionId || !state.themes || !state.storyBible) {
+    const needsPass2 = selectedChapters.some((c) => !state.chaptersById[c.id]);
+    if ((!state.rootInteractionId && needsPass2) || !state.themes || !state.storyBible) {
       log(
         `[pass 1/4 | single-context] Seeding full book (${selectedChapters.length} chapters, ~${totalSelectedWords.toLocaleString()} words / ~${estimatedTokens.toLocaleString()} tokens) + extracting Story Bible, Themes & Foreshadowing Ledger (preset=${config.preset}, model=${config.model}, tier=${config.serviceTier}, thinking=${config.thinkingLevel})...`,
       );
@@ -2306,7 +2309,11 @@ Never use em-dashes.`;
           ? { ...ch, plate: visualResult.chapterPlatesById[ch.chapterId] }
           : ch,
       );
-      rawGuide.verification.usage.illustrationCostUsd = visualResult.illustrationCostUsd;
+      rawGuide.verification.usage.illustrationCostUsd =
+        Math.round(
+          ((rawGuide.verification.usage.illustrationCostUsd ?? 0) + visualResult.illustrationCostUsd) * 10_000,
+        ) / 10_000;
+      rawGuide.visualBible.estimatedIllustrationCostUsd = rawGuide.verification.usage.illustrationCostUsd;
       rawGuide.verification.usage.decisionQaCostUsd =
         Math.round(
           ((rawGuide.verification.usage.decisionQaCostUsd ?? 0) + visualResult.decisionQaCostUsd) * 100_000,
