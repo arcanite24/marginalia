@@ -69,7 +69,6 @@ export interface PipelineSpec {
   contextModel: string;
   summary: string;
   passes: Array<{
-    step: string;
     title: string;
     model: string;
     detail: string;
@@ -91,7 +90,6 @@ export const PIPELINE_SPECS: PipelineSpec[] = [
       "Production multi-pass pipeline combining whole-book Foreshadowing Ledger seeding, concurrent 8-chapter batches inside Gemini 4's implicit cache window, recency-boundary chapter echoing, 2-step search grounding, and deterministic LCS quote verification.",
     passes: [
       {
-        step: "01",
         title: "Deterministic EPUB Ingestion",
         model: "Local Node 24",
         detail:
@@ -99,7 +97,6 @@ export const PIPELINE_SPECS: PipelineSpec[] = [
         color: "#111111",
       },
       {
-        step: "02",
         title: "Pass 1: Whole-Book Seed & Ledger",
         model: "gemini-helium (low thinking)",
         detail:
@@ -107,7 +104,6 @@ export const PIPELINE_SPECS: PipelineSpec[] = [
         color: "#c42e20",
       },
       {
-        step: "03",
         title: "Pass 2: Parallel Hindsight + Recency-Echo",
         model: "gemini-helium (4 concurrent)",
         detail:
@@ -115,7 +111,6 @@ export const PIPELINE_SPECS: PipelineSpec[] = [
         color: "#1e3a8a",
       },
       {
-        step: "04",
         title: "Pass 3a + 3b: 2-Step Search Grounding",
         model: "gemini-helium + google_search",
         detail:
@@ -123,7 +118,6 @@ export const PIPELINE_SPECS: PipelineSpec[] = [
         color: "#e5b32e",
       },
       {
-        step: "05",
         title: "Pass 4: Uncoupled Overview & Verification",
         model: "gemini-helium + deterministic audit",
         detail:
@@ -155,21 +149,18 @@ export const PIPELINE_SPECS: PipelineSpec[] = [
       "First full-book baseline pipeline using gemini-4-neon across all passes without Recency-Echo or canonical Pass 1 foreshadowing ledger.",
     passes: [
       {
-        step: "01",
         title: "EPUB Parse & Whole-Book Seed",
         model: "gemini-4-neon",
         detail: "Ingested full novel and generated themes + Story Bible in one pass.",
         color: "#111111",
       },
       {
-        step: "02",
         title: "Sequential Chapter Batches",
         model: "gemini-4-neon",
         detail: "Generated chapter summaries and analyses without Recency-Echo reinforcement.",
         color: "#1e3a8a",
       },
       {
-        step: "03",
         title: "Search Grounding & Overview",
         model: "gemini-4-neon",
         detail: "Retrieved 15 web citations and assembled full overview + EPUB3 export.",

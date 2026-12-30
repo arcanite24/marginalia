@@ -10,6 +10,7 @@
     "test": "pnpm -r test",
     "guide": "pnpm --filter @marginalia/pipeline guide",
     "validate-guide": "pnpm --filter @marginalia/pipeline validate",
+    "audit:slop": "node scripts/kill-ai-slop.mjs apps/web/src",
     "db:generate": "pnpm --filter @marginalia/db generate"
   }
 }

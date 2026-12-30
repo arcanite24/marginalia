@@ -70,27 +70,8 @@ export default function ThemeToggle() {
       className="scheme-toggle"
       onClick={toggle}
       aria-label={`Switch to ${nextLabel} reading theme`}
-      title={`Switch to ${nextLabel} reading theme`}
     >
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        {rendered === "dark" ? (
-          <g stroke="currentColor" strokeWidth="1.6">
-            <circle cx="8" cy="8" r="3.2" />
-            <line x1="8" y1="1.2" x2="8" y2="3" />
-            <line x1="8" y1="13" x2="8" y2="14.8" />
-            <line x1="1.2" y1="8" x2="3" y2="8" />
-            <line x1="13" y1="8" x2="14.8" y2="8" />
-          </g>
-        ) : (
-          <path
-            d="M12.5 9.8A5.5 5.5 0 0 1 6.2 3.5a5.5 5.5 0 1 0 6.3 6.3Z"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinejoin="miter"
-          />
-        )}
-      </svg>
-      <span>{rendered === "dark" ? "PAPER" : "INK"}</span>
+      {nextLabel} theme
     </button>
   );
 }

@@ -2,7 +2,13 @@
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import ProductionColophon from "../../../components/ProductionColophon.astro";
 import StoryBibleTabs from "../../../components/StoryBibleTabs.tsx";
-import { loadAllBooks, loadBookBySlug, splitParagraphs } from "../../../lib/guides.ts";
+import {
+  formatPercent,
+  formatUsd,
+  loadAllBooks,
+  loadBookBySlug,
+  splitParagraphs,
+} from "../../../lib/guides.ts";
 
 export function getStaticPaths() {
   return loadAllBooks().map(({ entry }) => ({
@@ -21,30 +27,31 @@ const chapterTitleById: Record<string, string> = {};
 for (const ch of guide.chapters) {
   chapterTitleById[ch.chapterId] = ch.title;
 }
+const quotePct = formatPercent(entry.revision.quotesVerified, entry.revision.quotesTotal);
 ---
 
 <BaseLayout
   title={`${entry.title} Study Guide | Marginalia`}
   description={entry.oneLineHook}
   activeNav="catalog"
-  readerHref={`/books/${entry.slug}/read`}
-  readerLabel="Side-by-Side Reader"
 >
   <div class="hub-container">
-    <section class="hub-header">
-      <div class="hub-title-col">
+    <header class="hub-header">
+      <div class="hub-spine" style={`background-color: ${entry.spineColor}`} aria-hidden="true" />
+      <div class="hub-header-body">
         <h1>{entry.title}</h1>
-        <p class="book-byline">
+        <p class="book-byline tabular">
           {entry.author}
           {entry.series ? ` · ${entry.series.name}` : ""}
           {entry.publisher ? ` · ${entry.publisher}` : ""}
-          {` · ${entry.sourceWordCount.toLocaleString()} source words · ${entry.chapterCount} chapters`}
+          {` · ${entry.chapterCount} chapters · ${entry.sourceWordCount.toLocaleString()} words`}
         </p>
         <p class="book-hook">{guide.overview.oneLineHook}</p>
+
         <div class="hub-cta-row">
           <a class="btn-plane" href={`/books/${entry.slug}/read`}>
-            <span>Open Side-by-Side Reader</span>
-            <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+            <span>Read chapter by chapter</span>
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
               <polygon points="2,1 11,6 2,11" />
             </svg>
           </a>
@@ -56,30 +63,19 @@ for (const ch of guide.chapters) {
               </svg>
             </span>
           </a>
-          <a class="btn-outline" href={`/books/${entry.slug}/compare`}>
-            <span class="btn-outline-label">
-              {entry.revisions.length > 1
-                ? `Compare ${entry.revisions.length} Revisions`
-                : "Revision History"}
-            </span>
-            <span class="btn-outline-tab" aria-hidden="true">
-              <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor">
-                <polygon points="2,1 11,6 2,11" />
-              </svg>
-            </span>
-          </a>
+          <a class="hub-jump-link" href="#story-bible">Story Bible</a>
+          <a class="hub-jump-link" href="#themes">Themes</a>
         </div>
+
+        <p class="provenance-sidenote tabular">
+          Full spoilers for this volume (sequels remain sealed). AI-assisted guide ({entry.revision.pipelineVersion}, {quotePct} verified quotes, {formatUsd(entry.revision.costUsd)}):{" "}
+          <a href="#colophon">inspect Production Colophon</a>.
+        </p>
       </div>
-
-      <ProductionColophon revision={entry.revision} showDetails={true} />
-    </section>
-
-    <div class="spoiler-banner" role="note">
-      <strong>Full Book Spoilers Active:</strong> This study guide covers all {entry.chapterCount} chapters through the ending, including hindsight foreshadowing links. Sequel revelations remain sealed.
-    </div>
+    </header>
 
     <section class="hub-section" id="overview">
-      <h2>Executive Summary</h2>
+      <h2>Executive summary</h2>
       <div class="prose-column">
         {splitParagraphs(guide.overview.executiveSummary).map((para) => (
           <p>{para}</p>
@@ -88,13 +84,13 @@ for (const ch of guide.chapters) {
     </section>
 
     <section class="hub-section" id="verdict">
-      <h2>Read the Full Book or Use the Guide</h2>
+      <h2>Read the full book or use the guide</h2>
       <p class="prose-column" style="margin-bottom: 20px;">{guide.overview.readOrSkipVerdict.pacingAndTone}</p>
       <div class="verdict-grid">
         <div class="verdict-col">
           <h3>
             <span class="plane-sq" style="background-color: var(--plane-indigo)" aria-hidden="true" />
-            <span>Read the Full Book If</span>
+            <span>Read the full book if</span>
           </h3>
           <ul>
             {guide.overview.readOrSkipVerdict.readFullBookIf.map((item) => (
@@ -105,7 +101,7 @@ for (const ch of guide.chapters) {
         <div class="verdict-col">
           <h3>
             <span class="plane-sq" style="background-color: var(--plane-gold)" aria-hidden="true" />
-            <span>This Guide Is Enough If</span>
+            <span>This guide is enough if</span>
           </h3>
           <ul>
             {guide.overview.readOrSkipVerdict.guideIsEnoughIf.map((item) => (
@@ -117,13 +113,13 @@ for (const ch of guide.chapters) {
     </section>
 
     <section class="hub-section" id="plot-arc">
-      <h2>Structural Plot Arc</h2>
+      <h2>Structural plot arc</h2>
       <div class="arc-list">
         {guide.overview.plotArc.map((stage) => (
           <div class="arc-row">
             <div class="arc-meta">
               <h3>{stage.stage}</h3>
-              <span class="mono">{stage.chapterRange}</span>
+              <span class="tabular">{stage.chapterRange}</span>
             </div>
             <p class="prose-column">{stage.summary}</p>
           </div>
@@ -132,7 +128,7 @@ for (const ch of guide.chapters) {
     </section>
 
     <section class="hub-section" id="themes">
-      <h2>Thematic Essays</h2>
+      <h2>Thematic essays</h2>
       <div class="themes-list">
         {guide.themes.map((theme) => (
           <article class="theme-block">
@@ -146,7 +142,7 @@ for (const ch of guide.chapters) {
                 ))}
               </div>
               {theme.keySymbolsOrMotifs.length > 0 && (
-                <p class="mono motif-line">
+                <p class="motif-line">
                   Motifs: {theme.keySymbolsOrMotifs.join(" · ")}
                 </p>
               )}
@@ -172,29 +168,29 @@ for (const ch of guide.chapters) {
     </section>
 
     <section class="hub-section" id="external-context">
-      <h2>External Literary Context ({guide.externalContext.sources.length} Grounded Sources)</h2>
+      <h2>External literary context</h2>
       <div class="context-grid">
         <div>
-          <h3>Publication History</h3>
+          <h3>Publication history</h3>
           <p class="prose-column">{guide.externalContext.publicationHistory}</p>
         </div>
         <div>
-          <h3>Author Context</h3>
+          <h3>Author context</h3>
           <p class="prose-column">{guide.externalContext.authorContext}</p>
         </div>
         <div>
-          <h3>Genre and Literary Lineage</h3>
+          <h3>Genre and literary lineage</h3>
           <p class="prose-column">{guide.externalContext.genreAndLiteraryLineage}</p>
         </div>
         <div>
-          <h3>Critical Reception</h3>
+          <h3>Critical reception</h3>
           <p class="prose-column">{guide.externalContext.criticalReception}</p>
         </div>
       </div>
 
       {guide.externalContext.sources.length > 0 && (
         <div class="sources-block">
-          <h3>Search-Grounded References</h3>
+          <h3>Referenced sources ({guide.externalContext.sources.length})</h3>
           <ol class="sources-list">
             {guide.externalContext.sources.map((src) => (
               <li>
@@ -207,14 +203,20 @@ for (const ch of guide.chapters) {
         </div>
       )}
     </section>
+
+    <ProductionColophon
+      bookSlug={entry.slug}
+      revision={entry.revision}
+      revisionCount={entry.revisions.length}
+    />
   </div>
 </BaseLayout>
 
 <style is:global>
   .hub-container {
-    max-width: 1240px;
+    max-width: 1180px;
     margin: 0 auto;
-    padding: 36px 32px 80px;
+    padding: 36px 24px 80px;
     display: flex;
     flex-direction: column;
     gap: 44px;
@@ -222,14 +224,13 @@ for (const ch of guide.chapters) {
 
   .hub-header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
-    gap: 32px;
-    align-items: start;
+    grid-template-columns: 14px minmax(0, 1fr);
+    gap: 24px;
     border-bottom: 2px solid var(--rule-strong);
     padding-bottom: 28px;
   }
 
-  .hub-title-col h1 {
+  .hub-header-body h1 {
     font-size: clamp(2rem, 3.8vw, 3rem);
     font-weight: 800;
     line-height: 1.04;
@@ -239,20 +240,30 @@ for (const ch of guide.chapters) {
     margin-top: 20px;
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    align-items: center;
+    gap: 14px 18px;
   }
 
-  .spoiler-banner {
-    padding: 14px 18px;
-    background-color: var(--bg-stone);
-    border: 1px solid var(--rule-strong);
+  .hub-jump-link {
     font-family: var(--font-display);
     font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .hub-jump-link:hover {
+    color: var(--ink);
   }
 
   .hub-section {
     border-top: 1px solid var(--rule);
     padding-top: 28px;
+  }
+
+  .hub-section:first-of-type {
+    border-top: 0;
+    padding-top: 0;
   }
 
   .hub-section h2 {
@@ -270,11 +281,11 @@ for (const ch of guide.chapters) {
   .verdict-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
+    gap: 28px;
   }
 
   .verdict-col {
-    padding: 20px;
+    padding: 20px 22px;
     background-color: var(--bg-stone);
   }
 
@@ -282,9 +293,7 @@ for (const ch of guide.chapters) {
     display: flex;
     align-items: center;
     gap: 10px;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    letter-spacing: 0.04em;
+    font-size: 0.95rem;
     margin-bottom: 14px;
   }
 
@@ -311,19 +320,20 @@ for (const ch of guide.chapters) {
   }
 
   .arc-meta span {
-    font-size: 0.78rem;
+    font-family: var(--font-display);
+    font-size: 0.84rem;
     color: var(--ink-muted);
   }
 
   .themes-list {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 22px;
   }
 
   .theme-block {
     display: grid;
-    grid-template-columns: 14px minmax(0, 1fr);
+    grid-template-columns: 12px minmax(0, 1fr);
     background-color: var(--bg-stone);
   }
 
@@ -339,7 +349,8 @@ for (const ch of guide.chapters) {
 
   .motif-line {
     margin-top: 14px;
-    font-size: 0.78rem;
+    font-family: var(--font-display);
+    font-size: 0.84rem;
     color: var(--ink-muted);
   }
 
@@ -361,7 +372,7 @@ for (const ch of guide.chapters) {
     background-color: var(--bg-stone);
     color: var(--ink);
     font-family: var(--font-display);
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     font-weight: 700;
     cursor: pointer;
   }
@@ -372,40 +383,8 @@ for (const ch of guide.chapters) {
   }
 
   .bible-count {
-    font-size: 0.75rem;
-    opacity: 0.8;
-  }
-
-  .bible-table-wrap {
-    overflow-x: auto;
-  }
-
-  .bible-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.92rem;
-  }
-
-  .bible-table th,
-  .bible-table td {
-    text-align: left;
-    vertical-align: top;
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .bible-table th {
-    font-family: var(--font-display);
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    background-color: var(--bg-stone);
-  }
-
-  .table-sub {
-    margin-top: 6px;
-    font-size: 0.82rem;
-    color: var(--ink-muted);
+    font-size: 0.8rem;
+    opacity: 0.78;
   }
 
   .bible-list {
@@ -430,8 +409,8 @@ for (const ch of guide.chapters) {
   }
 
   .mech-cat {
-    font-size: 0.75rem;
-    text-transform: uppercase;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
     color: var(--ink-muted);
   }
 
@@ -478,9 +457,12 @@ for (const ch of guide.chapters) {
 
   @media (max-width: 900px) {
     .hub-container {
-      padding: 24px 18px 60px;
+      padding: 24px 16px 60px;
     }
-    .hub-header,
+    .hub-header {
+      grid-template-columns: 8px minmax(0, 1fr);
+      gap: 14px;
+    }
     .verdict-grid,
     .arc-row,
     .context-grid {

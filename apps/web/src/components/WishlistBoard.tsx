@@ -179,10 +179,10 @@ export default function WishlistBoard() {
           <h2>Request a Book via Open Library</h2>
           <button
             type="button"
-            className="errata-trigger mono"
+            className="quiet-btn"
             onClick={() => setShowManual((v) => !v)}
           >
-            {showManual ? "Hide Manual Entry" : "Enter Title Manually"}
+            {showManual ? "Hide manual entry" : "Enter title manually"}
           </button>
         </div>
 
@@ -303,7 +303,7 @@ export default function WishlistBoard() {
       <section className="wishlist-queue">
         <div className="lookup-head">
           <h2>Community Request Queue</h2>
-          <span className="mono table-sub">
+          <span className="tabular table-sub">
             {dbBound === true
               ? `${items.length} real request${items.length === 1 ? "" : "s"} in Cloudflare D1`
               : dbBound === false
@@ -347,7 +347,7 @@ export default function WishlistBoard() {
                       <td>
                         <button
                           type="button"
-                          className={hasVoted ? "vote-btn is-voted mono" : "vote-btn mono"}
+                          className={hasVoted ? "vote-btn is-voted tabular" : "vote-btn tabular"}
                           disabled={hasVoted}
                           onClick={() => void handleUpvote(item.id)}
                           aria-label={`Upvote ${item.title}`}

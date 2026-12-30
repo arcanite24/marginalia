@@ -67,10 +67,7 @@ const allRuns = catalog.flatMap((book) =>
           <div class="pass-block" role="listitem">
             <div class="pass-bar" style={`background-color: ${pass.color}`} aria-hidden="true" />
             <div class="pass-body">
-              <div class="pass-top">
-                <span class="mono pass-num">{pass.step}</span>
-                <span class="mono pass-model">{pass.model}</span>
-              </div>
+              <span class="pass-model">{pass.model}</span>
               <h3>{pass.title}</h3>
               <p>{pass.detail}</p>
             </div>
@@ -127,31 +124,11 @@ const allRuns = catalog.flatMap((book) =>
     </section>
 
     <section class="pipe-section">
-      <h2>Mistborn Calibration Scorecard (15-Point Rubric)</h2>
-      <div class="scorecard-grid">
-        <div class="colophon-mosaic" role="region" aria-label="Mistborn calibration highlights">
-          <div class="colophon-tile tile-ink">
-            <span class="colophon-key">Rubric Verdict</span>
-            <span class="colophon-val">14/15 PASS · 1 PARTIAL · 0 FAIL</span>
-          </div>
-          <div class="colophon-tile tile-gold">
-            <span class="colophon-key">Middle-Book Depth</span>
-            <span class="colophon-val">+14.6% with Recency-Echo</span>
-          </div>
-          <div class="colophon-tile tile-indigo">
-            <span class="colophon-key">Verbatim Quotes</span>
-            <span class="colophon-val">80/81 Verified (98.8%)</span>
-          </div>
-          <div class="colophon-tile tile-stone">
-            <span class="colophon-key">Prose Hygiene</span>
-            <span class="colophon-val">0 non-quoted em-dashes · 15 sources</span>
-          </div>
-        </div>
-        <div class="prose-column">
-          <p>
-            Evaluated against Coppermind, SuperSummary, and LitCharts reference depth on <em>Mistborn: The Final Empire</em> (210,332 words, 41 chapters). Recency-Echo eliminated middle-book compression drop-off, while 2-step search grounding preserved every web citation without breaking structured JSON validation.
-          </p>
-        </div>
+      <h2>Mistborn calibration summary</h2>
+      <div class="prose-column">
+        <p>
+          Evaluated against Coppermind, SuperSummary, and LitCharts reference depth on <em>Mistborn: The Final Empire</em> (210,332 words, 41 chapters): <strong>14/15 PASS, 1 PARTIAL, 0 FAIL</strong>, with <strong>80/81 verbatim quotes verified (98.8%)</strong>, <strong>+14.6% middle-chapter summary fidelity</strong> from Recency-Echo, <strong>15 grounded web sources</strong>, and zero non-quoted em-dashes at <strong>$2.58 actual cost</strong>.
+        </p>
       </div>
     </section>
 
@@ -277,16 +254,11 @@ const allRuns = catalog.flatMap((book) =>
     flex-direction: column;
     gap: 8px;
   }
-  .pass-top {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 0.72rem;
+  .pass-model {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
     color: var(--ink-muted);
-  }
-  .pass-num {
-    font-weight: 700;
-    color: var(--ink);
   }
   .pass-body h3 {
     font-size: 1rem;

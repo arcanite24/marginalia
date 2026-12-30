@@ -5,7 +5,6 @@ interface Props {
   bookSlug: string;
   bookTitle: string;
   revisionId: string;
-  revisionCount: number;
   chapters: ChapterGuide[];
   themes: Theme[];
 }
@@ -21,11 +20,11 @@ export default function SideBySideReader({
   bookSlug,
   bookTitle,
   revisionId,
-  revisionCount,
   chapters,
   themes,
 }: Props) {
   const [activeThemeId, setActiveThemeId] = useState<string | null>(null);
+  const [showThemes, setShowThemes] = useState(false);
   const [viewMode, setViewMode] = useState<"focused" | "all">("focused");
   const [currentIdx, setCurrentIdx] = useState(0);
   const [errataChapter, setErrataChapter] = useState<ChapterGuide | null>(null);
@@ -58,9 +57,7 @@ export default function SideBySideReader({
       const hash = window.location.hash.replace(/^#/, "");
       if (!hash) return;
       const idx = chapterIndexById.get(hash);
-      if (idx !== undefined) {
-        setCurrentIdx(idx);
-      }
+      if (idx !== undefined) setCurrentIdx(idx);
     };
     syncFromHash();
     window.addEventListener("hashchange", syncFromHash);
@@ -137,13 +134,11 @@ export default function SideBySideReader({
         }),
       });
       if (res.ok) {
-        setErrataStatus("Erratum recorded in Cloudflare D1 for the next pipeline revision.");
+        setErrataStatus("Erratum recorded for the next revision.");
         setErrataDesc("");
         return;
       }
-      setErrataStatus(
-        "D1 is not bound in this preview; use Copy JSON below to attach the report to a GitHub issue or PR.",
-      );
+      setErrataStatus("Could not reach the database; use Copy JSON below instead.");
     } catch {
       setErrataStatus("Could not reach /api/errata; use Copy JSON below instead.");
     } finally {
@@ -168,9 +163,9 @@ export default function SideBySideReader({
     );
     try {
       await navigator.clipboard.writeText(payload);
-      setErrataStatus("Copied structured chapter_errata JSON to clipboard.");
+      setErrataStatus("Copied structured erratum JSON to clipboard.");
     } catch {
-      setErrataStatus("Clipboard unavailable in this browser context.");
+      setErrataStatus("Clipboard unavailable in this browser.");
     }
   };
 
@@ -186,10 +181,8 @@ export default function SideBySideReader({
     }
   };
 
-  const renderChapterSpread = (ch: ChapterGuide, deferred: boolean) => {
-    const chThemes = ch.themeIds
-      .map((id) => themeMap.get(id))
-      .filter((t): t is Theme => Boolean(t));
+  const renderChapterSpread = (ch: ChapterGuide, isFirst: boolean, deferred: boolean) => {
+    const HeadingTag = isFirst && viewMode === "focused" ? "h1" : "h2";
 
     return (
       <section
@@ -198,37 +191,15 @@ export default function SideBySideReader({
         className={deferred ? "chapter-spread chapter-deferred" : "chapter-spread"}
       >
         <div className="spread-head">
-          <div>
-            <h2 className="spread-title">
-              {ch.part ? `${ch.part} · ` : ""}
-              {ch.title}
-            </h2>
-            <p className="spread-beat">{ch.oneLineBeat}</p>
-            <p className="mono spread-meta">
-              POV: {ch.povCharacters.join(", ") || "Narrator"} · Setting: {ch.setting} ·{" "}
-              {ch.wordCount.toLocaleString()} source words
-            </p>
-          </div>
-          <div className="spread-themes" aria-label="Chapter themes and tools">
-            {chThemes.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className={`theme-chip-btn${activeThemeId === t.id ? " is-selected" : ""}`}
-                onClick={() => setActiveThemeId(activeThemeId === t.id ? null : t.id)}
-              >
-                <span className="plane-sq" style={{ backgroundColor: t.color }} aria-hidden="true" />
-                <span>{t.name}</span>
-              </button>
-            ))}
-            <button
-              type="button"
-              className="errata-trigger mono"
-              onClick={() => openErrata(ch)}
-            >
-              Flag erratum
-            </button>
-          </div>
+          <HeadingTag>
+            {ch.part ? `${ch.part} · ` : ""}
+            {ch.title}
+          </HeadingTag>
+          <p className="spread-beat">{ch.oneLineBeat}</p>
+          <p className="spread-meta tabular">
+            POV: {ch.povCharacters.join(", ") || "Narrator"} · {ch.setting} ·{" "}
+            {ch.wordCount.toLocaleString()} source words
+          </p>
         </div>
 
         <div className="split-columns">
@@ -239,7 +210,7 @@ export default function SideBySideReader({
                 style={{ backgroundColor: "var(--plane-vermilion)" }}
                 aria-hidden="true"
               />
-              <span>Plot and POV Summary</span>
+              <span>Plot summary</span>
             </h3>
             <div className="prose-column">
               {splitParas(ch.summary).map((p, i) => (
@@ -253,9 +224,8 @@ export default function SideBySideReader({
                   <blockquote key={i} className="quote-box">
                     <p>"{q.quote}"</p>
                     <footer className="quote-meta">
-                      <span>
-                        {q.speaker} · {q.verified ? "Verified verbatim" : "Unverified"}
-                      </span>
+                      {q.speaker}
+                      {q.verified ? " · Verified quote" : ""}
                     </footer>
                     <p className="quote-sig">{q.significance}</p>
                   </blockquote>
@@ -271,7 +241,7 @@ export default function SideBySideReader({
                 style={{ backgroundColor: "var(--plane-indigo)" }}
                 aria-hidden="true"
               />
-              <span>Hindsight Literary Analysis</span>
+              <span>Literary analysis</span>
             </h3>
             <div className="prose-column">
               {splitParas(ch.analysis).map((p, i) => (
@@ -284,7 +254,7 @@ export default function SideBySideReader({
                 {ch.foreshadowingAndPayoffs.map((item, i) => (
                   <div key={i} className="payoff-box">
                     <div className="payoff-title">
-                      {item.type}
+                      {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
                       {item.targetChapterIds.length > 0 && (
                         <span>
                           {" · "}
@@ -313,7 +283,7 @@ export default function SideBySideReader({
               <div className="delta-grid">
                 {ch.characterShifts.length > 0 && (
                   <div className="delta-block">
-                    <h4>Character Shifts</h4>
+                    <h4>Character shifts</h4>
                     <ul>
                       {ch.characterShifts.map((s, i) => (
                         <li key={i}>
@@ -325,7 +295,7 @@ export default function SideBySideReader({
                 )}
                 {ch.worldbuildingDelta.length > 0 && (
                   <div className="delta-block">
-                    <h4>Worldbuilding Revealed</h4>
+                    <h4>Worldbuilding revealed</h4>
                     <ul>
                       {ch.worldbuildingDelta.map((w, i) => (
                         <li key={i}>{w}</li>
@@ -343,102 +313,130 @@ export default function SideBySideReader({
 
   return (
     <div className="reader-shell">
-      <div className="reader-toolbar">
-        <div className="reader-bar-top">
-          <div className="reader-crumb">
-            <a href={`/books/${bookSlug}`} className="crumb-back">
-              Back to {bookTitle} Hub
+      <div className="reader-bar">
+        <div className="reader-bar-row">
+          <div className="reader-nav-left">
+            <a href={`/books/${bookSlug}`} className="reader-book-link">
+              ← {bookTitle}
             </a>
-            <a href={`/books/${bookSlug}/download.epub`} download className="crumb-link">
-              Download EPUB3
-            </a>
-            <a href={`/books/${bookSlug}/compare`} className="crumb-link">
-              {revisionCount > 1 ? `Compare ${revisionCount} Revisions` : "Revision Ledger"}
-            </a>
-            <span className="mono reader-hint">Keys: j next, k previous</span>
+            <label className="sr-only" htmlFor="reader-chapter-jump">
+              Jump to chapter
+            </label>
+            <select
+              id="reader-chapter-jump"
+              className="reader-ch-select"
+              value={activeChapter?.chapterId ?? ""}
+              onChange={(e) => jumpToChapter(e.target.value)}
+            >
+              {chapters.map((ch) => (
+                <option key={ch.chapterId} value={ch.chapterId}>
+                  {ch.index}. {ch.title}
+                </option>
+              ))}
+            </select>
           </div>
-          <div className="reader-mode-switch" role="group" aria-label="Chapter view mode">
+
+          <div className="reader-controls">
             <button
               type="button"
-              className={viewMode === "focused" ? "mode-tab is-active" : "mode-tab"}
-              aria-pressed={viewMode === "focused"}
-              onClick={() => setViewMode("focused")}
+              className="quiet-btn"
+              aria-expanded={showThemes}
+              onClick={() => setShowThemes((v) => !v)}
             >
-              Chapter by Chapter
+              {activeThemeId
+                ? `Theme: ${themeMap.get(activeThemeId)?.name ?? "Filtered"}`
+                : "Themes & map"}
             </button>
             <button
               type="button"
-              className={viewMode === "all" ? "mode-tab is-active" : "mode-tab"}
+              className="quiet-btn"
               aria-pressed={viewMode === "all"}
-              onClick={() => setViewMode("all")}
+              onClick={() => setViewMode((m) => (m === "focused" ? "all" : "focused"))}
             >
-              All {visibleChapters.length} Chapters
+              {viewMode === "focused" ? `All ${visibleChapters.length} chapters` : "Single chapter"}
             </button>
+            {activeChapter && (
+              <button
+                type="button"
+                className="quiet-btn"
+                onClick={() => openErrata(activeChapter)}
+              >
+                Flag erratum
+              </button>
+            )}
           </div>
         </div>
 
-        <div className="theme-filter-row" role="group" aria-label="Filter by theme">
-          <button
-            type="button"
-            className={`theme-chip-btn${activeThemeId === null ? " is-selected" : ""}`}
-            onClick={() => setActiveThemeId(null)}
-          >
-            <span>All Themes ({chapters.length} ch)</span>
-          </button>
-          {themes.map((t) => {
-            const count = chapters.filter((c) => c.themeIds.includes(t.id)).length;
-            return (
+        {showThemes && (
+          <div className="theme-drawer">
+            <div className="theme-filter-row" role="group" aria-label="Filter chapters by theme">
               <button
-                key={t.id}
                 type="button"
-                className={`theme-chip-btn${activeThemeId === t.id ? " is-selected" : ""}`}
-                onClick={() => setActiveThemeId(activeThemeId === t.id ? null : t.id)}
+                className={`theme-chip-btn${activeThemeId === null ? " is-selected" : ""}`}
+                onClick={() => setActiveThemeId(null)}
               >
-                <span className="plane-sq" style={{ backgroundColor: t.color }} aria-hidden="true" />
-                <span>
-                  {t.name} ({count})
-                </span>
+                All themes ({chapters.length})
               </button>
-            );
-          })}
-        </div>
+              {themes.map((t) => {
+                const count = chapters.filter((c) => c.themeIds.includes(t.id)).length;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={`theme-chip-btn${activeThemeId === t.id ? " is-selected" : ""}`}
+                    onClick={() => setActiveThemeId(activeThemeId === t.id ? null : t.id)}
+                  >
+                    <span
+                      className="plane-sq"
+                      style={{ backgroundColor: t.color }}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {t.name} ({count})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-        <div className="heatmap-strip" role="navigation" aria-label="Chapter heatmap">
-          {chapters.map((ch, idx) => {
-            const isCurrent = idx === currentIdx;
-            const matchesTheme = !activeThemeId || ch.themeIds.includes(activeThemeId);
-            const activeThemeObj = activeThemeId ? themeMap.get(activeThemeId) : null;
-            const bg = isCurrent
-              ? "var(--plane-vermilion)"
-              : activeThemeObj && matchesTheme
-                ? activeThemeObj.color
-                : matchesTheme
-                  ? "var(--bg-stone)"
-                  : "transparent";
-            return (
-              <button
-                key={ch.chapterId}
-                type="button"
-                className={`heat-cell mono${isCurrent ? " is-current" : ""}${
-                  !matchesTheme ? " is-dim" : ""
-                }`}
-                style={{ backgroundColor: bg }}
-                title={`${ch.title}: ${ch.oneLineBeat}`}
-                aria-label={`Jump to ${ch.title}`}
-                aria-current={isCurrent ? "true" : undefined}
-                onClick={() => jumpToChapter(ch.chapterId)}
-              >
-                {ch.index}
-              </button>
-            );
-          })}
-        </div>
+            <div className="heatmap-strip" role="navigation" aria-label="Chapter map">
+              {chapters.map((ch, idx) => {
+                const isCurrent = idx === currentIdx;
+                const matchesTheme = !activeThemeId || ch.themeIds.includes(activeThemeId);
+                const activeThemeObj = activeThemeId ? themeMap.get(activeThemeId) : null;
+                const bg = isCurrent
+                  ? "var(--plane-vermilion)"
+                  : activeThemeObj && matchesTheme
+                    ? activeThemeObj.color
+                    : matchesTheme
+                      ? "var(--bg-stone)"
+                      : "transparent";
+                return (
+                  <button
+                    key={ch.chapterId}
+                    type="button"
+                    className={`heat-cell${isCurrent ? " is-current" : ""}${
+                      !matchesTheme ? " is-dim" : ""
+                    }`}
+                    style={{ backgroundColor: bg }}
+                    title={`${ch.title}: ${ch.oneLineBeat}`}
+                    aria-label={`Jump to ${ch.title}`}
+                    aria-current={isCurrent ? "true" : undefined}
+                    onClick={() => jumpToChapter(ch.chapterId)}
+                  >
+                    {ch.index}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="reader-body">
         {viewMode === "focused" && activeChapter ? (
           <>
-            {renderChapterSpread(activeChapter, false)}
+            {renderChapterSpread(activeChapter, true, false)}
             <nav className="chapter-pager" aria-label="Chapter navigation">
               <button
                 type="button"
@@ -450,8 +448,8 @@ export default function SideBySideReader({
                   Previous: {chapters[currentIdx - 1]?.title ?? "Start"}
                 </span>
               </button>
-              <span className="mono pager-pos">
-                Chapter {currentIdx + 1} of {chapters.length}
+              <span className="pager-pos tabular">
+                {currentIdx + 1} of {chapters.length} (j / k)
               </span>
               <button
                 type="button"
@@ -465,7 +463,7 @@ export default function SideBySideReader({
           </>
         ) : (
           <div className="all-chapters-list">
-            {visibleChapters.map((ch, idx) => renderChapterSpread(ch, idx >= 2))}
+            {visibleChapters.map((ch, idx) => renderChapterSpread(ch, idx === 0, idx >= 2))}
           </div>
         )}
       </div>
@@ -477,7 +475,7 @@ export default function SideBySideReader({
         {...({ closedby: "any" } as Record<string, string>)}
       >
         <div className="dialog-head">
-          <h1 id="errata-dialog-title">Flag Chapter Erratum</h1>
+          <h1 id="errata-dialog-title">Flag chapter erratum</h1>
           <form method="dialog">
             <button type="submit" className="dialog-close" aria-label="Close errata dialog">
               Close
@@ -486,18 +484,15 @@ export default function SideBySideReader({
         </div>
         {errataChapter && (
           <div className="dialog-body">
-            <p className="mono dialog-meta">
-              {bookTitle} · {errataChapter.title} ({errataChapter.chapterId}) · {revisionId}
+            <p className="dialog-meta">
+              {bookTitle} · {errataChapter.title}
             </p>
             <p className="dialog-intro">
-              Spotted a factual error, sequel spoiler leak, quote mismatch, or first-edition appendix discrepancy? Prepare a structured erratum payload for the next pipeline revision.
+              Spotted a factual error, sequel spoiler leak, quote mismatch, or first-edition appendix discrepancy? Submit an erratum for the next pipeline revision.
             </p>
             <label className="dialog-field">
               <span>Category</span>
-              <select
-                value={errataCategory}
-                onChange={(e) => setErrataCategory(e.target.value)}
-              >
+              <select value={errataCategory} onChange={(e) => setErrataCategory(e.target.value)}>
                 <option value="factual_error">Factual error in plot or analysis</option>
                 <option value="sequel_spoiler_leak">Sequel spoiler leak</option>
                 <option value="quote_mismatch">Anchor quote mismatch</option>
@@ -516,7 +511,7 @@ export default function SideBySideReader({
               />
             </label>
             <label className="dialog-field">
-              <span>GitHub Handle or Name (optional)</span>
+              <span>GitHub handle or name (optional)</span>
               <input
                 type="text"
                 value={errataHandle}
@@ -536,7 +531,7 @@ export default function SideBySideReader({
                 disabled={submittingErrata || errataDesc.trim().length < 5}
                 onClick={() => void submitErrata()}
               >
-                {submittingErrata ? "Submitting..." : "Submit Erratum"}
+                {submittingErrata ? "Submitting..." : "Submit erratum"}
               </button>
               <button
                 type="button"

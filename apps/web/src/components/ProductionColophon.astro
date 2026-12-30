@@ -2,11 +2,12 @@
 import { formatCompactNumber, formatPercent, formatUsd, type CatalogBookEntry } from "../lib/guides.ts";
 
 interface Props {
+  bookSlug: string;
   revision: CatalogBookEntry["revision"];
-  showDetails?: boolean;
+  revisionCount: number;
 }
 
-const { revision, showDetails = false } = Astro.props;
+const { bookSlug, revision, revisionCount } = Astro.props;
 const cachePct = formatPercent(revision.cachedTokens, revision.inputTokens);
 const quotePct = formatPercent(revision.quotesVerified, revision.quotesTotal);
 const pipelineHref =
@@ -15,86 +16,109 @@ const pipelineHref =
     : "/pipelines";
 ---
 
-<div class="colophon-wrap">
-  <div class="colophon-mosaic" role="region" aria-label="AI Production Colophon">
-    <a class="colophon-tile tile-ink colophon-link" href={pipelineHref}>
-      <span class="colophon-key">AI Pipeline · Model</span>
-      <span class="colophon-val">{revision.pipelineVersion} · {revision.model}</span>
-    </a>
-    <div class="colophon-tile tile-gold">
-      <span class="colophon-key">Actual API Cost</span>
-      <span class="colophon-val">{formatUsd(revision.costUsd)} USD</span>
-    </div>
-    <div class="colophon-tile tile-indigo">
-      <span class="colophon-key">Verified Quotes</span>
-      <span class="colophon-val">{revision.quotesVerified}/{revision.quotesTotal} ({quotePct})</span>
-    </div>
-    <div class="colophon-tile tile-stone">
-      <span class="colophon-key">Coverage · Web Sources</span>
-      <span class="colophon-val">{revision.chaptersCovered}/{revision.chaptersExpected} ch · {revision.groundedSourcesCount} sources</span>
-    </div>
+<aside class="colophon-section" id="colophon" aria-label="Production Colophon">
+  <div class="colophon-head">
+    <h2>Production Colophon</h2>
+    <p>
+      This guide was generated and audited using an open AI pipeline. Every model, token count, verification check, and API dollar cost is recorded below.
+    </p>
   </div>
 
-  {showDetails && (
-    <details class="colophon-details">
-      <summary>Inspect full token, cache, and provenance ledger</summary>
-      <dl class="receipt-grid mono">
-        <div><dt>Revision ID</dt><dd>{revision.revisionId}</dd></div>
-        <div><dt>Pipeline Spec</dt><dd>{revision.pipelineLabel}</dd></div>
-        <div><dt>Preset / Tier</dt><dd>{revision.preset} / {revision.serviceTier}</dd></div>
-        <div><dt>Context Model</dt><dd>{revision.contextModel}</dd></div>
-        <div><dt>Input Tokens</dt><dd>{formatCompactNumber(revision.inputTokens)}</dd></div>
-        <div><dt>Cached Tokens</dt><dd>{formatCompactNumber(revision.cachedTokens)} ({cachePct})</dd></div>
-        <div><dt>Output Tokens</dt><dd>{formatCompactNumber(revision.outputTokens)}</dd></div>
-        <div><dt>Thought Tokens</dt><dd>{formatCompactNumber(revision.thoughtTokens)}</dd></div>
-        <div><dt>API Calls / Time</dt><dd>{revision.apiCalls} calls · {revision.durationSec.toFixed(1)}s</dd></div>
-        <div><dt>Contributor</dt><dd>{revision.contributorHandle ? `@${revision.contributorHandle}` : "maintainer"} ({revision.sourceType})</dd></div>
-      </dl>
-    </details>
-  )}
-</div>
+  <dl class="colophon-ledger tabular">
+    <div>
+      <dt>Pipeline</dt>
+      <dd><a href={pipelineHref}>{revision.pipelineVersion} ({revision.pipelineLabel})</a></dd>
+    </div>
+    <div>
+      <dt>Model &amp; Tier</dt>
+      <dd>{revision.model} · {revision.preset} / {revision.serviceTier}</dd>
+    </div>
+    <div>
+      <dt>Actual API Cost</dt>
+      <dd>{formatUsd(revision.costUsd)} USD</dd>
+    </div>
+    <div>
+      <dt>Coverage &amp; Quotes</dt>
+      <dd>
+        {revision.chaptersCovered}/{revision.chaptersExpected} chapters ·{" "}
+        {revision.quotesVerified}/{revision.quotesTotal} verified ({quotePct}) ·{" "}
+        {revision.groundedSourcesCount} web sources
+      </dd>
+    </div>
+    <div>
+      <dt>Tokens &amp; Cache</dt>
+      <dd>
+        {formatCompactNumber(revision.inputTokens)} input ({cachePct} cached) ·{" "}
+        {formatCompactNumber(revision.outputTokens)} output ·{" "}
+        {formatCompactNumber(revision.thoughtTokens)} thinking
+      </dd>
+    </div>
+    <div>
+      <dt>Run &amp; Attribution</dt>
+      <dd>
+        {revision.apiCalls} calls in {revision.durationSec.toFixed(1)}s ·{" "}
+        {revision.contributorHandle ? `@${revision.contributorHandle}` : "maintainer"} ({revision.sourceType})
+      </dd>
+    </div>
+  </dl>
+
+  <div class="colophon-foot">
+    <a href={`/books/${bookSlug}/compare`}>
+      {revisionCount > 1
+        ? `Compare all ${revisionCount} recorded revisions`
+        : "View revision ledger"}
+    </a>
+    <a href="/pipelines">Inspect pipeline architecture and benchmarks</a>
+  </div>
+</aside>
 
 <style>
-  .colophon-link {
-    text-decoration: none;
-  }
-  .colophon-link:hover .colophon-val {
-    text-decoration: underline;
-  }
-  .colophon-details {
-    margin-top: 8px;
-    border: 1px solid var(--rule);
+  .colophon-section {
+    margin-top: 12px;
+    padding: 24px 28px;
     background-color: var(--bg-stone);
+    border-top: 2px solid var(--rule-strong);
   }
-  .colophon-details summary {
-    padding: 10px 14px;
+  .colophon-head h2 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .colophon-head p {
     font-family: var(--font-display);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    cursor: pointer;
-    list-style: none;
-  }
-  .colophon-details summary::-webkit-details-marker {
-    display: none;
-  }
-  .receipt-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 10px 16px;
-    padding: 12px 14px 16px;
-    border-top: 1px solid var(--rule);
-    margin: 0;
-    font-size: 0.78rem;
-  }
-  .receipt-grid dt {
+    font-size: 0.875rem;
     color: var(--ink-muted);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    max-width: 64ch;
   }
-  .receipt-grid dd {
-    margin: 2px 0 0;
-    font-weight: 600;
+  .colophon-ledger {
+    margin: 18px 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .colophon-ledger dt {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .colophon-ledger dd {
+    margin: 3px 0 0;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
     color: var(--ink);
+  }
+  .colophon-foot {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    font-weight: 700;
   }
 </style>

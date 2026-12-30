@@ -110,10 +110,8 @@ const payload: ComparableRevisionPayload[] = data.revisions.map(({ revision, gui
     align-items: center;
     gap: 8px;
     font-family: var(--font-display);
-    font-size: 0.8125rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 0.9rem;
+    font-weight: 700;
   }
   .compare-select-box select {
     width: 100%;
@@ -123,8 +121,9 @@ const payload: ComparableRevisionPayload[] = data.revisions.map(({ revision, gui
     padding: 8px 12px;
     background-color: var(--bg-paper);
     border: 1px solid var(--rule-strong);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.875rem;
   }
   .rev-note {
     font-family: var(--font-display);

@@ -14,10 +14,8 @@ interface Props {
 
 const {
   title,
-  description = "Crowdsourced, radically transparent AI literary study guides with exact model, verification, and USD cost receipts.",
+  description = "Spoiler-complete literary study guides with chapter-by-chapter analysis, Story Bibles, and e-ink EPUB3 downloads.",
   activeNav = "catalog",
-  readerHref = "/books/mistborn-the-final-empire/read",
-  readerLabel = "Open Full Reader",
 } = Astro.props;
 ---
 
@@ -47,17 +45,15 @@ const {
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <Masthead activeNav={activeNav} readerHref={readerHref} readerLabel={readerLabel} />
+    <Masthead activeNav={activeNav} />
     <main id="main-content">
       <slot />
     </main>
     <footer class="site-footer">
       <div class="site-footer-inner">
-        <span class="mono">MARGINALIA · marginalia.deimos.studio · Open AI Literary Study Guides</span>
+        <span>Marginalia · marginalia.deimos.studio</span>
         <nav class="footer-links" aria-label="Footer">
-          <a href="/pipelines">Pipelines v2.1</a>
-          <a href="/wishlist">Wishlist</a>
-          <a href="/contribute">Contribute CLI</a>
+          <a href="/pipelines">How guides are built</a>
           <a href="/about">About</a>
           <a href="/legal">Copyright &amp; Fair Use</a>
         </nav>

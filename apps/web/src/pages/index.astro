@@ -1,29 +1,14 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import CatalogExplorer, { type PreviewBookPayload } from "../components/CatalogExplorer.tsx";
-import { loadAllBooks } from "../lib/guides.ts";
+import CatalogGrid from "../components/CatalogGrid.tsx";
+import { loadCatalog } from "../lib/guides.ts";
 
-const loadedBooks = loadAllBooks();
-
-const previewPayload: PreviewBookPayload[] = loadedBooks.map(({ entry, guide }) => {
-  const chapterTitleById: Record<string, string> = {};
-  for (const ch of guide.chapters) {
-    chapterTitleById[ch.chapterId] = ch.title;
-  }
-  return {
-    entry,
-    themes: guide.themes,
-    sampleChapters: guide.chapters.slice(0, 5),
-    chapterTitleById,
-  };
-});
+const catalog = loadCatalog();
 ---
 
 <BaseLayout
-  title="Marginalia: Open Literary Study Guides with Full AI Provenance"
+  title="Marginalia: Literary Study Guides for Long Fiction"
   activeNav="catalog"
-  readerHref="/books/mistborn-the-final-empire/read"
-  readerLabel="Open Full Reader"
 >
-  <CatalogExplorer client:load books={previewPayload} />
+  <CatalogGrid client:load books={catalog} />
 </BaseLayout>
