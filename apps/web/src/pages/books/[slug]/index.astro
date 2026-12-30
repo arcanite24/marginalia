@@ -1,0 +1,490 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ProductionColophon from "../../../components/ProductionColophon.astro";
+import StoryBibleTabs from "../../../components/StoryBibleTabs.tsx";
+import { loadAllBooks, loadBookBySlug, splitParagraphs } from "../../../lib/guides.ts";
+
+export function getStaticPaths() {
+  return loadAllBooks().map(({ entry }) => ({
+    params: { slug: entry.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const loaded = slug ? loadBookBySlug(slug) : null;
+if (!loaded) {
+  return Astro.redirect("/");
+}
+
+const { entry, guide } = loaded;
+const chapterTitleById: Record<string, string> = {};
+for (const ch of guide.chapters) {
+  chapterTitleById[ch.chapterId] = ch.title;
+}
+---
+
+<BaseLayout
+  title={`${entry.title} Study Guide | Marginalia`}
+  description={entry.oneLineHook}
+  activeNav="catalog"
+  readerHref={`/books/${entry.slug}/read`}
+  readerLabel="Side-by-Side Reader"
+>
+  <div class="hub-container">
+    <section class="hub-header">
+      <div class="hub-title-col">
+        <h1>{entry.title}</h1>
+        <p class="book-byline">
+          {entry.author}
+          {entry.series ? ` · ${entry.series.name}` : ""}
+          {entry.publisher ? ` · ${entry.publisher}` : ""}
+          {` · ${entry.sourceWordCount.toLocaleString()} source words · ${entry.chapterCount} chapters`}
+        </p>
+        <p class="book-hook">{guide.overview.oneLineHook}</p>
+        <div class="hub-cta-row">
+          <a class="btn-plane" href={`/books/${entry.slug}/read`}>
+            <span>Open Side-by-Side Reader</span>
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+              <polygon points="2,1 11,6 2,11" />
+            </svg>
+          </a>
+          <a class="btn-outline" href={`/books/${entry.slug}/download.epub`} download>
+            <span class="btn-outline-label">Download EPUB3</span>
+            <span class="btn-outline-tab" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M6 1.5v6.5M3 5.5L6 8.5L9 5.5M2 10.5h8" />
+              </svg>
+            </span>
+          </a>
+          <a class="btn-outline" href={`/books/${entry.slug}/compare`}>
+            <span class="btn-outline-label">
+              {entry.revisions.length > 1
+                ? `Compare ${entry.revisions.length} Revisions`
+                : "Revision History"}
+            </span>
+            <span class="btn-outline-tab" aria-hidden="true">
+              <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor">
+                <polygon points="2,1 11,6 2,11" />
+              </svg>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <ProductionColophon revision={entry.revision} showDetails={true} />
+    </section>
+
+    <div class="spoiler-banner" role="note">
+      <strong>Full Book Spoilers Active:</strong> This study guide covers all {entry.chapterCount} chapters through the ending, including hindsight foreshadowing links. Sequel revelations remain sealed.
+    </div>
+
+    <section class="hub-section" id="overview">
+      <h2>Executive Summary</h2>
+      <div class="prose-column">
+        {splitParagraphs(guide.overview.executiveSummary).map((para) => (
+          <p>{para}</p>
+        ))}
+      </div>
+    </section>
+
+    <section class="hub-section" id="verdict">
+      <h2>Read the Full Book or Use the Guide</h2>
+      <p class="prose-column" style="margin-bottom: 20px;">{guide.overview.readOrSkipVerdict.pacingAndTone}</p>
+      <div class="verdict-grid">
+        <div class="verdict-col">
+          <h3>
+            <span class="plane-sq" style="background-color: var(--plane-indigo)" aria-hidden="true" />
+            <span>Read the Full Book If</span>
+          </h3>
+          <ul>
+            {guide.overview.readOrSkipVerdict.readFullBookIf.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="verdict-col">
+          <h3>
+            <span class="plane-sq" style="background-color: var(--plane-gold)" aria-hidden="true" />
+            <span>This Guide Is Enough If</span>
+          </h3>
+          <ul>
+            {guide.overview.readOrSkipVerdict.guideIsEnoughIf.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="hub-section" id="plot-arc">
+      <h2>Structural Plot Arc</h2>
+      <div class="arc-list">
+        {guide.overview.plotArc.map((stage) => (
+          <div class="arc-row">
+            <div class="arc-meta">
+              <h3>{stage.stage}</h3>
+              <span class="mono">{stage.chapterRange}</span>
+            </div>
+            <p class="prose-column">{stage.summary}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="hub-section" id="themes">
+      <h2>Thematic Essays</h2>
+      <div class="themes-list">
+        {guide.themes.map((theme) => (
+          <article class="theme-block">
+            <div class="theme-spine" style={`background-color: ${theme.color}`} aria-hidden="true" />
+            <div class="theme-content">
+              <h3>{theme.name}</h3>
+              <p class="theme-lead">{theme.shortSummary}</p>
+              <div class="prose-column">
+                {splitParagraphs(theme.deepEssay).map((para) => (
+                  <p>{para}</p>
+                ))}
+              </div>
+              {theme.keySymbolsOrMotifs.length > 0 && (
+                <p class="mono motif-line">
+                  Motifs: {theme.keySymbolsOrMotifs.join(" · ")}
+                </p>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="hub-section" id="story-bible">
+      <h2>Story Bible</h2>
+      <div class="prose-column" style="margin-bottom: 24px;">
+        {splitParagraphs(guide.storyBible.settingOverview).map((para) => (
+          <p>{para}</p>
+        ))}
+      </div>
+      <StoryBibleTabs
+        client:load
+        storyBible={guide.storyBible}
+        chapterTitleById={chapterTitleById}
+        bookSlug={entry.slug}
+      />
+    </section>
+
+    <section class="hub-section" id="external-context">
+      <h2>External Literary Context ({guide.externalContext.sources.length} Grounded Sources)</h2>
+      <div class="context-grid">
+        <div>
+          <h3>Publication History</h3>
+          <p class="prose-column">{guide.externalContext.publicationHistory}</p>
+        </div>
+        <div>
+          <h3>Author Context</h3>
+          <p class="prose-column">{guide.externalContext.authorContext}</p>
+        </div>
+        <div>
+          <h3>Genre and Literary Lineage</h3>
+          <p class="prose-column">{guide.externalContext.genreAndLiteraryLineage}</p>
+        </div>
+        <div>
+          <h3>Critical Reception</h3>
+          <p class="prose-column">{guide.externalContext.criticalReception}</p>
+        </div>
+      </div>
+
+      {guide.externalContext.sources.length > 0 && (
+        <div class="sources-block">
+          <h3>Search-Grounded References</h3>
+          <ol class="sources-list">
+            {guide.externalContext.sources.map((src) => (
+              <li>
+                <a href={src.url} target="_blank" rel="noopener noreferrer">
+                  {src.title || src.url}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </section>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .hub-container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 36px 32px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+  }
+
+  .hub-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
+    gap: 32px;
+    align-items: start;
+    border-bottom: 2px solid var(--rule-strong);
+    padding-bottom: 28px;
+  }
+
+  .hub-title-col h1 {
+    font-size: clamp(2rem, 3.8vw, 3rem);
+    font-weight: 800;
+    line-height: 1.04;
+  }
+
+  .hub-cta-row {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .spoiler-banner {
+    padding: 14px 18px;
+    background-color: var(--bg-stone);
+    border: 1px solid var(--rule-strong);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+  }
+
+  .hub-section {
+    border-top: 1px solid var(--rule);
+    padding-top: 28px;
+  }
+
+  .hub-section h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 18px;
+  }
+
+  .hub-section h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .verdict-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .verdict-col {
+    padding: 20px;
+    background-color: var(--bg-stone);
+  }
+
+  .verdict-col h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 14px;
+  }
+
+  .verdict-col ul {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .arc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .arc-row {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 24px;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 18px;
+  }
+
+  .arc-meta span {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .themes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .theme-block {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    background-color: var(--bg-stone);
+  }
+
+  .theme-content {
+    padding: 20px 24px;
+  }
+
+  .theme-lead {
+    font-family: var(--font-display);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .motif-line {
+    margin-top: 14px;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .bible-tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    border-bottom: 2px solid var(--rule-strong);
+    margin-bottom: 20px;
+  }
+
+  .bible-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 0;
+    background-color: var(--bg-stone);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .bible-tab.is-active {
+    background-color: var(--plane-ink);
+    color: var(--plane-ink-fg);
+  }
+
+  .bible-count {
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+
+  .bible-table-wrap {
+    overflow-x: auto;
+  }
+
+  .bible-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  .bible-table th,
+  .bible-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .bible-table th {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background-color: var(--bg-stone);
+  }
+
+  .table-sub {
+    margin-top: 6px;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .bible-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .bible-row {
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mech-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .mech-cat {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .glossary-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px 28px;
+    margin: 0;
+  }
+
+  .glossary-row dt {
+    font-family: var(--font-display);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .glossary-row dd {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+  }
+
+  .context-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 36px;
+  }
+
+  .sources-block {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .sources-list {
+    margin: 10px 0 0;
+    padding-left: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 6px 24px;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 900px) {
+    .hub-container {
+      padding: 24px 18px 60px;
+    }
+    .hub-header,
+    .verdict-grid,
+    .arc-row,
+    .context-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

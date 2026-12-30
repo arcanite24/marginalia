@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Community Wishlist | Marginalia"
+  activeNav="wishlist"
+  readerHref="/books/mistborn-the-final-empire/read"
+  readerLabel="Open Full Reader"
+>
+  <div class="doc-container">
+    <header class="doc-header">
+      <h1>Book Request Wishlist</h1>
+      <p class="book-byline">
+        Zero fabricated votes, zero hosted pirated books. Live D1 request voting and at-cost sponsorship arrive in Phase 3.
+      </p>
+    </header>
+    <div class="prose-column">
+      <p>
+        Marginalia currently ships with two real calibration guides (<em>Mistborn: The Final Empire</em> and <em>The Fires of December</em>). Once Cloudflare D1 bindings go live in Phase 3, readers will be able to look up titles via Open Library or Hardcover metadata, upvote requested books, view estimated generation costs before sponsoring, or contribute guides directly from legally owned local copies using the open-source CLI.
+      </p>
+    </div>
+    <div>
+      <a class="btn-plane" href="/contribute">Read the Local CLI Contribution Guide</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .doc-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 36px 32px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .doc-header {
+    border-bottom: 2px solid var(--rule-strong);
+    padding-bottom: 20px;
+  }
+  .doc-header h1 {
+    font-size: clamp(1.85rem, 3.4vw, 2.5rem);
+    font-weight: 800;
+  }
+</style>

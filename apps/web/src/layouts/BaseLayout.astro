@@ -1,0 +1,55 @@
+---
+import "../styles/fonts.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import Masthead from "../components/Masthead.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav?: "catalog" | "pipelines" | "wishlist" | "contribute";
+  readerHref?: string;
+  readerLabel?: string;
+}
+
+const {
+  title,
+  description = "Crowdsourced, radically transparent AI literary study guides with exact model, verification, and USD cost receipts.",
+  activeNav = "catalog",
+  readerHref = "/books/mistborn-the-final-empire/read",
+  readerLabel = "Open Full Reader",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        var q = new URLSearchParams(location.search).get("theme");
+        var stored =
+          q === "ink" || q === "dark"
+            ? "dark"
+            : q === "paper" || q === "light"
+              ? "light"
+              : localStorage.getItem("color-scheme");
+        if (stored === "light" || stored === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch (e) {}
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <Masthead activeNav={activeNav} readerHref={readerHref} readerLabel={readerLabel} />
+    <main id="main-content">
+      <slot />
+    </main>
+  </body>
+</html>

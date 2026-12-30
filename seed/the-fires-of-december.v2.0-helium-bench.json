@@ -1,0 +1,1705 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "The Fires of December",
+    "author": "Brandon Sanderson",
+    "series": {
+      "name": "Secret Projects / Cosmere",
+      "index": null
+    },
+    "language": "en-US",
+    "publisher": "Dragonsteel, LLC",
+    "sourceFilename": "redacted-local-source.epub",
+    "sourceWordCount": 39276,
+    "estimatedTokens": 53023,
+    "totalChapters": 15,
+    "model": "gemini-helium",
+    "contextModel": "gemini-helium",
+    "generatedAt": "2026-12-29T03:45:46.865Z",
+    "coverDataUrl": null,
+    "pipelineVersion": "v2.0-bench",
+    "preset": "balanced",
+    "serviceTier": "standard"
+  },
+  "overview": {
+    "oneLineHook": "After dying alone at eighty in a plague-ruined town, an overlooked orphan awakens in her twenty-one-year-old body with sixty years of memories, only to discover that her quest to stop a demon's release has turned her into a rumored noblewoman and dropped her into the middle of an immortal storyteller's murder mystery.",
+    "executiveSummary": "Brandon Sanderson's The Fires of December (the third standalone Cosmere novel in his Hoid's Travails sub-series, following Tress of the Emerald Sea and Yumi and the Nightmare Painter) opens as a stark anti-fairy tale rather than a whimsical quest. In Chapter I, December lives an entire eighty-year life in the austere river town of Rivershore: born to an outlander mother who dies in childbirth, pushed into marriage with the abusive mine foreman Bark, forced into a dockside warehouse after he strikes her, and eventually finding warmth through a pragmatic two-bedroom marriage to the widowed reeve Matin. When an arcane plague caused by the curdling blood river wipes out nine-tenths of Rivershore, December buries Matin and his three sons, nurses even the dying Bark, and ultimately freezes to death alone as a suspected witch. She then awakens fifty-nine years earlier on her twenty-first birthday, retaining every memory, scar of endurance, and hard-won skill. Refusing to let history repeat, December immediately sacrifices her future marriage to Matin by saving his wife Rema from choking with the Edak maneuver, exposes Bark for murdering his partner Tap to claim the Winter's Cache silver vein, watches Bark hang, and takes the hundred-gold bounty upriver aboard the barge Northern Eclipse to warn King Beaudilog in Kingseat. Along the voyage up the River Violet, December's quiet command and octogenarian poise repeatedly misfire against societal expectations: unable to reconcile her authority with her youth, the barge captain, the relentlessly talkative monk Sister Amaal, and the merchants of First Dukeseat assume she is an incognito noblewoman. After rescuing the abused dressmaker Tamantha by staging a fashion spectacle in Duck Seat and calming a knife-wielding robber in Smallport, December arrives in Kingseat as a celebrated legend facing a royal summons. The capital itself is built around the Megalith, a colossal skeletal demon pinned against the mountain peak by the Prophet's Ever-Slaying Sword, where citizens bathe in the demon's dense, multicolored blood to manifest form-fitting living clothing. Navigating an eccentric court ruled by a king who wears a small table around his neck, December endures royal dismissal to win a private interview with Finance Minister Geoffrim Satin and royal recorder Lady Petva. The decisive reversal lands in Chapter XII: when December recognizes a sketch of the white-haired jester Hoid from the night before her rebirth, Geoffrim and Petva validate her apocalyptic warning, issue her a forged Lark kingdom lineage sheet bearing the king's seal, and shatter her sense of self by arguing that her sixty lived years were actually a future-sight vision triggered by Hoid's powers. Worse, Hoid was attacked two days earlier with a demigod-killing flame weapon and reduced to a constantly burning nugget of black tar. Rather than accepting the palace's instructions to enjoy capital society while officials investigate slowly, December debates her aged reflection in the windowpane, claims her remembered wisdom as genuinely hers, and learns that the prime suspect in Hoid's attack is Count Abrim Flint, the notorious womanizer whose betrayal of Duke Kird's daughter has brought Orange River warships to Kingseat's border. As Part II closes, December resolves to infiltrate Kingseat's upscale gambling parlors herself, pairing a grandmother's unyielding grit with a twenty-one-year-old's newly awakened agency.",
+    "readOrSkipVerdict": {
+      "readFullBookIf": [
+        "You love Hoid's wry, fourth-wall-breaking narration, which shifts briskly between deadpan Cosmere commentary, dry domestic comedy, and genuine empathy for overlooked people.",
+        "You want to immerse yourself in Kingseat's sensory worldbuilding, especially the striking image of a city painted in glowing demon blood where bathers emerge wearing custom oil-gloss fashion.",
+        "You enjoy watching a fiercely practical, eighty-year-old mind inhabit a twenty-one-year-old body, especially the quiet emotional payoff of December's sacrifices for Rema and Tamantha.",
+        "You appreciate the episodic charm of a river-journey narrative paired with fast-paced banter among December, the irrepressible Sister Amaal, and the socially savvy Tamantha."
+      ],
+      "guideIsEnoughIf": [
+        "You are primarily tracking Cosmere lore (Miral, Valor, the Prophet, and Hoid's fate) rather than savoring the slow-burn comedic misunderstandings of Part I.",
+        "You prefer tight, uninterrupted thriller pacing over detours into dress shops, hotel lobbies, and swimsuit fittings while a kingdom-ending catastrophe looms.",
+        "You already get fatigued by Hoid's heavy narrator interjections and modern analogies interrupting secondary-world immersion."
+      ],
+      "pacingAndTone": "Structured across two crisp parts (fifteen chapters in the provided text), The Fires of December shifts deliberately in tone from gritty domestic tragedy to brisk, character-driven comedy and finally to courtly mystery. Chapter I front-loads an entire grim lifetime in 6,111 words, which makes the immediate leap to Chapter II's proactive competence deeply cathartic. The middle river-journey chapters settle into a breezy, episodic rhythm built around escalating rumors, punctuated by Hoid's self-aware parentheticals and Sister Amaal's enthusiastic theological tangents. Part II accelerates the worldbuilding with Kingseat's vivid spectacle before executing a sharp tonal pivot in Chapter XII, when the revelation of Hoid's burning body recontextualizes the regression fantasy as a murder mystery. Readers sensitive to tonal whiplash may find the leap from plague graves to swimsuit banter jarring, yet that contrast is central to Sanderson's anti-fairy-tale design.",
+      "spoilerIntensity": "full-spoilers"
+    },
+    "plotArc": [
+      {
+        "stage": "Prologue-Style First Life",
+        "chapterRange": "Chapter I (ch-007)",
+        "summary": "December endures eighty years in Rivershore: an orphaned childhood, an abusive marriage to Bark, a loving second marriage to Matin, an arcane plague that kills nearly everyone she loves, and a lonely death as a suspected witch before waking up fifty-nine years earlier."
+      },
+      {
+        "stage": "Inciting Rupture & Departure",
+        "chapterRange": "Chapter II (ch-008)",
+        "summary": "Awakening at age twenty-one, December saves Rema from choking, exposes Bark for murdering Tap to claim Winter's Cache, sees Bark hanged, and boards a barge upriver with a hundred gold and Matin's letter of introduction to warn the king."
+      },
+      {
+        "stage": "The River Journey & Escalating Legend",
+        "chapterRange": "Chapters III to VII (ch-009 to ch-013)",
+        "summary": "Traveling on the Northern Eclipse, December recruits Sister Amaal after learning the Prophet's first mandatum ('Sometimes, things suck'), rescues the abused dressmaker Tamantha in Duck Seat, acquires her as a lady's maid, and stares down a robber in Smallport, arriving in Kingseat as a rumored noblewoman summoned by the king."
+      },
+      {
+        "stage": "Arrival in the Capital",
+        "chapterRange": "Chapters VIII to XI (ch-015 to ch-018)",
+        "summary": "December beholds the Megalith and Kingseat's living demon-blood fashion, chooses a hotel after spotting a child's handprint on a valet's trousers, learns of Duke Kird's naval standoff, and endures King Beaudilog's dismissal in court until Geoffrim Satin grants her a private hearing."
+      },
+      {
+        "stage": "Midpoint Reversal: The Murder Reveal",
+        "chapterRange": "Chapters XII to XIII (ch-019 to ch-020)",
+        "summary": "December identifies Hoid's portrait in Geoffrim's Rivershore dossier; Geoffrim and Lady Petva validate her warning, forge her a Lark kingdom lineage sheet, reframe her sixty years as a future vision triggered by Hoid, and reveal that Hoid was burned into a renewing nugget of black tar by a demigod-killing weapon."
+      },
+      {
+        "stage": "Reclaiming Agency & New Mission",
+        "chapterRange": "Chapters XIV to XV (ch-021 to ch-022)",
+        "summary": "December confesses the truth to Amaal and Tamantha, debates her eighty-year-old reflection to reclaim her remembered wisdom, sheds lingering shame during swimsuit fittings, and prepares to infiltrate Kingseat's gambling parlors to investigate Count Abrim Flint."
+      }
+    ],
+    "keyTakeaways": [
+      "Sanderson flips the classic regression fantasy by placing the psychological weight of an eighty-year-old widow inside a twenty-one-year-old body, making her authority a product of endured grief rather than chosen-one destiny.",
+      "Society's compulsion to sort women into narrow boxes (fosterling, maiden, barren wife, witch, or noblewoman) drives both December's suffering in Rivershore and her accidental rise to celebrity along the River Violet.",
+      "The Prophet's blunt first mandatum ('Sometimes, things suck') functions as the moral spine of the narrative, favoring quiet, pragmatic mercy like nursing a dying abuser or saving a rival's marriage over grand theological rhetoric.",
+      "Kingseat's living demon-blood fashion operates as a literalized metaphor for class performance and the 'Escape Velocity of Attention,' contrasting surface spectacle with the quiet administrative competence of figures like Geoffrim Satin.",
+      "Reframing December's sixty-year past as a vision triggered by Hoid forces the book's sharpest thematic question: whether lived memories define the self even when their literal timeline never occurred.",
+      "Abuse and control recur identically from rural mining towns to aristocratic fashion districts and royal diplomacy, linking Bark, Tamantha's brother, and Count Abrim Flint in a single structural pattern that December refuses to leave unchallenged."
+    ]
+  },
+  "themes": [
+    {
+      "id": "identity-and-social-boxes",
+      "name": "Identity and Social Boxes",
+      "color": "#c42e20",
+      "shortSummary": "Society continually forces December into pre-approved roles such as fosterling, maiden, barren wife, witch, or noblewoman, refusing to accept her outside those categories.",
+      "deepEssay": "In Chapter I (ch-007), Rivershore demonstrates its pragmatic comfort with rigid categories. December is easily placed as a 'girl' sweeping floors, then as a maiden hung like a dress in the shop window to attract miners, and later as a solitary village witch once she survives the plague. The only time the town falters is when she becomes a married woman who cannot bear children, leaving her without a recognized box. Her solution in her first life is to re-enter an acceptable role by marrying the widowed reeve Matin and raising his three sons. When she wakes at twenty-one in Chapter II (ch-008) and refuses Bark, she begins stepping outside Rivershore's script, only to discover that the wider world does the exact same thing with higher-status labels. Along the River Violet in Chapters III through VI (ch-009, ch-010, ch-011, ch-012), the barge captain, Sister Amaal, and the socialites of Duck Seat cannot reconcile December's quiet command with her youth and modest clothing, so they invent a box for her: a reclusive former noblewoman traveling incognito. Even when she explicitly denies nobility, her denial is interpreted through the precedent of Lord Gustavin the Great, reinforcing the myth. By Chapter XII (ch-019) and Chapter XIV (ch-021), Geoffrim Satin and Lady Petva formalize this artificial identity with a forged Lark kingdom lineage sheet bearing the king's seal, and Amaal and Tamantha visibly relax because December finally fits into a recognizable socialite role. In Chapter XV (ch-022), December acknowledges that people are 'white space' defined by overlapping outside perceptions, and she deliberately chooses to leverage society's assumptions about young noblewomen to trap Count Abrim Flint rather than letting those assumptions dictate her worth.",
+      "keySymbolsOrMotifs": [
+        "Dresses hung in a shop window",
+        "The forged Lark kingdom lineage sheet",
+        "White light and 'white space'",
+        "Kingseat swimsuits and blood-formed costumes"
+      ]
+    },
+    {
+      "id": "age-experience-and-agency",
+      "name": "Age, Experience, and Agency",
+      "color": "#1e3a8a",
+      "shortSummary": "December combines a twenty-one-year-old body with eighty years of remembered hardship, revealing how true authority comes from lived endurance rather than youthful performance.",
+      "deepEssay": "December's first life in Chapter I (ch-007) is defined by reactive survival. She marries Bark because she lacks money and options, endures his ranting until he strikes her, sleeps in a dockside warehouse, and only takes one proactive leap at thirty by proposing a pragmatic marriage to Matin. When she awakens in her twenty-one-year-old body in Chapter II (ch-008), she discovers the intoxicating relief of physical youth alongside the unyielding clarity of an octogenarian. She immediately saves Rema with the Edak maneuver, rejects Bark outright, and traps him into confessing Tap's murder. Her 'way' and her stare, forged through decades of burying children and tending a dying town, carry a weight that makes innkeepers, captains, and city merchants jump to obey her. In Kingseat's royal palace (ch-018), December encounters the limits of her habitual stare when a clerk and a court full of nobles mirror the same practiced expression of authority. Yet Sanderson draws a sharp distinction between the courtiers' rehearsed posture and December's weathered endurance. Faced with King Beaudilog's casual dismissal, she draws on the memory of digging graves for her family and refuses to leave until he grants her leave to speak. Even after Geoffrim Satin convinces her in Chapter XII (ch-019) that her sixty years were a vision rather than lived history, December refuses to shrink back into a passive twenty-one-year-old. Talking to her aged reflection in Chapter XIV (ch-021), she realizes that whether dreamed or lived, those memories have shaped her into the only person with the urgency to act. By Chapter XV (ch-022), she resolves to harness both her youthful body and her grandmother's stubborn resolve to investigate Count Flint.",
+      "keySymbolsOrMotifs": [
+        "December's stare and weathered endurance",
+        "The mirror reflection of her aged self",
+        "The black coat from her foster father",
+        "Her unbuilt hand-carved walking stick"
+      ]
+    },
+    {
+      "id": "abuse-control-and-solidarity",
+      "name": "Abuse, Control, and Solidarity",
+      "color": "#c28812",
+      "shortSummary": "Across rural towns and metropolitan fashion districts alike, men leverage isolation and economic dependence to control women, while December repeatedly intervenes to break that cycle.",
+      "deepEssay": "In Chapter I (ch-007), Bark embodies domestic tyranny built on insecurity and small-town complicity. Unable to tolerate December's infertility, he weaponizes public shame, strikes her, and later uses his position as mayor to pass anti-migrant laws designed to starve her into desperate work. Even December's foster parents refuse to shelter her out of superstitious fear, illustrating how community silence enables abuse. Yet December breaks the cycle twice in her first life: first by meeting Bark's blow with an unblinking stare that terrifies him, and later by quietly counseling his bruised second wife to flee with her children to the next town over. That pattern of solidarity drives December's detour in Duck Seat during Chapter V (ch-011) and Chapter VI (ch-012). Recognizing the exact tone of coercive blame in an alleyway behind a dress shop, she confronts Tamantha, whose brother beats her while claiming she deserves it for ruining his business with her designs. Rather than lecturing Tamantha into an impossible escape, December creates a public spectacle in the shop, buys the green velvet gown, and places the full commission directly into Tamantha's hands so she has the capital to buy back her designs and claim independence. In Part II, the pattern scales up to court politics: Count Abrim Flint seduces and robs Duke Kird's twenty-eight-year-old daughter (ch-022), triggering a threatened naval invasion, and General Drakes reminds December of Bark's brutal silhouette (ch-018). December's plan to corner Flint is motivated not only by preventing the Megalith's release, but by a pointed refusal to let predatory men continue exploiting young women unchallenged.",
+      "keySymbolsOrMotifs": [
+        "Bruises masked by cold cloths or makeup",
+        "The alleyway behind the dress shop in Duck Seat",
+        "Tamantha's green velvet gown",
+        "Bark's anti-migrant labor laws"
+      ]
+    },
+    {
+      "id": "perception-rumor-and-authority",
+      "name": "Perception, Rumor, and Authority",
+      "color": "#195942",
+      "shortSummary": "Uncontrolled rumors and visual theatrics generate real power in Mountaincrest, turning December from an ignored orphan into a celebrated political figure before she even reaches the capital.",
+      "deepEssay": "Hoid introduces the 'Escape Velocity of Attention' in Chapter VI (ch-012) to explain how mystery, the right audience, and a timely message can launch an obscure person into public prominence. December unintentionally masters this phenomenon. In Rivershore, her silence and foreign features draw scrutiny; on the barge Northern Eclipse, her literacy and composure persuade everyone she is nobility (ch-009, ch-010); in Duck Seat, her calculated refusal of fashionable gowns and her endorsement of Tamantha ignite socialite gossip (ch-012); and in Smallport, her calm negotiation with a knife-wielding thief is exaggerated into a legend of holy invulnerability (ch-013). By the time she docks at Kingseat, rumors have outrun her boat and forced King Beaudilog to summon her to court. Simultaneously, the novel exposes how hollow institutionalized authority can be. Kingseat's fashion arms race pushes elites to wear literal household furniture like King Beaudilog's neck-table (ch-018) and diamond dolphin chandeliers modeled without ever seeing the ocean. Yet genuine administrative authority operates quietly beneath the spectacle through Geoffrim Satin and Lady Petva, who track outlanders via bound carrier demons and issue state-sanctioned lineage sheets. December learns that truth alone rarely persuades people in power: neither Matin (ch-008), Amaal (ch-017), nor Geoffrim (ch-019) believes her time-travel claim until external corroboration, specifically Hoid's presence in Rivershore, validates it.",
+      "keySymbolsOrMotifs": [
+        "King Beaudilog's fashionable table outfit",
+        "The diamond dolphin chandeliers",
+        "Reports and dossiers carried by bound demons",
+        "Hoid's outrageous jester costume"
+      ]
+    },
+    {
+      "id": "suffering-and-compassion",
+      "name": "Suffering and Pragmatic Compassion",
+      "color": "#5b2c6f",
+      "shortSummary": "Guided by the Prophet's blunt first mandatum, 'Sometimes, things suck,' the story values practical kindness and mutual aid over empty piety or self-righteous revenge.",
+      "deepEssay": "The religious philosophy of the Monastery of the Final Word distills centuries of theology into three blunt words introduced in Chapter III (ch-009) and unpacked in Chapter IV (ch-010): 'Sometimes, things suck.' As Sister Amaal explains, suffering is not proof of Valor's disfavor, but an inevitable part of life that obligates people to lighten one another's burdens. While Brother Grund polishes the phrasing for Kingseat's upper class, December already embodies the mandatum through lived practice. In Chapter I (ch-007), even as the arcane plague wipes out nine-tenths of Rivershore and kills Matin and all three of her stepsons, December nurses the dying Bark without gloating, separating justice for a murderer from basic mercy for a suffering human being. That pragmatic compassion extends to her second life. In Chapter II (ch-008), she saves Rema even though doing so permanently erases her own future marriage to Matin and her relationship with his sons. She accepts the emotional loss quietly and directs her energy toward preventing the plague entirely. In Chapter IX (ch-016), after rejecting three opulent, soulless Kingseat hotels, December chooses the fourth solely because she spots a faded child's handprint on a valet's white trousers, recognizing a fellow parent doing their best. By contrast, institutional religion and royal governance in Kingseat have drifted from the Prophet's plain truths into courtly obedience and spectacle, leaving December and her small retinue to carry out the real work of mercy.",
+      "keySymbolsOrMotifs": [
+        "The Final Word(s) of the Prophet",
+        "The child's handprint on the valet's white trousers",
+        "December nursing Bark during the plague",
+        "The shallow grave of December's mother"
+      ]
+    },
+    {
+      "id": "memory-reality-and-selfhood",
+      "name": "Memory, Reality, and Selfhood",
+      "color": "#8f4214",
+      "shortSummary": "When December is told her sixty remembered years were merely a future vision triggered by Hoid, she must decide whether identity rests on external fact or lived emotional truth.",
+      "deepEssay": "For the first eleven chapters, December operates with absolute certainty that she lived eighty years, buried her family, died in a frozen hillside cabin, and miraculously woke up on her twenty-first birthday. That certainty is shattered in Chapter XII (ch-019) when Geoffrim Satin and Lady Petva identify the white-haired jester from her Rivershore inn as Hoid, an immortal storyteller with the power to glimpse possible futures. They conclude that December never traveled through time; instead, Hoid's powers swept her along like a leaf in the wind and showed her a vivid vision of one possible timeline. The revelation strikes December like a second bereavement, turning her treasured memories of Matin, Kamdon, Torrent, Jamek, and her grandson into potential fictions and making her feel like a charlatan. Throughout Chapter XIV (ch-021), December confronts the philosophical core of the novel: if your memories, instincts, and love felt entirely real, does their literal origin negate who you have become? Conversing with the image of her eighty-year-old self in the windowpane, she accepts that people routinely grow into identities they initially imagine or perform. By deciding to retain the old woman's resolve while honoring the possibilities of her twenty-one-year-old life, December reclaims her sense of selfhood and turns grief into decisive action against the looming catastrophe.",
+      "keySymbolsOrMotifs": [
+        "December's handwritten journal of the future",
+        "The window reflection in the Kingseat hotel",
+        "The black smudge of Hoid's burning soul",
+        "The dried-up versus flowing River Violet"
+      ]
+    }
+  ],
+  "storyBible": {
+    "settingOverview": "The Fires of December takes place on the Cosmere planet Miral, a secluded backwater world whose subastral is dangerously close to negative-Investiture entities and whose natural perpendicularity is irregular and unattuned to any specific Shard, making off-world travel exceedingly hazardous. The story is set primarily within the kingdom of Mountaincrest, a vast, gently sloped mountain whose summit holds the capital city of Kingseat. From the chest of the Megalith, an immense skeletal demon pinned against the mountain peak by the Prophet's Ever-Slaying Sword, pours a dense stream of multicolored, paint-like blood that unpacks and splits into three straight waterways: the River Violet, the River Green, and the River Orange. Each river flows downward through a ducal seat (First, Second, and Third Dukeseat) before evaporating on the distant southern plains where wild, molten demons roam among tribal peoples. Mountaincrest's technological level sits just shy of an industrial revolution, featuring oxen-pulled river barges, printing presses, plumbing, cannons, elevators, and early plastics alongside extraordinary textile arts. Life in rural river towns such as Rivershore is austere, superstitious, and governed by earth tones, harsh winters, and strict social roles. In stark contrast, Kingseat radiates warmth from the Megalith's decaying body and glows like embers after dusk because fresh demon blood absorbs sunlight and coats the city's buildings. In the capital, citizens bathe in the upper river loops to manifest form-fitting, oil-gloss clothing directly from their mental designs, fueling a relentless fashion arms race among the aristocracy. Politically, the realm is strained by a simmering feud between King Beaudilog the Nineteenth and Duke Kird of the River Orange, whose warships sit moored at the edge of his territory.",
+    "characters": [
+      {
+        "id": "december",
+        "name": "December",
+        "aliases": [
+          "Hodołnika",
+          "Miss December",
+          "Lady December",
+          "Fosterling"
+        ],
+        "role": "protagonist",
+        "affiliations": [
+          "Rivershore (formerly)",
+          "Lark kingdom (forged lineage)",
+          "Monastery of the Final Word (via Amaal's retainer)",
+          "Kingseat court (provisional ladyship)",
+          "Order of the Three Mandata"
+        ],
+        "firstAppearanceChapterId": "ch-007",
+        "arcSummary": "Born in Rivershore to an outlander mother who dies in childbirth, December endures an abusive first marriage to Bark, finds stability and love with the widowed reeve Matin and his three sons, survives a kingdom-killing arcane plague, and dies alone at eighty as a suspected witch. Waking on her twenty-first birthday with sixty years of memories, she saves Matin's wife Rema, exposes Bark as a murderer, claims the silver-vein bounty, and journeys upriver to warn the king. Along the way she gains two loyal attendants, Amaal and Tamantha, and an unintended reputation as a mysterious noblewoman; after convincing Geoffrim Satin and Petva of the threat and learning her past may have been a vision triggered by Hoid, she resolves to personally investigate Count Abrim Flint.",
+        "motivations": "Prevent the release of the Megalith and the arcane plague that killed everyone she loved; protect vulnerable women from abusive men; reconcile her octogenarian wisdom with her twenty-one-year-old body and newly awakened desire for romance.",
+        "keyRelationships": [
+          "Bark: abusive first husband whom she exposes and watches hang in her second chance at life",
+          "Matin: widowed reeve and loving second husband in the first timeline, whose marriage she sacrifices to save Rema",
+          "Sister Amaal: enthusiastic monk who becomes December's self-appointed spiritual advisor and researcher",
+          "Tamantha: abused dressmaker whom December liberates from her brother and hires as lady's maid and stylist",
+          "Geoffrim Satin: kindhearted Minister of Finance who reminds her of Matin and validates her warning",
+          "Lady Petva: sharp royal recorder who collaborates with Geoffrim to document December's account",
+          "The Cat Demon: mysterious feline lesser demon that repeatedly watches and follows her"
+        ],
+        "spoilerFate": "By the close of Part II (ch-022), December holds a provisional royal commission as Lady December, resides in an upscale Kingseat hotel with Amaal and Tamantha, and sets out to infiltrate upscale gambling parlors to investigate Count Abrim Flint for Hoid's assassination and the looming release of the Megalith."
+      },
+      {
+        "id": "hoid",
+        "name": "Hoid",
+        "aliases": [
+          "The Immortal Storyteller",
+          "The Jester",
+          "The Stranger"
+        ],
+        "role": "lore",
+        "affiliations": [
+          "Off-world Cosmere traveler"
+        ],
+        "firstAppearanceChapterId": "ch-007",
+        "arcSummary": "A sharp-featured, white-haired immortal storyteller wearing a garish royal jester costume, Hoid visits Rivershore's inn the night before December's twenty-first birthday while hunting for the Shard Valor on Miral. Geoffrim Satin and Lady Petva later deduce that Hoid's future-seeing powers inadvertently swept December along into her sixty-year vision. Two days before December arrives in Kingseat, Hoid is ambushed in an alleyway and struck with a demigod-killing flame weapon that leaves his body as a burning nugget of black tar, forcing his soul into continuous agonizing renewal while he narrates December's tale.",
+        "motivations": "Locate the Shard Valor on Miral, survive his fiery assassination, and recount the murder mystery surrounding December's intervention.",
+        "keyRelationships": [
+          "December: speaks only two words to her in life ('No thank you'), yet unwittingly triggers her vision of the future",
+          "Geoffrim Satin and Lady Petva: track him poorly on a list of dangerous outlanders and investigate his apparent murder"
+        ],
+        "spoilerFate": "Left incapacitated in a Kingseat alleyway as a constantly burning nugget of black tar, alive only because his immortal soul is forced to endlessly renew itself while awaiting rescue and narrating the story."
+      },
+      {
+        "id": "bark",
+        "name": "Bark",
+        "aliases": [
+          "Mayor Bark",
+          "Assistant Foreman Bark"
+        ],
+        "role": "antagonist",
+        "affiliations": [
+          "Rivershore Mines",
+          "Town of Rivershore"
+        ],
+        "firstAppearanceChapterId": "ch-007",
+        "arcSummary": "A thick-armed, brutish assistant mine foreman who secretly murdered his partner Tap to claim the Winter's Cache silver vein, only to lose its location for ten years. In December's first life, he marries her at twenty-one, abuses and beats her over her infertility, discovers the silver vein, becomes mayor, passes anti-migrant laws to torment her, and eventually dies miserable and alone of the plague despite December nursing him. In December's second life, she rejects his proposal immediately, leads Matin straight to Tap's murdered corpse and the silver vein, and baits Bark into confessing in front of the whole inn.",
+        "motivations": "Wealth, social dominance, petty vengeance against December, and concealment of Tap's murder.",
+        "keyRelationships": [
+          "December: victimized first wife in timeline one; nemesis who brings about his execution in timeline two",
+          "Tap: former mining partner whom Bark axed to death and buried under rocks",
+          "Matin: reeve who interrogates and hangs Bark"
+        ],
+        "spoilerFate": "Publicly confesses to murdering Tap inside the Rivershore inn and is convicted and hanged in Chapter II (ch-008)."
+      },
+      {
+        "id": "matin",
+        "name": "Matin",
+        "aliases": [
+          "Reeve Matin"
+        ],
+        "role": "major",
+        "affiliations": [
+          "Rivershore",
+          "Kingdom of Mountaincrest (minor nobility)",
+          "Crown Tax Administration"
+        ],
+        "firstAppearanceChapterId": "ch-008",
+        "arcSummary": "The sensible, kindly minor nobleman serving as Rivershore's reeve, quietly shielding the town from harsh crown taxes. In December's first life, his wife Rema chokes to death on a breakfast sausage, and nine years later December proposes a two-bedroom marriage of convenience that slowly blossoms into deep affection before the plague claims him and all three sons. In the second life, December saves Rema right in front of him, accepts his gratitude, has him execute Bark, and secures the hundred-gold bounty and a letter of introduction to the king.",
+        "motivations": "Protect Rivershore's people, honor the law faithfully, and care for his wife Rema and sons Kamdon, Torrent, and Jamek.",
+        "keyRelationships": [
+          "Rema: beloved wife saved by December in Chapter II",
+          "December: loving second wife in the first timeline; perplexing, prophetic young townswoman in the second",
+          "Kamdon, Torrent, and Jamek: his three sons, whom December raised and buried in the first timeline"
+        ],
+        "spoilerFate": "Remains alive, happily married to Rema, and raising his three healthy sons in Rivershore after December departs upriver for Kingseat."
+      },
+      {
+        "id": "rema",
+        "name": "Rema",
+        "aliases": [],
+        "role": "supporting",
+        "affiliations": [
+          "Rivershore"
+        ],
+        "firstAppearanceChapterId": "ch-008",
+        "arcSummary": "Matin's beloved blond wife whose choking death on a breakfast sausage on December's twenty-first birthday originally opened the way for December to become Matin's second wife. By performing the Edak maneuver in Chapter II, December rescues Rema at the exact moment she would have died.",
+        "motivations": "Survive and care for her husband and three young sons.",
+        "keyRelationships": [
+          "Matin: devoted husband",
+          "December: stranger who saves her life at the cost of December's own remembered family"
+        ],
+        "spoilerFate": "Lives happily in Rivershore with Matin and her three sons."
+      },
+      {
+        "id": "amaal",
+        "name": "Sister Amaal",
+        "aliases": [
+          "Amaal"
+        ],
+        "role": "major",
+        "affiliations": [
+          "Monastery of the Final Word",
+          "Order of the Three Mandata",
+          "December's retinue"
+        ],
+        "firstAppearanceChapterId": "ch-009",
+        "arcSummary": "An irrepressibly talkative, warm-hearted twenty-year-old monk traveling upriver on a pilgrimage to see the Megalith and spread the Prophet's final words. Despite her orders from Brother Grund not to preach unless asked, she attaches herself to December as spiritual advisor and researcher in exchange for meals. Though briefly rattled when December's time-travel story sounds suspiciously like demonic witchcraft (ch-017), Amaal enthusiastically rallies behind December's renewed mission in Part II, eager to help investigate Count Flint and perhaps collect a holy relic.",
+        "motivations": "Share the Prophet's three mandata, study the Megalith and demons, and faithfully serve December as spiritual advisor.",
+        "keyRelationships": [
+          "December: employer, idol, and friend",
+          "Tamantha: fellow attendant and fashion partner in managing December's wardrobe",
+          "Brother Grund: exasperated monastic superior who advised her not to preach unsolicited"
+        ],
+        "spoilerFate": "Remains enthusiastically at December's side in Kingseat, preparing to accompany her on the investigation into Count Abrim Flint."
+      },
+      {
+        "id": "tamantha",
+        "name": "Tamantha",
+        "aliases": [],
+        "role": "major",
+        "affiliations": [
+          "Duck Seat dress shop (formerly)",
+          "December's retinue"
+        ],
+        "firstAppearanceChapterId": "ch-011",
+        "arcSummary": "A talented, round-faced fashion designer in Duck Seat physically abused by her brother, who steals credit for her gowns while blaming her for his failing shop. After December publicly purchases her green velvet dress and hands Tamantha the full coin value directly, Tamantha buys back her designs, leaves her brother, and boards the Northern Eclipse as December's lady's maid and personal stylist. Practical and socially savvy, she guides December through Kingseat's etiquette, hotel customs, swimsuits, and political gossip, despite worrying constantly about December's safety.",
+        "motivations": "Escape her brother's abuse, launch an independent career as a renowned dress designer, and protect December's reputation and well-being.",
+        "keyRelationships": [
+          "December: rescuer, patron, and mistress whom she fiercely admires and tries to keep safe",
+          "Her unnamed brother: abusive dress-shop owner in Duck Seat whom she leaves behind",
+          "Sister Amaal: energetic ally in convincing December to dress stylishly for Kingseat"
+        ],
+        "spoilerFate": "Serves securely as December's lady's maid in Kingseat, having crafted December's court gown and reluctantly briefed her on Count Flint and upscale gambling parlors."
+      },
+      {
+        "id": "geoffrim-satin",
+        "name": "Geoffrim Satin",
+        "aliases": [
+          "Lord Geoffrim",
+          "Minister of Finance"
+        ],
+        "role": "major",
+        "affiliations": [
+          "Royal Court of Mountaincrest",
+          "King's Cabinet"
+        ],
+        "firstAppearanceChapterId": "ch-018",
+        "arcSummary": "The overburdened, kindly Minister of Finance in his late forties who quietly keeps Mountaincrest functioning despite King Beaudilog's eccentricities. Standing on the king's left, he intervenes when Beaudilog dismisses December and privately interviews her alongside Lady Petva. Initially skeptical and armed with demon-carried intelligence from Rivershore, Geoffrim immediately shifts focus when December recognizes Hoid's portrait. He documents her entire account of the coming war and plague, forges a Lark kingdom lineage sheet with the king's seal to shield her, and deduces that Count Abrim Flint is the prime suspect in Hoid's attack.",
+        "motivations": "Prevent the collapse of Mountaincrest, track dangerous off-world immortals, and maintain order under an indifferent monarch.",
+        "keyRelationships": [
+          "Lady Petva: trusted colleague and royal recorder with whom he shares a close, warm working bond",
+          "King Beaudilog XIX: oblivious monarch whom Geoffrim patiently steers",
+          "December: young woman whose warning he validates and protects with an official lineage sheet"
+        ],
+        "spoilerFate": "Remains in the royal palace coordinating the court's investigation into Hoid's assassination and the threatened release of the Megalith."
+      },
+      {
+        "id": "petva",
+        "name": "Lady Petva",
+        "aliases": [
+          "Royal Recorder"
+        ],
+        "role": "major",
+        "affiliations": [
+          "Royal Court of Mountaincrest",
+          "House of King Beaudilog"
+        ],
+        "firstAppearanceChapterId": "ch-019",
+        "arcSummary": "King Beaudilog's sharp, blond thirty-something niece and royal recorder who works tightly alongside Geoffrim Satin. She records December's debriefing, produces Hoid's jester sketch, and helps draft December's Lark kingdom forgery. Though sympathetic to December, she treats her as an inexperienced youth and urges her to stay out of deadly court intrigues involving Count Flint.",
+        "motivations": "Protect the realm through accurate intelligence, support Geoffrim's exhausting workload, and keep December out of lethal danger.",
+        "keyRelationships": [
+          "Geoffrim Satin: close partner in governance and intelligence gathering",
+          "King Beaudilog XIX: her uncle",
+          "December: informant whom she tries to warn away from Count Flint"
+        ],
+        "spoilerFate": "Continues serving beside Geoffrim Satin inside the palace while believing December has stepped back to enjoy capital society."
+      },
+      {
+        "id": "beaudilog",
+        "name": "King Beaudilog the Nineteenth",
+        "aliases": [
+          "First of His Name",
+          "The King"
+        ],
+        "role": "major",
+        "affiliations": [
+          "Royal Court of Mountaincrest"
+        ],
+        "firstAppearanceChapterId": "ch-018",
+        "arcSummary": "The unremarkable, balding, sixty-year-old monarch of Mountaincrest, obsessed with avant-garde capital fashion to the point of wearing a small table around his neck. Suspicious of wasting coin and frightened by the scale of off-world immortals, he dismisses December on sight until her enduring stare and Geoffrim's nudge force him to grant her a brief hearing, after which he casually hands her off to his finance minister.",
+        "motivations": "Maintain personal comfort, remain on the cutting edge of fashion, and avoid uncomfortable truths about the kingdom's vulnerability.",
+        "keyRelationships": [
+          "Geoffrim Satin: minister who quietly handles the king's difficult duties",
+          "General Drakes: outspoken defense minister and critic",
+          "Duke Kird: angry rival threatening Kingseat with warships"
+        ],
+        "spoilerFate": "Continues ruling obliviously from the throne in Kingseat, unaware of the coming succession war and death prophesied for him in December's vision."
+      },
+      {
+        "id": "drakes",
+        "name": "General Drakes",
+        "aliases": [
+          "Minister of Defense"
+        ],
+        "role": "major",
+        "affiliations": [
+          "Royal Court of Mountaincrest",
+          "City Defense Forces"
+        ],
+        "firstAppearanceChapterId": "ch-018",
+        "arcSummary": "Kingseat's broad-chested, resentful Minister of Defense standing at the king's right hand. His heavy brow and simmering hostility instantly remind December of Bark. Known as King Beaudilog's fiercest critic and angered by Duke Kird's warships moored downriver, Drakes dismisses December's warning as nonsense and remains one of her potential suspects for wanting the Ever-Slaying Sword.",
+        "motivations": "City defense, military control, and opposition to King Beaudilog's leadership.",
+        "keyRelationships": [
+          "King Beaudilog XIX: monarch whom Drakes openly criticizes",
+          "Duke Kird: military threat whose Orange River fleet infuriates Drakes"
+        ],
+        "spoilerFate": "Remains in charge of Kingseat's defenses while December flags him as a potential rival suspect to Count Flint."
+      },
+      {
+        "id": "abrim-flint",
+        "name": "Count Abrim Flint",
+        "aliases": [
+          "The Count"
+        ],
+        "role": "antagonist",
+        "affiliations": [
+          "Kingseat nobility"
+        ],
+        "firstAppearanceChapterId": "ch-022",
+        "arcSummary": "A notorious womanizer and diplomat in his late fifties or sixties who seduced, robbed, and abandoned Duke Kird's twenty-eight-year-old daughter, sparking the naval standoff outside Kingseat. Freed on noble bail under the Decree of 1527 while awaiting trial, Flint frequents upscale gambling parlors. Geoffrim Satin and Lady Petva suspect he possesses his own intelligence network and carried out the assassination of Hoid.",
+        "motivations": "Personal gain, seduction of younger women, and possible hidden conspiracy involving Hoid and the Megalith.",
+        "keyRelationships": [
+          "Duke Kird: furious father of the woman Flint defrauded",
+          "Hoid: immortal storyteller whom Geoffrim and Petva suspect Flint attacked"
+        ],
+        "spoilerFate": "Remains free on bail in Kingseat and becomes the primary target of December's upcoming undercover investigation."
+      },
+      {
+        "id": "duke-kird",
+        "name": "Duke Kird",
+        "aliases": [
+          "The Orange Duke"
+        ],
+        "role": "lore",
+        "affiliations": [
+          "Third Dukeseat",
+          "River Orange"
+        ],
+        "firstAppearanceChapterId": "ch-017",
+        "arcSummary": "The second most powerful man in Mountaincrest, ruling the deep River Orange. Enraged after Count Abrim Flint seduced and robbed his twenty-eight-year-old daughter, Kird sails his warships up to the border of his lands outside Kingseat's walls in a threatening display of force.",
+        "motivations": "Exact justice or vengeance for his daughter's humiliation and assert power against Kingseat.",
+        "keyRelationships": [
+          "Count Abrim Flint: diplomat who betrayed Kird's daughter",
+          "King Beaudilog XIX: liege lord whom Kird blames for allowing the scandal"
+        ],
+        "spoilerFate": "Holds his warships moored just outside Kingseat along the River Orange as Part II ends."
+      },
+      {
+        "id": "the-megalith",
+        "name": "The Megalith",
+        "aliases": [
+          "The Great Demon"
+        ],
+        "role": "lore",
+        "affiliations": [
+          "Demons of Miral"
+        ],
+        "firstAppearanceChapterId": "ch-007",
+        "arcSummary": "A colossal, ancient skeletal demon that arrived or awakened roughly eight centuries ago as a soul-devouring firestorm. After consuming enough human Investiture to adopt a humanoid shape, it was defeated by the Prophet and pinned against the peak of Kingseat by the Ever-Slaying Sword. Its dense, multicolored blood forms Mountaincrest's three rivers, and its regrowing crystallized organs are mined for city defense. In December's vision, someone frees it, triggering sky-fires, succession war, and a deadly plague as its leftover blood turns foul.",
+        "motivations": "Consume human Investiture (souls) and burn the world once released.",
+        "keyRelationships": [
+          "The Prophet: off-world hero who pinned it down with the Ever-Slaying Sword",
+          "Lesser Kingseat demons: smaller entities spawned from the Megalith's soul"
+        ],
+        "spoilerFate": "Still pinned against the peak of Kingseat, glowing at night and pouring multicolored blood into the city loops, roughly three weeks before its foretold release."
+      },
+      {
+        "id": "the-prophet",
+        "name": "The Prophet",
+        "aliases": [],
+        "role": "lore",
+        "affiliations": [
+          "Valor (associated aspect)",
+          "Monastery of the Final Word"
+        ],
+        "firstAppearanceChapterId": "ch-007",
+        "arcSummary": "An off-world traveler (explicitly not Hoid) who appeared on Miral roughly three centuries before the story in response to humanity's prayers to Valor. Immune to demon soul-draining thanks to protective artifacts, he slew and pinned the Megalith with the Ever-Slaying Sword, established noble legal rights via the Decree of 1527, and begrudgingly summarized his practical philosophy into three blunt 'mandata' before vanishing.",
+        "motivations": "Subdue the Megalith and leave practical moral guidance for humanity.",
+        "keyRelationships": [
+          "The Megalith: demon he pinned beneath the Ever-Slaying Sword",
+          "Valor: goddess whose people summoned him and whom he considered himself an aspect of"
+        ],
+        "spoilerFate": "Vanished from Miral centuries before the narrative begins, leaving behind the Ever-Slaying Sword and the Order of the Three Mandata."
+      },
+      {
+        "id": "cat-demon",
+        "name": "The Cat Demon",
+        "aliases": [],
+        "role": "supporting",
+        "affiliations": [
+          "Lesser demons of the Megalith"
+        ],
+        "firstAppearanceChapterId": "ch-011",
+        "arcSummary": "A striking, paint-furred feline lesser demon swirled in violet, orange, and white, with molten glowing eyes that drip crackling stone tears. Unlike most demons that avoid humans, it repeatedly appears on the Northern Eclipse and along Kingseat's Hundred Grand Steps to inspect December, leaping into the river whenever she calls it 'beautiful.'",
+        "motivations": "Unknown; observes December closely and reacts sharply to being called beautiful.",
+        "keyRelationships": [
+          "December: mortal whom it repeatedly stalks and watches without attacking"
+        ],
+        "spoilerFate": "Remains free around Kingseat's palace steps after following December during her arrival at court."
+      }
+    ],
+    "factions": [
+      {
+        "name": "Royal Court of Mountaincrest",
+        "goals": "Maintain royal authority over Kingseat and the three ducal seats, defend the capital, and monitor off-world threats without panicking the populace.",
+        "keyMembers": [
+          "King Beaudilog the Nineteenth",
+          "Geoffrim Satin",
+          "Lady Petva",
+          "General Drakes",
+          "Count Abrim Flint"
+        ],
+        "conflicts": "Internal tension between the indifferent, fashion-obsessed king, his pragmatic finance minister, and his hawkish defense minister; external standoff with Duke Kird's warships."
+      },
+      {
+        "name": "Monastery of the Final Word (Order of the Three Mandata)",
+        "goals": "Preserve and teach the Prophet's actual final sayings, beginning with 'Sometimes, things suck,' and encourage practical compassion and mutual aid.",
+        "keyMembers": [
+          "Sister Amaal",
+          "Brother Grund",
+          "Sister Grund",
+          "Sister Drimond"
+        ],
+        "conflicts": "Clashes with mainstream religious orders that distort the Prophet's words into simple obedience to the king; struggles with whether to simplify or elevate the Prophet's blunt phrasing for noble audiences."
+      },
+      {
+        "name": "The Three Dukes (Violet, Green, Orange)",
+        "goals": "Rule the downstream river valleys, trade along the three blood rivers, and counterbalance the throne's authority.",
+        "keyMembers": [
+          "Duke Kird (The Orange Duke)",
+          "Unnamed Violet Duke",
+          "Unnamed Green Duke"
+        ],
+        "conflicts": "Duke Kird threatens invasion over Count Flint's betrayal of his daughter; in December's vision, all three dukes wage a devastating succession war after King Beaudilog's death."
+      },
+      {
+        "name": "Town of Rivershore",
+        "goals": "Survive harsh mountain winters through mining and river barge trade while upholding pragmatic rural order.",
+        "keyMembers": [
+          "Matin",
+          "Rema",
+          "Bark",
+          "Gornil",
+          "Yorduk",
+          "Nathenial"
+        ],
+        "conflicts": "Aging mine productivity, superstitious fear of outsiders and barrenness, and Bark's abuse of mayoral authority in the first timeline."
+      }
+    ],
+    "mechanicsAndRules": [
+      {
+        "name": "Demon Blood and Living Clothing",
+        "category": "magic",
+        "howItWorks": "The Megalith continuously bleeds a dense, oil-gloss, paint-like liquid from its chest that unpacks into three straight, low-drag rivers (Violet, Green, Orange). Within Kingseat's upper loops, bathers who hold a design firmly in mind emerge with the liquid blooming into perfectly fitted, durable clothing. Fresh blood mixed into paint absorbs sunlight and glows like embers after dusk.",
+        "limitationsAndCosts": "Clothing manifestation works only in the upper loops inside Kingseat before the rivers split; downstream blood refuses to stick to skin or wood, running off completely dry. When the Megalith breaks free in December's vision, its remaining blood curdles, turns black, and causes a lethal arcane plague.",
+        "plotSignificance": "Powers Mountaincrest's river economy, defines Kingseat's vibrant culture and fashion arms race, and serves as the direct vector for the apocalyptic plague."
+      },
+      {
+        "name": "Demons, Investiture, and Contracts",
+        "category": "cosmology",
+        "howItWorks": "Demons feed on human Investiture (souls) and can generate intense fire. Lesser demons around Kingseat behave like venomous spiders, generally harmless unless provoked or contracted. Bound and contracted demons can serve as rapid message carriers across Mountaincrest.",
+        "limitationsAndCosts": "Demons cannot directly alter the physical world or drain a soul without a formal contract or extreme arcane study. Witches who pact with demons can summon fire but risk total consumption of their essence.",
+        "plotSignificance": "Explains why Geoffrim receives rapid intelligence from Rivershore, why Hoid's attack must have been executed by a mortal with an arcane weapon, and why Amaal initially fears December's vision might be demonic witchcraft."
+      },
+      {
+        "name": "The Ever-Slaying Sword and Megalith Mining",
+        "category": "magic",
+        "howItWorks": "Left behind by the Prophet, the Ever-Slaying Sword pierces the Megalith's heart, rendering the eternal demon 'dead' and crystallizing its internal organs. The organs continuously regrow and are mined for city defense.",
+        "limitationsAndCosts": "The sword is bound by the Prophet's will and reportedly responds only to his voice, refusing any mortal touch. Drawing it free restores the Megalith and unleashes catastrophic fires.",
+        "plotSignificance": "Forms the central ticking clock of the plot: December knows someone in Kingseat will remove the sword in roughly three weeks, triggering the fall of the kingdom."
+      },
+      {
+        "name": "Miral's Cosmological Isolation",
+        "category": "cosmology",
+        "howItWorks": "Miral is a remote Cosmere world associated with the Shard Valor, featuring an irregular natural perpendicularity unattuned to any specific Shard.",
+        "limitationsAndCosts": "Its subastral lies dangerously close to negative-Investiture entities, making off-world travel exceedingly difficult and rare.",
+        "plotSignificance": "Explains why the Prophet's arrival and Hoid's visit are extraordinary events closely monitored by Geoffrim Satin's intelligence network."
+      },
+      {
+        "name": "Decree of 1527 and Noble Privilege",
+        "category": "politics",
+        "howItWorks": "A legal charter demanded by the Prophet granting strict legal rights, including eligibility for bail before trial, to the nobility (with plans to eventually extend those rights to commoners).",
+        "limitationsAndCosts": "Because the protections apply exclusively to aristocrats, dangerous nobles like Count Abrim Flint can walk free on bail even after major accusations.",
+        "plotSignificance": "Allows Count Flint to remain at large in Kingseat's gambling parlors, setting up December's undercover confrontation."
+      },
+      {
+        "name": "Future-Sight Visions (Hoid's Power)",
+        "category": "magic",
+        "howItWorks": "Certain immortals like Hoid and the Prophet can glimpse possible future timelines. Geoffrim and Petva deduce that Hoid's power inadvertently pulled December along, letting her experience sixty years of one possible future in a single night.",
+        "limitationsAndCosts": "Visions represent only possible futures, not fixed destiny, and can be altered by early intervention.",
+        "plotSignificance": "Reframes December's apparent time travel as a Cosmere-rooted vision, challenging her sense of identity while motivating her proactive quest."
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Miral",
+        "definition": "The Cosmere planet on which Mountaincrest, the Megalith, and the southern plains are located.",
+        "firstContext": "Named by Hoid in Chapter III (ch-009) and cosmologically contextualized in Chapter IV (ch-010)."
+      },
+      {
+        "term": "Kingseat",
+        "definition": "The capital city of Mountaincrest, built around the skeletal corpse of the Megalith at the summit of the kingdom's vast shallow mountain.",
+        "firstContext": "Described throughout Part II beginning in Chapter VIII (ch-015)."
+      },
+      {
+        "term": "Rivershore",
+        "definition": "December's pragmatic rural mining hometown along the River Violet, roughly one month downstream from Kingseat.",
+        "firstContext": "Setting of Chapter I (ch-007) and Chapter II (ch-008)."
+      },
+      {
+        "term": "The Megalith",
+        "definition": "The colossal, pinned skeletal demon above Kingseat whose multicolored blood forms Mountaincrest's three rivers.",
+        "firstContext": "Named by Sister Amaal in Chapter V (ch-011) and seen in person in Chapter VIII (ch-015)."
+      },
+      {
+        "term": "Ever-Slaying Sword",
+        "definition": "The Prophet's blade lodged inside the Megalith's heart; ceremonial replicas are carried like staffs by Mountaincrest's priesthood.",
+        "firstContext": "Introduced in Chapter I (ch-007) and carried by Amaal from Chapter III (ch-009)."
+      },
+      {
+        "term": "Mandata",
+        "definition": "The Prophet's three condensed pieces of philosophical advice, beginning with 'Sometimes, things suck.'",
+        "firstContext": "Explained by Hoid and Amaal in Chapter IV (ch-010)."
+      },
+      {
+        "term": "Winter's Cache",
+        "definition": "A rich silver vein near Rivershore discovered by Tap, for which Bark murdered him before losing its location for a decade.",
+        "firstContext": "Mentioned in Chapter I (ch-007) and claimed by December in Chapter II (ch-008)."
+      },
+      {
+        "term": "Edak Maneuver",
+        "definition": "An abdominal-thrust technique used to save choking victims; learned by December from a traveling doctor in her first timeline.",
+        "firstContext": "Performed on Rema in Chapter II (ch-008) and named by Geoffrim Satin in Chapter XII (ch-019)."
+      },
+      {
+        "term": "Escape Velocity of Attention",
+        "definition": "Hoid's term for the spark of mystery, timing, and audience that propels a rumor into citywide prominence.",
+        "firstContext": "Defined by Hoid in Chapter VI (ch-012) during December's visit to Duck Seat."
+      },
+      {
+        "term": "Investiture",
+        "definition": "The Prophet's term for human souls or spiritual energy, upon which Miral's demons feed.",
+        "firstContext": "Referenced by Amaal in Chapter X (ch-017) when summarizing the Megalith's history."
+      },
+      {
+        "term": "Valor",
+        "definition": "The Shard worshipped on Miral whose followers summoned the Prophet and whom Hoid is actively hunting on the planet.",
+        "firstContext": "Introduced in Chapter III (ch-009) and clarified by Hoid in Chapter IV (ch-010)."
+      },
+      {
+        "term": "Hexers",
+        "definition": "Term from December's vision for witches who temporarily fought back against the reconstituted demon during the war years.",
+        "firstContext": "Discussed during Geoffrim Satin's debriefing in Chapter XII (ch-019)."
+      },
+      {
+        "term": "Sapp",
+        "definition": "A local caffeinated beverage served cold in Kingseat's royal palace.",
+        "firstContext": "Drunk by Geoffrim Satin in Chapter XII (ch-019)."
+      },
+      {
+        "term": "First Dukeseat (Duck Seat)",
+        "definition": "Major river city ruled by the Violet Duke where December rescues Tamantha and sparks her noblewoman rumor.",
+        "firstContext": "Visited in Chapter V (ch-011) and Chapter VI (ch-012)."
+      },
+      {
+        "term": "Smallport",
+        "definition": "The last midsized city before Kingseat's suburbs, where a desperate brigand holds a knife to December's throat.",
+        "firstContext": "Setting of Chapter VII (ch-013)."
+      }
+    ],
+    "timeline": [
+      {
+        "eraOrChapter": "800 years before the story",
+        "event": "The Megalith arrives or awakens as a soul-eating firestorm, driving humanity from the southern plains into the highlands.",
+        "significance": "Forces humanity to settle Mountaincrest and gradually shapes the Megalith into a skeletal humanoid."
+      },
+      {
+        "eraOrChapter": "300 years before the story",
+        "event": "The Prophet arrives in answer to prayers to Valor, pins the Megalith with the Ever-Slaying Sword, issues the three mandata, and establishes the Decree of 1527 before vanishing.",
+        "significance": "Creates the three blood rivers, Kingseat's living-clothing culture, the Order of the Three Mandata, and noble legal privilege."
+      },
+      {
+        "eraOrChapter": "Backstory (ch-007)",
+        "event": "December is born in Rivershore to an outlander mother who dies in childbirth; she is raised at the inn by Gornil and Yorduk.",
+        "significance": "Leaves December with foreign features, sharp observation, and a lifelong sense of isolation."
+      },
+      {
+        "eraOrChapter": "ch-007 (First Timeline, 60 years)",
+        "event": "Hoid visits the inn; Rema chokes to death; December marries Bark, endures abuse, survives his anti-migrant laws, marries Matin, loses her family and town to the arcane plague after the Megalith escapes, and dies alone at eighty.",
+        "significance": "Provides December with the experience, endurance, and apocalyptic warning that drive the entire novel."
+      },
+      {
+        "eraOrChapter": "ch-008 (Day 1, Age 21)",
+        "event": "December wakes on her twenty-first birthday, saves Rema with the Edak maneuver, rejects Bark, exposes Tap's murder and Winter's Cache, watches Bark hang, and departs upriver with a hundred gold and Matin's letter.",
+        "significance": "Reshapes her personal destiny and launches her quest to warn King Beaudilog."
+      },
+      {
+        "eraOrChapter": "ch-009 to ch-010 (River Journey)",
+        "event": "December boards the Northern Eclipse, meets Sister Amaal, learns the first mandatum ('Sometimes, things suck'), and hires Amaal as spiritual advisor.",
+        "significance": "Establishes December's core companion and grounds the story's thematic ethic of pragmatic compassion."
+      },
+      {
+        "eraOrChapter": "ch-011 to ch-012 (Duck Seat)",
+        "event": "December encounters the cat demon, discovers Tamantha being abused in an alleyway, stages a spectacle to buy her green velvet dress, and hires Tamantha as lady's maid.",
+        "significance": "Ignites the citywide rumor that December is a powerful incognito noblewoman."
+      },
+      {
+        "eraOrChapter": "ch-013 (Smallport)",
+        "event": "December calmly stares down and negotiates with a knife-wielding robber until he flees into the river.",
+        "significance": "Supercharges her legend ahead of her arrival in Kingseat, prompting a royal summons."
+      },
+      {
+        "eraOrChapter": "ch-015 to ch-017 (Arrival in Kingseat)",
+        "event": "December views the Megalith and living-blood fashion, chooses a hotel after spotting a child's handprint on a valet's trousers, sees Duke Kird's warships, and tests her time-travel explanation on Amaal.",
+        "significance": "Establishes the political crisis outside the walls and shows how hard it is to convince others of her story."
+      },
+      {
+        "eraOrChapter": "ch-018 (Royal Court)",
+        "event": "December confronts King Beaudilog, General Drakes, and Geoffrim Satin; her enduring stare wins her a private hearing with Geoffrim and Lady Petva.",
+        "significance": "Transitions December from a rumored outsider to a direct participant in Kingseat's royal crisis."
+      },
+      {
+        "eraOrChapter": "ch-019 to ch-020 (The Debrief & Murder Reveal)",
+        "event": "December recognizes Hoid's jester sketch; Geoffrim and Petva deduce her sixty years were a future-sight vision triggered by Hoid, issue a forged Lark lineage sheet, and reveal Hoid was attacked two days earlier.",
+        "significance": "Shifts the novel into a murder mystery and challenges December's belief in her own identity."
+      },
+      {
+        "eraOrChapter": "ch-021 to ch-022 (End of Part II)",
+        "event": "After conversing with her aged reflection, December embraces her remembered wisdom, learns Count Abrim Flint is the prime suspect in Hoid's attack and Duke Kird's feud, and prepares to visit upscale gambling parlors with a valet escort.",
+        "significance": "Commits December to personally hunting down Hoid's attacker and stopping the Megalith's release."
+      }
+    ]
+  },
+  "chapters": [
+    {
+      "chapterId": "ch-007",
+      "index": 1,
+      "part": "Part I",
+      "title": "Chapter I",
+      "wordCount": 6111,
+      "povCharacters": [
+        "December",
+        "Narrator"
+      ],
+      "setting": "Rivershore, Kingdom of Mountaincrest; spanning sixty years from December's birth through her death at age eighty",
+      "oneLineBeat": "December endures an entire lifetime of abuse, widowhood, an arcane plague, and isolation in Rivershore before dying at eighty and waking up fifty-nine years in the past.",
+      "summary": "December (Hodołnika in her native language) is born in Rivershore during an unseasonably cold winter to an outlander mother who dies in childbirth. Raised by a wet nurse until age five and then fostered by the innkeeper and his wife, December grows up observant, pale, and quiet, sleeping in the corner of the common room with the dogs and barn cat. As she matures, her foster mother sets her to waiting tables to attract single miners, comparing her to a dress displayed in a shop window. On the eve of December's twenty-first birthday, the brutish assistant mine foreman Bark tells her foster mother he will come calling the next day. That same evening, a white-haired, sharp-nosed stranger in a garish jester costume (the narrator, Hoid) refuses the meat stew, writes in a small book, and speaks only two words to December: 'No thank you.' Having no money or options, December marries Bark two weeks later, after the reeve's wife Rema chokes to death on a breakfast sausage. Upriver news soon brings rumors of a sky-fire, a demon escaping, and a king slain in a succession war. When December proves unable to bear children, Bark grows sullen and cruel. One night in her twenty-fifth year, drunk after failing to find the legendary Winter's Cache silver vein he claimed to discover with his dead partner Tap, Bark blames December for her infertility and backhands her across the face. December rises without fear and locks him in an unblinking stare that terrifies him into letting her leave. Turned away by her foster parents out of superstitious fear, December sleeps in a dockside warehouse for three years while Bark actually finds Winter's Cache and Tap's corpse, collects the king's bounty, is elected mayor, remarries, fathers children, and passes anti-migrant laws specifically designed to force December into desperate work. She trains under a traveling doctor and helps birth livestock until Bark bans foreigners from handling animals too. At thirty, December proposes a practical two-bedroom marriage to the widowed town reeve, who agrees partly to anger Bark. Over the next decade, December educates herself and her three stepsons (the mischievous middle son, the kindhearted youngest, and the intellectually disabled eldest), manages town ledgers, helps her former foster parents revive their inn, and quietly grows to love the reeve. When she spots Bark's second wife with a bruise, December helps her flee with her children to the next town; during Bark's confrontation, December deduces aloud that Bark murdered Tap for the silver vein before forgetting its exact location. Years later, the curdled, darkened blood river spreads an arcane plague that kills nine out of ten residents, including the reeve and all three stepsons. Immune to the sickness, December digs their graves herself and even nurses the dying Bark without gloating. Decades pass as the river dries up completely; branded a witch by the dwindling survivors who burn her medical textbooks as kindling, December dies alone in her hillside cabin at age eighty. The next day, she wakes up fifty-nine years in the past.",
+      "analysis": "Chapter I operates as a compressed, tragic Bildungsroman inside a single chapter, establishing both December's psychological armor and the social machinery of Mountaincrest before the main plot even begins. Brandon Sanderson structures her life around Rivershore's obsession with categorization: child, maiden, barren wife, witch. The cruelest irony is that December accepts almost every role offered to her out of sheer pragmatism, yet the town repeatedly punishes her whenever circumstances force her outside those boundaries. The narrator's intrusive voice (revealed to be Hoid) softens the brutality with dry wit and meta-commentary while quietly dropping the crucial clue of his own presence at the inn the night before December's twenty-first birthday. Structurally, placing an entire lifetime of grief in Chapter I achieves two major effects: first, it earns December's unshakeable poise and moral authority, ensuring readers immediately feel the weight behind her stare; second, it makes every loss in the alternate timeline deeply personal before she even steps onto the river barge. Notably, December's compassion toward Bark on his deathbed is presented not as naïve forgiveness, but as a medical and ethical boundary between justice and mercy, foreshadowing how she will evaluate both criminals and victims throughout the book.",
+      "themeIds": [
+        "identity-and-social-boxes",
+        "abuse-control-and-solidarity",
+        "suffering-and-compassion",
+        "memory-reality-and-selfhood"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "foreshadowing",
+          "detail": "Hoid visits Rivershore's inn wearing a garish jester costume the night before December's twenty-first birthday, speaking only two words to her.",
+          "targetChapterRef": "Chapter XII (ch-019), where Geoffrim Satin and Lady Petva identify Hoid's portrait and deduce his future-sight powers triggered December's vision."
+        },
+        {
+          "type": "foreshadowing",
+          "detail": "December's foster mother explains that displaying young women like dresses in a shop window is 'the point.'",
+          "targetChapterRef": "Chapter V (ch-011) and Chapter VI (ch-012), where December confronts the dress-shop metaphor in Duck Seat while rescuing Tamantha."
+        },
+        {
+          "type": "foreshadowing",
+          "detail": "Bark's wedding to December is delayed because the reeve's wife Rema chokes to death on a breakfast sausage.",
+          "targetChapterRef": "Chapter II (ch-008), where December uses the Edak maneuver to save Rema immediately upon waking."
+        },
+        {
+          "type": "lore-clue",
+          "detail": "The paint-like blood of the violet river refuses to stick to December's fingers when touched.",
+          "targetChapterRef": "Chapter VIII (ch-015) and Chapter IX (ch-016), contrasting downstream blood with Kingseat's upper loops where blood forms living clothing."
+        }
+      ],
+      "worldbuildingDelta": [
+        "Planet Miral's kingdom of Mountaincrest and the rural mining town of Rivershore",
+        "The three blood rivers born from a pinned demon's corpse, thick like paint and non-sticking downstream",
+        "The Prophet and the Ever-Slaying Sword said to pin the demon in the capital",
+        "Winter's Cache silver vein and the king's bounty for discovering new veins",
+        "Arcane plague transmitted downstream decades after the demon's blood curdles"
+      ],
+      "characterShifts": [
+        {
+          "character": "December",
+          "shift": "Evolves from a quiet, reactive orphan fosterling into a literate, resilient, medically trained octogenarian who survives plague and betrayal before waking again at age twenty-one."
+        },
+        {
+          "character": "Bark",
+          "shift": "Moves from an obtuse mine foreman to an abusive husband, wealthy mayor, and persecutor before dying alone of the plague."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "Though she would never have described herself as unhappy, sorrow was her heritage, and she spoke its tongue without accent.",
+          "speaker": "Narrator",
+          "significance": "Captures December's quiet emotional endurance and frames the melancholic tone of her first life in Rivershore.",
+          "verified": true
+        },
+        {
+          "quote": "Being watched, December, is the point. The dressmaker does not hide his wares in the back of the shop, but hangs them in the window.",
+          "speaker": "Gornil (Foster Mother)",
+          "significance": "Establishes the novel's recurring motif of women being commodified and sorted into rigid social displays.",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-008",
+      "index": 2,
+      "part": "Part I",
+      "title": "Chapter II",
+      "wordCount": 2845,
+      "povCharacters": [
+        "December"
+      ],
+      "setting": "Rivershore; December's twenty-first birthday and the following two days",
+      "oneLineBeat": "December awakens at age twenty-one, saves Rema from choking, exposes Bark for Tap's murder to claim the silver bounty, and boards a river barge upriver to warn the king.",
+      "summary": "December wakes in her inn hammock and experiences reverse dissociation upon realizing her eighty-year-old body is smooth, black-haired, and twenty-one again. Her foster mother Gornil confirms it is her twenty-first birthday. Moving with single-minded urgency, December sprints into the common room, jumps onto a booth, and uses the abdominal thrust maneuver taught by the traveling doctor decades later in her future memory to dislodge the sausage choking the reeve's wife, Rema. Matin stares at December as a stranger, confirming he remembers nothing of their life together. When Bark arrives to claim her hand in marriage, December flatly rejects him with razor-sharp poise. Using her eighty-year stare to part the stunned crowd, she summons Matin outside and informs him of a murder. She leads Matin and bailiff Nathenial up the hillside to Tap's corpse, clearly killed by an axe blow rather than a landslide, and straight to the Winter's Cache silver vein three hundred yards away. Following her advice, Matin interrogates Bark inside the inn by claiming December led them there after Bark bragged to her about killing Tap; Bark instantly incriminates himself by shouting that he never told a soul what he did to Tap. Bark is convicted and hanged, and December meets his eyes calmly without regret. Two days later, watching Rivershore's villagers and Matin's healthy family (Kamdon, Torrent, and Jamek) walk past, December accepts that saving Rema has permanently erased her own future marriage to Matin. She visits Matin in his office to warn him of the coming demon fires and plague, collects the hundred-gold king's bounty for discovering Winter's Cache, obtains a letter of introduction to the king, advises her foster parents to guard their future grandson from the backyard well, and buys passage upriver toward Kingseat.",
+      "analysis": "Chapter II immediately transforms December from a victim of circumstance into a decisive agent of change. The opening mirror metaphor brilliantly conveys her psychological dislocation: whereas aging people grieve their vanished youth, December grieves the sudden erasure of the aged self she earned through suffering. Her very first act in the common room establishes the novel's ethic of sacrificial compassion: saving Rema is both a reflex of duty and a deliberate relinquishing of her own happiness with Matin and his boys. Sanderson handles the exposure of Bark with satisfying economy, turning Bark's own stupidity and pride into the trap that destroys him. Crucially, the chapter plants the tension between December's quiet certainty and society's disbelief; even the kindhearted Matin cannot fathom her warnings and quietly wonders if she is a witch, forcing December to carry her urgent message to higher authorities in the capital.",
+      "themeIds": [
+        "age-experience-and-agency",
+        "suffering-and-compassion",
+        "abuse-control-and-solidarity",
+        "memory-reality-and-selfhood"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "payoff",
+          "detail": "December prevents Rema's choking death on her twenty-first birthday using the abdominal thrust she learned years later in her first life.",
+          "targetChapterRef": "Chapter I (ch-007), where Rema's death delayed Bark's wedding and widowed Matin."
+        },
+        {
+          "type": "payoff",
+          "detail": "December exposes Bark's murder of Tap and claims the Winter's Cache silver vein herself.",
+          "targetChapterRef": "Chapter I (ch-007), where Bark had found the vein years later and used the bounty to torment December."
+        },
+        {
+          "type": "foreshadowing",
+          "detail": "Matin's startled reaction to December's foreknowledge leads him to whisper, 'What are you? A... witch?'",
+          "targetChapterRef": "Chapter X (ch-017) and Chapter XII (ch-019), where Amaal and Geoffrim likewise grapple with supernatural explanations for her memories."
+        }
+      ],
+      "worldbuildingDelta": [
+        "Named key Rivershore figures: Matin (reeve), Rema (his wife), Kamdon, Torrent, and Jamek (his sons), Gornil and Yorduk (foster parents), Nathenial (bailiff)",
+        "Confirmed hundred-gold crown bounty for locating a new silver vein",
+        "Established that river travel upriver to Kingseat requires passage aboard trading barges"
+      ],
+      "characterShifts": [
+        {
+          "character": "December",
+          "shift": "Shifts from passive endurance to assertive action, sacrificing her future marriage to Matin, collecting wealth and independence, and launching a quest to save the kingdom."
+        },
+        {
+          "character": "Bark",
+          "shift": "Exposes himself under interrogation and is publicly executed by hanging."
+        },
+        {
+          "character": "Matin",
+          "shift": "Retains his living wife Rema and intact family, while becoming bewildered by December's sudden competence and cryptic warnings."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "If I were to take a hammer to the head, and have pulled from me every other liberty of sense and reason, I would still have the wits to reject you.",
+          "speaker": "December",
+          "significance": "Marks December's decisive reclamation of agency over Bark, using sharp wit and octogenarian confidence.",
+          "verified": true
+        },
+        {
+          "quote": "She had saved their mother, so would never become their new one.",
+          "speaker": "Narrator",
+          "significance": "Distills the bittersweet emotional sacrifice at the heart of December's second chance.",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-009",
+      "index": 3,
+      "part": "Part I",
+      "title": "Chapter III",
+      "wordCount": 2541,
+      "povCharacters": [
+        "December",
+        "Narrator"
+      ],
+      "setting": "Aboard the river barge Northern Eclipse on the River Violet, roughly two weeks into the journey toward Kingseat",
+      "oneLineBeat": "December travels upriver aboard the Northern Eclipse, unintentionally convinces everyone she is nobility through her quiet command, and approaches the talkative monk Sister Amaal to learn about the demon.",
+      "summary": "Hoid briefly interrupts the narration to identify December's planet as Miral and reassure listeners of his whereabouts. December boards the Northern Eclipse, a modest oxen-pulled barge traveling straight up the low-drag River Violet across the gently sloped mountain that forms Mountaincrest. Reveling in her newly limber, pain-free body while still carrying the emotional weight of an eighty-year-old, December stands at the prow until the unsettled captain offers her his library of books, assuming her literacy means noble status. At nightly inn stops, staff automatically treat her as a VIP, misunderstanding the quiet authority of an experienced elder inside a young woman's body. Halfway to Kingseat, December sits down with Sister Amaal, a bright twenty-year-old priestess from the Monastery of the Final Word carrying a ceremonial Ever-Slaying Sword replica. Forbidden by her superior Brother Grund from preaching unsolicited, Amaal erupts with joyful relief when December asks about the demon. Amaal warns that witches who summon demon fire can trigger the end of times, admits no one remembers how to re-summon the Prophet, and reacts with awe when December says she is 'no noble.' Asking to hear what Amaal's monastery teaches, December watches Amaal proudly reveal the first page of The Final Word(s) of the Prophet, emblazoned with three words: 'Sometimes, things suck.'",
+      "analysis": "Chapter III begins the novel's gentle comedic pivot from rural tragedy to road-trip comedy of manners. The contrast between December's plain rural self-image and how outsiders decode her demeanor introduces one of the book's defining themes: social perception often overrides stated reality. By breaking down different kinds of quietness, the narrator turns December's trauma-forged composure into an inadvertent status signal. Sister Amaal serves as an ideal foil for December: breathless, earnest, and sheltered where December is measured, wry, and weathered. Ending the chapter on the punchline of 'Sometimes, things suck' simultaneously deflates pompous religious expectations and primes Chapter IV to demonstrate why blunt honesty often carries deeper wisdom than lofty sermons.",
+      "themeIds": [
+        "identity-and-social-boxes",
+        "perception-rumor-and-authority",
+        "suffering-and-compassion"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "foreshadowing",
+          "detail": "When December insists she is 'no noble,' Amaal reacts with sudden awe and wonder rather than believing her.",
+          "targetChapterRef": "Chapter IV (ch-010), where the barge captain explains that Lord Gustavin the Great used those exact words to renounce his lineage."
+        },
+        {
+          "type": "lore-clue",
+          "detail": "Hoid names the planet Miral and compares Mountaincrest's straight, oxen-pulled canals to old days on Scadrial.",
+          "targetChapterRef": "Chapter IV (ch-010) and Chapter XII (ch-019), expanding the Cosmere backdrop."
+        }
+      ],
+      "worldbuildingDelta": [
+        "Planet name Miral confirmed",
+        "Mountaincrest geography: the entire kingdom sits on an enormous, imperceptibly sloped mountain with Kingseat at its summit",
+        "River navigation uses teams of oxen pulling low-drag barges along straight blood rivers",
+        "Monastery of the Final Word and the ceremonial replica of the Ever-Slaying Sword",
+        "Existence of witches who summon demon fire"
+      ],
+      "characterShifts": [
+        {
+          "character": "December",
+          "shift": "Begins enjoying the physical comforts of youth while growing puzzled by how strangers consistently project noble authority onto her."
+        },
+        {
+          "character": "Sister Amaal",
+          "shift": "Finds an eager conversational partner who lifts her restriction against preaching and begins treating December as a noblewoman."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "The kind of quiet displayed by a woman accustomed to doing things for herself, who is only giving you the chance to serve her because it would be impolite to do otherwise.",
+          "speaker": "Narrator",
+          "significance": "Explains why December's quietness reads as high nobility to innkeepers and sailors rather than shyness.",
+          "verified": true
+        },
+        {
+          "quote": "Sometimes, things suck.",
+          "speaker": "The Final Word(s) of the Prophet",
+          "significance": "Introduces the central religious maxim that underpins the book's pragmatic view of suffering and mutual aid.",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-010",
+      "index": 4,
+      "part": "Part I",
+      "title": "Chapter IV",
+      "wordCount": 1169,
+      "povCharacters": [
+        "December",
+        "Narrator"
+      ],
+      "setting": "An inn stop along the River Violet, evening",
+      "oneLineBeat": "Hoid clarifies the Prophet's Cosmere origins while December discusses the first mandatum with Amaal, learns why her denials fuel noble rumors, and hires Amaal as her spiritual advisor and researcher.",
+      "summary": "Hoid clarifies that he is not the Prophet, noting that Miral is a remote Cosmere backwater tied to the Shard Valor with an irregular natural perpendicularity and dangerous negative-Investiture entities nearby. The actual Prophet was a grouchy off-worlder who condensed his philosophy into three 'mandata,' starting with 'Sometimes, things suck.' Back at the inn table, Amaal passionately explains that the first mandatum means pain is natural, not divine punishment, and obligates people to help one another. December approves of Brother Grund's elevated phrasing for capital elites as long as the plain truth follows. When December pays for both meals and tells the barge captain she is 'no noble,' both the captain and Amaal look even more awed; the captain reveals that Lord Gustavin the Great famously spoke those exact words when renouncing his title for political integrity. Amaal promptly announces that December has hired her on retainer as her spiritual advisor. Rather than fully unraveling the misunderstanding, December negotiates practical terms: Amaal receives meals in exchange for researching the demon in her books and warning December of signs it might break free.",
+      "analysis": "Chapter IV provides compact theological and cosmological grounding without slowing the narrative momentum. Hoid's aside establishes that Miral's isolation explains why off-world visits are so rare and politically sensitive later in Kingseat. More importantly, Amaal's explanation of the first mandatum mirrors December's own lived ethic from Chapter I: suffering is real, unromanticized, and best met with mutual support. The comic misunderstanding surrounding Lord Gustavin the Great marks a subtle turning point in December's arc, showing how even honest denials can be assimilated into a society's pre-existing scripts. By pragmatically accepting Amaal's retainer offer, December gains her first ally and researcher, beginning the small retinue that will help shield and ground her in the capital.",
+      "themeIds": [
+        "suffering-and-compassion",
+        "identity-and-social-boxes",
+        "perception-rumor-and-authority"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "payoff",
+          "detail": "The captain reveals Lord Gustavin the Great's famous phrase 'no noble,' explaining Amaal's reaction in Chapter III.",
+          "targetChapterRef": "Chapter III (ch-009)."
+        },
+        {
+          "type": "lore-clue",
+          "detail": "Hoid explains he came to Miral hunting Valor, and that the Prophet was an off-worlder who viewed Valor as an aspect of a greater god.",
+          "targetChapterRef": "Chapter XII (ch-019) and Chapter XIII (ch-020), establishing the stakes surrounding Hoid's assassination."
+        }
+      ],
+      "worldbuildingDelta": [
+        "Miral's Cosmere status: remote world with dangerous subastral negative-Investiture entities and an unattuned natural perpendicularity",
+        "Valor's work on Miral encouraging uncomfortable choices for the sake of good",
+        "The Order of the Three Mandata and the first mandatum ('Sometimes, things suck')",
+        "Historical figure Lord Gustavin the Great"
+      ],
+      "characterShifts": [
+        {
+          "character": "December",
+          "shift": "Pragmatically accepts her first retainer, gaining a loyal researcher while failing to correct the growing assumption of nobility."
+        },
+        {
+          "character": "Sister Amaal",
+          "shift": "Transitions from a solitary pilgrim to December's retained spiritual advisor and demon researcher."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "That the world is hard, but that’s no reason to give up. That pain is not a sign of Valor’s disfavor, but just a natural process!",
+          "speaker": "Sister Amaal",
+          "significance": "Articulates the comforting, realistic core of the Monastery of the Final Word's teachings.",
+          "verified": true
+        },
+        {
+          "quote": "He never called himself a prophet, though he did have a lot to say (grouchily) about the state of affairs of the people.",
+          "speaker": "Narrator",
+          "significance": "Demystifies Mountaincrest's founding religious legend in classic Hoid fashion.",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-011",
+      "index": 5,
+      "part": "Part I",
+      "title": "Chapter V",
+      "wordCount": 3422,
+      "povCharacters": [
+        "December"
+      ],
+      "setting": "Aboard the Northern Eclipse and in the fashion district of First Dukeseat (Duck Seat)",
+      "oneLineBeat": "December encounters a paint-furred cat demon on the barge, explores First Dukeseat, and steps in to help an abused dressmaker named Tamantha by launching a public noblewoman ruse.",
+      "summary": "Stepping out onto the barge deck in the morning, December encounters her first demon: a cat-shaped creature of swirling violet, orange, and white wet paint with molten glowing eyes that drip crackling tears. Following December to Amaal's door, the cat ignores sailors' warding signs and leaps back into the river right after December calls it 'beautiful.' Amaal explains that lesser demons cluster near the capital around the Megalith, the great demon pinned by the Ever-Slaying Sword. That afternoon the barge docks at First Dukeseat (locally pronounced 'Duck Seat'), capital of the Violet Duke. December explores the vibrant city with Amaal, unimpressed by mere size and wealth after decades of real hardship. In the fashion district, December hears the unmistakable tone of an abuser and spots a bruised, crying woman on the steps behind a dress shop while a man slams the door, telling her she deserved it. Confronting the woman, December learns her brother owns the shop and blames her failing designs for putting his business at risk. Remembering how she helped Bark's second wife escape, December urges the woman not to water her brother's justifications. Instead of leaving the situation alone, December instructs Amaal to step into the street and loudly announce that 'Miss December, once Lady December,' will grace the dress shop with a visit.",
+      "analysis": "Chapter V introduces two pivotal motifs: the enigmatic cat demon and the domestic abuse parallel that cements Tamantha into December's circle. The cat demon's reaction to being called 'beautiful' adds subtle humor while distinguishing December from fearful locals who instinctively recoil from demons; she observes rather than panics. In Duck Seat, Sanderson intentionally mirrors Chapter I's dress-shop metaphor and Bark's abuse. When December hears the brother's rough, manipulative tone, her reaction is visceral, linking her personal trauma directly to a stranger's suffering. Crucially, her decision to manufacture a noblewoman entrance marks the exact moment December stops being purely embarrassed by society's assumptions and actively weaponizes them to protect another woman.",
+      "themeIds": [
+        "abuse-control-and-solidarity",
+        "perception-rumor-and-authority",
+        "identity-and-social-boxes"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "foreshadowing",
+          "detail": "The cat demon follows December closely and flees into the river whenever she calls it 'beautiful.'",
+          "targetChapterRef": "Chapter VII (ch-013) and Chapter XI (ch-018), where the same cat demon reappears in Smallport and climbs Kingseat's Hundred Grand Steps."
+        },
+        {
+          "type": "parallel",
+          "detail": "December hears a brother blaming his bruised sister for his anger, echoing Bark's manipulation in Rivershore.",
+          "targetChapterRef": "Chapter I (ch-007), connecting rural domestic abuse to urban exploitation."
+        },
+        {
+          "type": "foreshadowing",
+          "detail": "December orders Amaal to announce 'Miss December, once Lady December' to draw a crowd into the dress shop.",
+          "targetChapterRef": "Chapter VI (ch-012), igniting the Escape Velocity of Attention."
+        }
+      ],
+      "worldbuildingDelta": [
+        "The Megalith named as the pinned capital demon spawning lesser demons",
+        "Lesser demons appear as molten-eyed, paint-textured animals and generally vanish if ignored",
+        "First Dukeseat (Duck Seat) and the Violet Duke's colorful metropolitan domain",
+        "The sign of the Ever-Slaying Sword used by sailors to ward off demons"
+      ],
+      "characterShifts": [
+        {
+          "character": "December",
+          "shift": "Deliberately embraces her mistaken noblewoman persona for the first time in order to intervene against an abusive brother."
+        },
+        {
+          "character": "Tamantha (unnamed here)",
+          "shift": "Moves from isolated resignation behind her brother's shop to encountering December's firm solidarity."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "Anger, December said, is different from what he does to you, child. His justifications flower because he’s convinced you to water them.",
+          "speaker": "December",
+          "significance": "Sharpens December's psychological insight into how abusers train victims to accept blame for violence.",
+          "verified": true
+        },
+        {
+          "quote": "All her life, she’d been carefully locked in a box by the people around her",
+          "speaker": "Narrator",
+          "significance": "Directly states the core thematic tension between external categorization and December's emerging freedom.",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-012",
+      "index": 6,
+      "part": "Part I",
+      "title": "Chapter VI",
+      "wordCount": 2550,
+      "povCharacters": [
+        "December",
+        "Narrator"
+      ],
+      "setting": "First Dukeseat (Duck Seat), dress shop, cafe, and docks, two weeks upriver from Rivershore",
+      "oneLineBeat": "December turns a dress-shop performance into local celebrity, buys Tamantha's freedom from her abusive brother, and accidentally acquires her as a lady's maid who broadcasts that the king summoned December.",
+      "summary": "Hoid opens the chapter with his concept of the 'Escape Velocity of Attention,' arguing that mystery, the right audience, and the right message can spark viral notoriety in a major city. Inside the Duck Seat dress shop, December plays to a crowd of curious socialites gathered by Amaal's announcement, rejecting gown after famous gown until she asks for the dress hanging in the window. Tamantha steps forward carrying a sleek green velvet gown, and when her brother tries to offer it for free to deny her a commission, December hands Tamantha a coin tip matching the price of the window dresses directly, locking eyes with the brother until he backs down. Over cafe sandwiches afterward, Amaal reports from her books that Kingseat residents mine the Megalith's crystallized, regrowing internal organs for city defense. December realizes emissaries are peering through the cafe window and decides she must leave Duck Seat immediately before noble investigators trace her back to Rivershore. At the docks, however, Tamantha awaits them with trunks of luggage, having used December's payment to buy back her designs and leave her brother. Overhearing December's mission, Tamantha declares herself December's lady's dresser and stylist and loudly informs the captain and six lurking spies that December has been summoned directly by the king.",
+      "analysis": "Sanderson builds this chapter around the mechanics of status as theater. December succeeds in Duck Seat not because she mimics aristocratic arrogance, but because her understated clothing and unhurried composure match the rarest signal of elite power: being too secure to care about performance. The socialites are conditioned to prize novelty and mystery, so December's silence fills in whatever prestige they want to project onto her. Equally important is the economic realism driving December's rescue of Tamantha. Rather than offering charity in an alley, December understands that proud, trapped women refuse handouts unless they are framed as earned transactions. By forcing the brother into a public 'generous' gesture and slipping the full value into Tamantha's palm, December weaponizes social shame to transfer real capital. Yet the chapter ends with crisp dramatic irony: every act of pragmatic kindness December performs compounds the fictional identity she wants to escape, pushing her closer to a confrontation with King Beaudilog.",
+      "themeIds": [
+        "perception-rumor-and-authority",
+        "abuse-control-and-solidarity",
+        "identity-and-social-boxes"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "payoff",
+          "detail": "December's refusal of her foster mother's 'dress in the window' metaphor turns into an empowering performance where she literally buys the dress in the window to free Tamantha.",
+          "targetChapterRef": "Chapter I (ch-007)"
+        },
+        {
+          "type": "foreshadowing",
+          "detail": "Tamantha loudly announces in front of six report-writing agents that December was summoned directly by the king, directly causing King Beaudilog's annoyed command summons in Kingseat.",
+          "targetChapterRef": "Chapter VII (ch-013) and Chapter XI (ch-018)"
+        },
+        {
+          "type": "lore-clue",
+          "detail": "Amaal notes that the Megalith crystallized when killed and that its regrowing organs are mined using non-ordinary tools.",
+          "targetChapterRef": "Chapter X (ch-017)"
+        }
+      ],
+      "worldbuildingDelta": [
+        "Kingseat residents mine the Megalith's regrowing crystallized internal organs for city defense.",
+        "Early plastic fabrics exist in Mountaincrest high fashion, worn by runway-style socialites like Renta.",
+        "Modern-style cafes serving only food without lodging exist in larger cities like Duck Seat."
+      ],
+      "characterShifts": [
+        {
+          "character": "Tamantha",
+          "shift": "Breaks free from her abusive brother, buys back her dress designs, and joins December's retinue as her lady's maid and stylist."
+        },
+        {
+          "character": "December",
+          "shift": "Gains an unintended reputation as an eccentric, king-summoned noblewoman and takes financial responsibility for a second attendant."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "Mystery. It is the secret ingredient in almost every explosive piece of art.",
+          "speaker": "Narrator",
+          "significance": "Articulates why December's understated manner and ambiguous origins make her an instant obsession among Duck Seat's elite.",
+          "verified": true
+        },
+        {
+          "quote": "Because you would never take money from a stranger, she thought, unless they were buying something from you.",
+          "speaker": "Narrator",
+          "significance": "Captures December's deep empathy for Tamantha's dignity and explains why she engineered the public dress purchase.",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-013",
+      "index": 7,
+      "part": "Part I",
+      "title": "Chapter VII",
+      "wordCount": 2585,
+      "povCharacters": [
+        "December"
+      ],
+      "setting": "Aboard the Northern Eclipse docked at Smallport, and arriving at Kingseat docks three days later",
+      "oneLineBeat": "December calmly stares down a knife-wielding thief in Smallport, inadvertently forging a legend of holy invulnerability that greets her with a royal summons in Kingseat.",
+      "summary": "After eleven quiet days aboard the Northern Eclipse reading the captain's collection of upper-class novels, December learns that a lady's maid is actually a respected, lucrative position, easing her guilt over Tamantha's zeal. Three days from Kingseat, the barge docks at Smallport. That evening, the paint-furred cat demon reappears on the prow, weeping crackling molten tears until December calls it beautiful, prompting it to leap back into the river. Shortly afterward, while sailors Doug and Doug play cards on the dock, a brigand sneaks aboard and presses a knife to December's throat, demanding all her money while Amaal and Tamantha watch in terror. Recognizing he is using the flat side of the blade, December refuses to panic, negotiates calmly, offers five gold, and outwaits his nerves after learning he owes thousands and mistook her for a wealthy outlander. Realizing he cannot afford a murder charge, the thief shoves her toward her attendants and leaps into the river, stumbling over her bolted chair. Though December tries to downplay the incident, Amaal, Tamantha, the captain, and an inspecting doctor spread wildly exaggerated accounts of her unhurried pulse and holy aura. Three days later, the barge lands in Kingseat amid reporters, noble emissaries, and a royal messenger handing December a wax-sealed command to appear before the king the next day.",
+      "analysis": "This chapter pairs comic escalation with psychological precision. The mugging scene showcases the exact difference between December's octogenarian composure and conventional heroism: she does not fight or scream, because staring down death is already familiar to her, and she reads the thief's flat blade with the same calm diagnostic eye she uses on patients. In contrast, the aftermath demonstrates how legends detach from reality. Every witness filters December's pragmatic refusal to overpay through their own expectations of aristocratic invincibility, transforming a tight negotiation into proof of divine protection. Meanwhile, the cat demon's recurring disgust at being called 'beautiful' hints at an alien pride beneath its harmless feline shape, subtly reminding the reader that larger forces are watching December's ascent to the capital.",
+      "themeIds": [
+        "age-experience-and-agency",
+        "perception-rumor-and-authority",
+        "identity-and-social-boxes"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "foreshadowing",
+          "detail": "The paint-furred cat demon follows December to Smallport and rejects being called beautiful, foreshadowing its brazen appearance on Kingseat's palace steps.",
+          "targetChapterRef": "Chapter XI (ch-018)"
+        },
+        {
+          "type": "payoff",
+          "detail": "The rumor sparked in Duck Seat travels upriver fast enough to lure the desperate Smallport brigand into targeting December as a wealthy foreign noblewoman.",
+          "targetChapterRef": "Chapter VI (ch-012)"
+        },
+        {
+          "type": "foreshadowing",
+          "detail": "The royal messenger's golden, wax-sealed summons rebukes December for using the king's name and sets up her tense audience at court.",
+          "targetChapterRef": "Chapter XI (ch-018)"
+        }
+      ],
+      "worldbuildingDelta": [
+        "Smallport is introduced as the last midsized city before Kingseat's suburbs.",
+        "In high society, the position of lady's maid carries significant status and often leads to independent business ownership or marriage to minor nobility."
+      ],
+      "characterShifts": [
+        {
+          "character": "December",
+          "shift": "Shifts from trying to avoid attention to being officially summoned to Kingseat's royal court under suspicion of falsely invoking the king's name."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "I'm not going to let you have my soul,",
+          "speaker": "December",
+          "significance": "Shows December's matter-of-fact defiance toward the supernatural cat demon watching her on the prow.",
+          "verified": true
+        },
+        {
+          "quote": "You're using the flat of your knife, so you don't actually want to hurt me.",
+          "speaker": "December",
+          "significance": "Highlights December's sharp observational poise under mortal threat, turning a mugging into a cool-headed standoff.",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-015",
+      "index": 8,
+      "part": "Part II",
+      "title": "Chapter VIII",
+      "wordCount": 1826,
+      "povCharacters": [
+        "December"
+      ],
+      "setting": "Kingseat, arriving at the docks and taking a carriage tour around the city loops",
+      "oneLineBeat": "December arrives in Kingseat, beholds the colossal skeletal Megalith pouring multicolored blood through the capital, and discovers citizens bathe in the blood to form living clothing.",
+      "summary": "Entering Kingseat for the first time, December is overwhelmed by the capital's harmonized explosion of colors and clothing styles. Rising over the entire city is the Megalith itself, a massive skeletal humanoid slumped against the shallow mountain peak with hollow eye sockets towering higher than the church spires and bony limbs dividing the streets. December instructs Tamantha to secure a carriage and collect the massive stack of invitations and business cards awaiting them, then takes a scenic loop while Amaal gushes over religious landmarks and Tamantha sorts hotel options. As the carriage passes the upper river loops, December sees how the demon's dense blood pours from a hole in the Megalith's lower chest, gathers in a rock basin, and circles the capital as a single multicolored river before unpacking and splitting into the Violet, Green, and Orange rivers outside the city. Finally, December and Amaal are stunned to spot scores of nearly naked bathers lounging along the banks and wading into the warm demon blood. Tamantha explains that Kingseat is heated by the Megalith's body and that citizens manifest vibrant, form-fitting outfits straight from their mental designs by emerging from the upper blood river.",
+      "analysis": "Sanderson marks the shift into Part II by shattering December's rural confidence. Having judged Duck Seat as merely a bigger town, she finds Kingseat genuinely alien: a metropolis literally nestled inside the ribs of a dying god-monster. The image of the Megalith reclining like a skeleton on a couch grounds the fantastical scale in grotesque domesticity, while the contrast between wealthy outer quarters and industrial tenements near the corpse inverts ordinary urban geography. The revelation of living demon-blood clothing also recontextualizes the entire kingdom's aesthetic: fashion here is not merely consumer wealth, it is direct engagement with the monster whose blood sustains every town downstream.",
+      "themeIds": [
+        "perception-rumor-and-authority",
+        "identity-and-social-boxes"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "payoff",
+          "detail": "The garish, mismatched outfits of travelers December saw in Rivershore are finally explained as products of Kingseat's living demon-blood fashion culture.",
+          "targetChapterRef": "Chapter I (ch-007)"
+        },
+        {
+          "type": "foreshadowing",
+          "detail": "December's initial discomfort with Kingseat's skimpy swimsuits prepares her embarrassment during Tamantha and Amaal's fitting session later in Part II.",
+          "targetChapterRef": "Chapter XV (ch-022)"
+        }
+      ],
+      "worldbuildingDelta": [
+        "Kingseat is built directly around the Megalith's skeletal body, with the wealthiest districts farthest from the corpse.",
+        "The three blood rivers originate as a single dense, multicolored font from the Megalith's chest that expands and splits only after looping Kingseat.",
+        "In Kingseat's upper river loops, bathers can manifest custom, oil-gloss clothing directly from their mental image.",
+        "The Megalith's residual heat keeps Kingseat warm and humid despite its high elevation."
+      ],
+      "characterShifts": [
+        {
+          "character": "December",
+          "shift": "Loses her illusion that capital life will be easily handled like a larger Rivershore, recognizing the alien scale of Kingseat and the Megalith."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "Here, all you need to do to try a new, vibrant design is have a drawing, keep it affixed in your mind, and dip yourself in the blood.",
+          "speaker": "Tamantha",
+          "significance": "Unlocks the signature magic and cultural rule of Kingseat's fashion economy.",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-016",
+      "index": 9,
+      "part": "Part II",
+      "title": "Chapter IX",
+      "wordCount": 1832,
+      "povCharacters": [
+        "December",
+        "Narrator"
+      ],
+      "setting": "Kingseat streets and four upscale hotels, day of arrival",
+      "oneLineBeat": "After rejecting three opulent, soulless Kingseat hotels, December chooses the fourth because she spots a faded child's handprint on a valet's white trousers.",
+      "summary": "Hoid elaborates on Kingseat's living demon-blood costumes, comparing their smooth, tailored drape to wedding regalia that never bunches like latex, and explaining how free manifestation drives an arms race between lower-class imitators and elite designers. Even buildings across the city are coated in marbled demon-blood paint. Tired from sensory overload, December asks Tamantha to try hotels starting from the least ostentatious name, only to discover Tamantha's sorting failed to match actual luxury. The first three hotels are grand, uniform museums filled with stiff valets, paintings of fires above unlit fireplaces, and pristine candlesticks that have never been burned. December walks out of each without a word. Approaching the fourth hotel, identical down to its carpet-lined steps and white-uniformed valets, she nearly turns away again until she catches sight of a small, faded child's handprint stained onto the trousers of the nearest lanky valet. Reminded of her clumsy stepson Kamdon, December softens, recognizes these workers as ordinary people doing their best, and orders the valet to unload their luggage.",
+      "analysis": "This quieter chapter functions as an emotional anchor amid Kingseat's sensory barrage. Sanderson contrasts the hollow uniformity of elite hospitality, where fire itself is reduced to a painting above an empty hearth, with the messy reality of human love. The faded handprint on the valet's trousers works as a quiet beacon of warmth in a city that intimidates December, reminding her that class polish is only a veneer over ordinary family life. Her decision to stop judging Kingseat solely against Rivershore marks a subtle emotional maturation: she is ready to adapt without abandoning the pragmatic tenderness she learned raising Kamdon.",
+      "themeIds": [
+        "suffering-and-compassion",
+        "perception-rumor-and-authority",
+        "identity-and-social-boxes"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "parallel",
+          "detail": "The valet's child-stained white uniform mirrors December's memory of Kamdon leaving dirty handprints everywhere, reinforcing the warmth she later draws on when leaving her first life behind.",
+          "targetChapterRef": "Chapter XIV (ch-021)"
+        }
+      ],
+      "worldbuildingDelta": [
+        "Kingseat's fashion arms race resembles linguistic shift: lower classes adopt elite designs for free, forcing aristocrats to pay designers for ever more extreme concepts.",
+        "Kingseat buildings are marbled with demon-blood paint, contrasting sharply with Rivershore's earth tones."
+      ],
+      "characterShifts": [
+        {
+          "character": "December",
+          "shift": "Lets go of her instinct to reject Kingseat's unfamiliar polish and chooses empathy toward the city's working people."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "In Kingseat, anyone could put on virtually any costume without paying for materials",
+          "speaker": "Narrator",
+          "significance": "Explains the economic foundation of Kingseat's unprecedented visual culture and relentless fashion escalation.",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-017",
+      "index": 10,
+      "part": "Part II",
+      "title": "Chapter X",
+      "wordCount": 2400,
+      "povCharacters": [
+        "December"
+      ],
+      "setting": "Master suite of the Kingseat hotel overlooking the Megalith, evening before the royal audience",
+      "oneLineBeat": "December learns of Duke Kird's naval standoff outside Kingseat and hears Amaal's research on the Megalith, but her time-travel confession leaves Amaal uneasy and suspicious of witchcraft.",
+      "summary": "Inside the exorbitant master suite, which costs half a gold a day without meals and boasts four bedrooms, plumbing, and a massage room, December watches dusk fall as the demon-blood painted buildings glow like simmering coals and the Megalith's eye sockets ignite with red light. Tamantha points out distant warships moored on the River Orange and briefs December on Duke Kird, the Orange Duke, whose fleet threatens the city after an incident involving his daughter at court. Later, Amaal presents her weeks of research: the Megalith arrived eight hundred years ago as a soul-eating firestorm before absorbing enough Investiture to form a skeletal body, and the Prophet pinned it with the Ever-Slaying Sword, which responds only to the Prophet's voice. Using Amaal as a trial audience before meeting King Beaudilog, December recounts her death at eighty and rebirth at twenty-one. Rather than rallying immediately, Amaal hesitates, pointing out that the Prophet declared time travel impossible and warning that visions of rebirth and flames resemble the deceptive promises of demonic witchcraft. Frightened, Amaal retreats to her room, leaving December anxious through a sleepless night until morning finds her standing on the royal palace steps.",
+      "analysis": "Chapter X sharpens the political and theological stakes just before December enters the royal throne room. By introducing Duke Kird's warships beside the glowing Megalith, Sanderson visually links Kingseat's mundane succession crisis to its dormant cosmological disaster. The private conversation with Amaal serves as a crucial emotional gut-check: even December's most loyal, religiously earnest follower hears 'rebirth and fire' and recoils at the scent of witchcraft. This moment isolates December intellectually right before her biggest test, showing that raw truth without external corroboration cannot break through doctrinal fear.",
+      "themeIds": [
+        "memory-reality-and-selfhood",
+        "perception-rumor-and-authority",
+        "suffering-and-compassion"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "foreshadowing",
+          "detail": "Tamantha mentions an incident at court involving Duke Kird's daughter that triggered the Orange River warship standoff, later revealed to be Count Abrim Flint's seduction and betrayal.",
+          "targetChapterRef": "Chapter XV (ch-022)"
+        },
+        {
+          "type": "foreshadowing",
+          "detail": "Amaal warns that promises of eternal youth and fire visions resemble demonic deception, anticipating the skepticism December faces before Geoffrim Satin and Lady Petva.",
+          "targetChapterRef": "Chapter XII (ch-019)"
+        }
+      ],
+      "worldbuildingDelta": [
+        "Fresh demon blood absorbs sunlight and radiates an ember-like orange-red glow for hours after dusk.",
+        "Mountaincrest's three dukes govern lands down each blood river; Duke Kird controls the deepest river, the River Orange.",
+        "The Ever-Slaying Sword is reportedly bound to the Prophet's voice and grants immortality to its wielder if pulled free.",
+        "The Megalith gained its humanoid form by consuming human Investiture (souls) over centuries."
+      ],
+      "characterShifts": [
+        {
+          "character": "Sister Amaal",
+          "shift": "Grows wary and frightened of December after hearing her time-travel account, fearing it may stem from demonic influence."
+        },
+        {
+          "character": "December",
+          "shift": "Realizes telling her literal story will sound like madness or witchcraft at court, leaving her acutely anxious before her audience with the king."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "The sword responds only to the Prophet's voice, and is bound by his will, refusing the touch of any mortal.",
+          "speaker": "Sister Amaal",
+          "significance": "Establishes why nobody in Kingseat expects the Megalith to be freed, raising the mystery of how the prophesied release can possibly occur.",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-018",
+      "index": 11,
+      "part": "Part II",
+      "title": "Chapter XI",
+      "wordCount": 2820,
+      "povCharacters": [
+        "December"
+      ],
+      "setting": "The Royal Palace of Kingseat, morning of December's court audience",
+      "oneLineBeat": "December bypasses King Beaudilog's casual dismissal through weathered endurance and secures a private audience with Finance Minister Geoffrim Satin, who already knows her true Rivershore origins.",
+      "summary": "December climbs the Hundred Grand Steps of Kingseat's royal palace, noticing the paint-furred cat demon weaving between the halberd-bearing guards. At the entrance, she presents her summons and Matin's letter of introduction to a red-gloved clerk who ignores her practiced stare and stamps her entry. Inside the throne room, she finds a court filled with elites projecting that exact same air of world-weary authority, beneath chandeliers shaped like blue-diamond dolphins built by artists who had never seen the ocean. Wearing Tamantha's green velvet gown, December observes three key figures: King Beaudilog the Nineteenth wearing a small table around his neck as cutting-edge fashion, the broad-chested Defense Minister General Drakes (whose resentful glare strongly reminds her of Bark), and the kindly Finance Minister Lord Geoffrim Satin. When Beaudilog brusquely asks why she claims to know him and immediately dismisses her after she apologizes for the rumor, December refuses to move. Calling on the memory of digging graves for her children and burying Matin, she stands straight and endures the king's rising anger until Geoffrim convinces Beaudilog to let her speak. December delivers a prepared story about a foreign prophet warning of plague and demon fire; Drakes mocks it and Beaudilog shrugs it off, but Geoffrim volunteers to hear her details privately. In an attendant chamber alongside royal recorder Lady Petva, Geoffrim closes the door and reveals he already knows December is a twenty-one-year-old fosterling from Rivershore, demanding an honest explanation before he recommends her for the dungeons.",
+      "analysis": "Chapter XI marks the collision between December's rural armor and metropolitan performance. Throughout Part I, her stare worked like a trump card because ordinary people could not reconcile youthful features with octogenarian composure. At court, that tool fails abruptly against a clerk and an aristocracy trained to manufacture authority as a social costume. The narrative resolves this impasse by drawing a sharp distinction between posture and endurance: courtiers can imitate aloofness, but only genuine grief creates the unshakeable calm December displays before King Beaudilog. Visually, Sanderson uses the throne room's absurd excesses (Beaudilog's neck-table, the cow-mermaid diamond dolphins, and another courtier's eggbeater earrings) to satirize institutional power divorced from competence. The contrast between General Drakes and Geoffrim Satin functions as a clear visual echo of Rivershore's two poles, Bark and Matin, instantly aligning December's instincts toward the gentle, competent administrator on the king's left.",
+      "themeIds": [
+        "age-experience-and-agency",
+        "perception-rumor-and-authority",
+        "identity-and-social-boxes"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "payoff",
+          "detail": "The paint-furred cat demon follows December directly up the Hundred Grand Steps, continuing its strange fascination with her.",
+          "targetChapterRef": "Chapter V and Chapter VII"
+        },
+        {
+          "type": "parallel",
+          "detail": "General Drakes mirrors Bark's physical brutality and resentful expression, while Geoffrim Satin mirrors Matin's modest frame and quiet competence.",
+          "targetChapterRef": "Chapter I and Chapter XV"
+        },
+        {
+          "type": "foreshadowing",
+          "detail": "Geoffrim reveals he already knows December's identity as a Rivershore fosterling, anticipating the deeper intelligence dossier he opens in the next chapter.",
+          "targetChapterRef": "Chapter XII"
+        }
+      ],
+      "worldbuildingDelta": [
+        "The royal palace of Kingseat features the Hundred Grand Steps and faces away from the Megalith.",
+        "King Beaudilog the Nineteenth rules with General Drakes as Minister of Defense and Lord Geoffrim Satin as Minister of Finance.",
+        "Avant-garde capital fashion currently involves wearing everyday objects, such as tables and eggbeaters, as clothing or jewelry."
+      ],
+      "characterShifts": [
+        {
+          "character": "December",
+          "shift": "Realizes her habitual stare is ineffective against courtiers trained to mimic it, forcing her to rely on deeper, weathered endurance; loses the cover of her rumored nobility once Geoffrim confronts her."
+        },
+        {
+          "character": "Geoffrim Satin",
+          "shift": "Moves from silently observing December at court to actively taking responsibility for investigating her claims in private."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "December did not glare, and she did not scowl. But she did endure.",
+          "speaker": "Narrator",
+          "significance": "Defines the exact psychological quality that separates December's lived grief from the court's rehearsed posturing.",
+          "verified": true
+        },
+        {
+          "quote": "I dug graves for children with my bare hands, king. You do not intimidate me.",
+          "speaker": "December",
+          "significance": "Internal declaration capturing the emotional anchor behind her refusal to leave the throne room.",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-019",
+      "index": 12,
+      "part": "Part II",
+      "title": "Chapter XII",
+      "wordCount": 3154,
+      "povCharacters": [
+        "December"
+      ],
+      "setting": "An attendant chamber inside the royal palace, continuing from Chapter XI",
+      "oneLineBeat": "December recognizes Hoid's portrait in Geoffrim's Rivershore dossier, prompting the nobles to validate her warning, forge her a Lark kingdom lineage, reframe her sixty years as a vision, and reveal Hoid was murdered two days earlier.",
+      "summary": "Relieved to abandon her flimsy lies, December tells Geoffrim Satin and Lady Petva the truth: she lived to eighty, died, and woke up on her twenty-first birthday. Geoffrim remains skeptical, revealing that his agent in Rivershore already reported via bound carrier demon that locals consider her a grounded 'old soul' who likely colluded with Bark to locate the silver vein before turning him in. Preparing to send December back home on the condition she stop spreading rumors, Geoffrim shuffles papers into a Rivershore folder. December spots a sketch of a white-haired man with a prominent nose and instantly recognizes the jester from her inn the night before her twenty-first birthday. Geoffrim and Petva stiffen in alarm and launch into a thorough debriefing lasting hours, connecting December's account to their understanding of the Megalith: sky-fires and Beaudilog's death in roughly three weeks, a succession war among all three dukes, the demon rebuilding a body while 'hexers' resist it, and a foul-blood plague as the old corpse drains. Satisfied, Geoffrim instructs Petva to draft a forged lineage sheet naming December a noblewoman of the Lark kingdom, stamped with the king's seal so she can stay in Kingseat safely while they prepare. However, Geoffrim and Petva then explain that the jester, known as Hoid, is an immortal capable of glimpsing possible futures; they conclude December never lived those sixty years and was merely towed along inside one of his visions. Devastated to hear her husband and children called unreal, December asks to speak with Hoid, only for Geoffrim to reveal that the immortal was murdered two days earlier.",
+      "analysis": "Chapter XII acts as the story's structural hinge, pivoting the narrative from a time-loop survival drama into a Cosmere murder mystery. The turning point rests on dramatic irony: December's sincerity fails to move Geoffrim until an accidental visual clue (Hoid's portrait) bridges her domestic memory with court intelligence. Sanderson deepens the emotional stakes by pairing validation with bereavement. Just as December finally offloads her apocalyptic burden onto capable authorities, Geoffrim's rational explanation strips away the literal reality of her sixty-year life, leaving her feeling like a young charlatan mourning a family that never existed. Hoid's sudden framing disclosure at the chapter's end ('This is a murder mystery. And I was the victim.') recontextualizes the entire first half of the book as elaborate prelude to the assassination at the center of Kingseat.",
+      "themeIds": [
+        "memory-reality-and-selfhood",
+        "identity-and-social-boxes",
+        "perception-rumor-and-authority"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "payoff",
+          "detail": "The strange white-haired jester who sat humming in Rivershore's inn the night before December's twenty-first birthday is revealed to be Hoid, the source of her sixty-year vision.",
+          "targetChapterRef": "Chapter I"
+        },
+        {
+          "type": "foreshadowing",
+          "detail": "Hoid's apparent murder two days before December's arrival points directly to the mortal conspiracy later linked to Count Abrim Flint.",
+          "targetChapterRef": "Chapter XIII and Chapter XV"
+        },
+        {
+          "type": "lore-clue",
+          "detail": "Geoffrim notes that carrier demons are bound and contracted to relay rapid intelligence from outer regions like Rivershore.",
+          "targetChapterRef": "Chapter X"
+        }
+      ],
+      "worldbuildingDelta": [
+        "Bound and contracted demons serve as rapid intelligence couriers across Mountaincrest.",
+        "Hoid is tracked poorly on a royal list of dangerous off-world immortals capable of seeing possible futures.",
+        "The Lark kingdom lies to the east and serves as the cover origin for December's forged lineage.",
+        "Hexers are witch-like fighters who temporarily held back the reconstituted demon in December's vision."
+      ],
+      "characterShifts": [
+        {
+          "character": "December",
+          "shift": "Gains official cover as a Lark kingdom noblewoman, develops a fleeting spark of attraction toward Geoffrim, and suffers a devastating identity crisis upon hearing her sixty-year life may have been a vision."
+        },
+        {
+          "character": "Geoffrim Satin",
+          "shift": "Shifts from skeptical inquisitor to earnest ally who takes December's timeline seriously and shields her with a sealed lineage sheet."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "He was murdered two days ago, the day before you arrived.",
+          "speaker": "Geoffrim Satin",
+          "significance": "Delivers the mid-book pivot that transforms December's warning mission into an active assassination investigation.",
+          "verified": true
+        },
+        {
+          "quote": "This is a murder mystery. And I was the victim.",
+          "speaker": "Narrator",
+          "significance": "Hoid breaks frame to redefine the genre and central stakes of the entire novel.",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-020",
+      "index": 13,
+      "part": "Part II",
+      "title": "Chapter XIII",
+      "wordCount": 1211,
+      "povCharacters": [
+        "December"
+      ],
+      "setting": "Attendant chamber and servants' waiting room inside the royal palace",
+      "oneLineBeat": "Geoffrim explains that Hoid was burned down to an endlessly renewing nugget of black tar by a demigod-killing weapon, lets slip that 'the count' is the prime suspect, and sends December back to her attendants to let the palace handle the threat.",
+      "summary": "Shaken, December asks how an immortal can be murdered. Geoffrim and Petva admit that Kingseat knows little about off-worlders and that the prospect of a universe full of powerful immortals frightens King Beaudilog. Geoffrim explains that demons cannot act in the material world without contracts, so Hoid's attacker must have been a mortal with access to an arcane weapon designed to kill demigods. Petva adds that the jester was found in an alleyway reduced to a small nugget of black tar constantly burning with soul-fire (which Hoid wryly clarifies kept his immortal soul renewing in agony). Geoffrim reasons the killer must have known Hoid arrived and possessed an intelligence network rivaling the crown's, accidentally letting slip the phrase 'the count' before catching himself. He bows formally to December, apologizes for his earlier skepticism, promises to make her noble title official once the crisis passes, and urges her to enjoy the capital while he handles the matter. Petva leads December to the servants' waiting room, where Amaal is lecturing fleeing servants about the Prophet. When December suggests investigating the link between the assassination and the plot to free the Megalith, Petva calls 'the count' exceptionally dangerous and firmly advises her to stay out of it. Hoid closes the chapter by teasing that the lead suspect, 'the count,' is the same womanizer whose scandal brought Duke Kird's fleet upriver.",
+      "analysis": "This compact chapter serves as an intentional breather and a deliberate setup for December's refusal to remain sidelined. Both Geoffrim and Petva treat December with genuine kindness, yet their condescension ('for one so young', 'take some time for yourself') subtly reinforces the social box that caused December's crisis in Chapter XII. Even Hoid's playful false ending ('Quest finished. Kingdom saved. The end.') underscores the narrative irony: institutional experts believe they have politely tidied the amateur away just as the reader realizes the true mystery is only beginning. The physical description of Hoid's body as a burning nugget of black tar also grounds the high-stakes Cosmere threat in visceral imagery, reminding the audience that the Megalith's fiery nature can be replicated by mortals with deadly intent.",
+      "themeIds": [
+        "memory-reality-and-selfhood",
+        "age-experience-and-agency",
+        "perception-rumor-and-authority"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "foreshadowing",
+          "detail": "Geoffrim accidentally mentions 'the count' as the prime suspect in Hoid's attack, setting up Count Abrim Flint's introduction in Chapter XV.",
+          "targetChapterRef": "Chapter XV"
+        },
+        {
+          "type": "lore-clue",
+          "detail": "Hoid clarifies that the weapon did not destroy his soul, but ignited it and forced it to constantly renew itself in agony.",
+          "targetChapterRef": "Chapter XII"
+        }
+      ],
+      "worldbuildingDelta": [
+        "Demigod-killing flame weapons exist on Miral and are capable of incapacitating immortals like Hoid.",
+        "Hoid's physical remains lie in an alleyway as a burning nugget of black tar."
+      ],
+      "characterShifts": [
+        {
+          "character": "December",
+          "shift": "Briefly feels overwhelmed and out of her depth, accepting Petva's dismissal before her doubts begin gathering momentum."
+        },
+        {
+          "character": "Geoffrim Satin",
+          "shift": "Shows formal deference to December by bowing and committing to formalize her ladyship once the danger is resolved."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "That weapon was meant for killing a demigod, similar to how the Ever-Slaying Sword incapacitated the Megalith.",
+          "speaker": "Geoffrim Satin",
+          "significance": "Establishes the terrifying scale of the assassination tool used on Hoid and hints at its connection to the Megalith.",
+          "verified": true
+        },
+        {
+          "quote": "Interacting with them is a deadly pursuit for one so young. Do as Lord Geoffrim suggested and take some time for yourself.",
+          "speaker": "Lady Petva",
+          "significance": "Captures the court's well-meaning dismissal of December as a naive girl rather than a capable veteran.",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-021",
+      "index": 14,
+      "part": "Part II",
+      "title": "Chapter XIV",
+      "wordCount": 2442,
+      "povCharacters": [
+        "December"
+      ],
+      "setting": "Carriage ride and December's Kingseat hotel suite, afternoon and following morning",
+      "oneLineBeat": "After confessing the truth to Amaal and Tamantha and debating with the reflection of her eighty-year-old self, December decides to retain her remembered wisdom and act personally rather than leaving the crisis to Geoffrim.",
+      "summary": "On the carriage ride back to the hotel, December feels haunted as she tells Amaal and Tamantha that her sixty years were merely a vision triggered by a now-dead immortal, apologizing for misleading them about her status. Surprisingly, neither woman is upset. Tamantha points out that December paid her fairly and holds a document bearing the king's seal, while Amaal embraces the provisional title of Lady December and starts planning swimsuits and parties. December realizes her attendants are relieved because she finally fits into a comfortable box: a young, wealthy socialite. Back at the hotel, December passes the valet with the child's handprint on his trousers, sparking tender memories of her grandson Matin, and retreats to her window nook in deep confusion. Hoid pauses to reflect on how words, names, and people act as layered 'white space' defined by outside perceptions. Looking at her reflection in the windowpane, December imagines her eighty-year-old self and holds an internal dialogue. When she calls her aged persona a lie, the reflection answers that everyone grows by pretending to be who they want to become, and warns that careful thinkers like Matin (and therefore Geoffrim) move too slowly to grasp the apocalyptic urgency of the crisis. After sleeping on the decision, December awakens determined to hold onto her old-woman mindset while avoiding misleading anyone about her real station, though Hoid notes this balance is the wrong decision on the way to the right one.",
+      "analysis": "Chapter XIV is the psychological heart of the book's second half. Rather than letting December simply accept Geoffrim's rational dismissal, Sanderson forces her to confront what makes a self 'real.' The window reflection sequence dramatizes the exact moment she rejects external invalidation: her grief for Matin and her grandson cannot be switched off because someone labeled it a dream. Hoid's essay on 'white space' elevates this personal crisis into a thematic statement about identity, arguing that words and people are never empty containers, but brilliant composites of every context layered upon them. The subtle contrast between how relieved Amaal and Tamantha look once December becomes a 'normal' young lady and how hollow that role feels to December highlights the ongoing tension between social comfort and authentic agency.",
+      "themeIds": [
+        "memory-reality-and-selfhood",
+        "identity-and-social-boxes",
+        "age-experience-and-agency"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "parallel",
+          "detail": "The valet's child's handprint reappears alongside a forgotten stuffed toy in his pocket, once again anchoring December's humanity through memories of raising children.",
+          "targetChapterRef": "Chapter IX"
+        },
+        {
+          "type": "foreshadowing",
+          "detail": "Hoid explicitly notes that December's decision to think like an old woman while trying not to act above her station is 'the wrong decision' she must make on her path to the right one.",
+          "targetChapterRef": "Chapter XV"
+        }
+      ],
+      "worldbuildingDelta": [],
+      "characterShifts": [
+        {
+          "character": "December",
+          "shift": "Overcomes her existential paralysis by reclaiming her remembered eighty-year-old experience as real to who she is, and resolves to actively investigate the plot rather than waiting on Geoffrim."
+        },
+        {
+          "character": "Sister Amaal and Tamantha",
+          "shift": "Grow noticeably more relaxed and enthusiastic now that December's identity appears neatly resolved as a newly elevated young socialite."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "Everyone lives lies now and then. It’s how we improve. You pretend to be the person you want to be until you grow into it.",
+          "speaker": "December's reflection",
+          "significance": "Articulates the novel's core philosophy that imagined or performed identity can forge genuine strength and character.",
+          "verified": true
+        },
+        {
+          "quote": "While she was not a woman of eighty, she could not abandon the life she remembered.",
+          "speaker": "Narrator",
+          "significance": "Marks December's decisive rejection of Geoffrim's attempt to return her to passive youth.",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "chapterId": "ch-022",
+      "index": 15,
+      "part": "Part II",
+      "title": "Chapter XV",
+      "wordCount": 2368,
+      "povCharacters": [
+        "December"
+      ],
+      "setting": "December's Kingseat hotel suite (bedroom and bathing room), morning",
+      "oneLineBeat": "After trying on Kingseat swimsuits and shedding some of Bark's lingering shame, December learns Count Abrim Flint is the womanizing noble who sparked Duke Kird's fleet standoff and decides to infiltrate upscale gambling parlors to investigate him.",
+      "summary": "December emerges from the bathroom renewed, only for Tamantha and Amaal to present a spread of Kingseat swimsuits so she can learn to manifest clothing from the river. Reluctant and embarrassed, December tries on a modest one-piece and then a minuscule two-piece before settling on having Tamantha tailor a stately, stylish compromise. When December insults her thick eyebrows, Amaal firmly advises her never to let society mock distinctive traits tied to her heritage. As Tamantha pins the suit, December recognizes that much of her bodily discomfort stems from Bark blaming her slender frame for her infertility, and she begins entertaining the possibility that she could actually be seen as desirable. Slipping unselfconsciously nude into the warm plumbed bath (prompting Hoid's amused note on human irony), December pivots to questioning her attendants about General Drakes and 'the count.' Tamantha identifies Drakes as a stern king's critic focused on city defense, and identifies 'the count' as Count Abrim Flint: a dangerous diplomat over thirty years older than Duke Kird's twenty-eight-year-old daughter, whom he seduced, robbed, and cast aside, provoking Kird's naval threat. Amaal explains Flint walks free on bail awaiting trial thanks to noble protections under the Decree of 1527. Thrilled by the idea of turning a predator's expectations against him, December resolves to hunt down Flint in Kingseat's upscale gambling parlors, agreeing to Tamantha's practical request that she bring one of the hotel valets along as a footman.",
+      "analysis": "Chapter XV weaves together bodily autonomy, healing from abuse, and investigative agency. The swimsuit scene cleverly inverts the 'dress in the window' metaphor introduced by December's foster mother in Chapter I: whereas Bark and Rivershore stripped December of choice, Amaal and Tamantha frame capital fashion as self-expression and encourage her to take pride in her heritage. By recognizing Bark's voice behind her self-consciousness, December takes a crucial step toward claiming ownership of her young body and desire. The chapter's comedic irony (blushing violently in a swimsuit before strolling casually naked into a bath) humanizes her as a rural elder navigating metropolitan taboos. Finally, pairing the moral outrage of Count Flint's exploitation of Duke Kird's daughter with December's plan to outmaneuver him fuses the personal theme of solidarity against abusive men directly into the central thriller plot.",
+      "themeIds": [
+        "abuse-control-and-solidarity",
+        "age-experience-and-agency",
+        "identity-and-social-boxes"
+      ],
+      "foreshadowingAndPayoffs": [
+        {
+          "type": "payoff",
+          "detail": "Tamantha identifies 'the count' leaked by Geoffrim in Chapter XIII as Count Abrim Flint, connecting him directly to Duke Kird's warships outside Kingseat.",
+          "targetChapterRef": "Chapter X and Chapter XIII"
+        },
+        {
+          "type": "parallel",
+          "detail": "The swimsuit fitting echoes Gornil's 'dress in the window' metaphor from Chapter I, reframed here through personal choice and self-confidence.",
+          "targetChapterRef": "Chapter I"
+        },
+        {
+          "type": "foreshadowing",
+          "detail": "December's decision to bring one of the hotel valets as a footman to upscale gambling parlors launches the next phase of the murder investigation.",
+          "targetChapterRef": "End of Part II"
+        }
+      ],
+      "worldbuildingDelta": [
+        "The Decree of 1527, demanded by the Prophet, grants strict legal protections including bail before trial exclusively to the nobility.",
+        "Count Abrim Flint is the noble diplomat whose seduction and robbery of Duke Kird's daughter triggered the Orange River naval standoff.",
+        "Social etiquette in Kingseat requires ladies to be accompanied by a male footman when entering upscale gambling parlors."
+      ],
+      "characterShifts": [
+        {
+          "character": "December",
+          "shift": "Begins shedding Bark's lingering shame about her body and heritage, accepts the strategic value of bringing a male valet as footman, and commits to personally infiltrating Kingseat's gambling parlors to investigate Count Flint."
+        },
+        {
+          "character": "Sister Amaal",
+          "shift": "Encourages December's romantic appeal and heritage pride, and enthusiastically supports the undercover mission against Flint (hoping to collect a relic)."
+        }
+      ],
+      "anchorQuotes": [
+        {
+          "quote": "Don’t allow yourself to be ashamed of your features that stand out, particularly if they’re a sign of your heritage.",
+          "speaker": "Sister Amaal",
+          "significance": "Marks Amaal's growth as a supportive voice countering the lifelong isolation caused by December's foreign appearance.",
+          "verified": true
+        },
+        {
+          "quote": "He won’t be expecting one of his targets to have the experience and memories of a woman with two marriages, two grandchildren, and a penchant for ignoring idiots.",
+          "speaker": "December",
+          "significance": "Encapsulates the central comedic and tactical premise driving Part II's climax as December targets Count Flint.",
+          "verified": true
+        }
+      ]
+    }
+  ],
+  "externalContext": {
+    "publicationHistory": "The Fires of December was published in 2026 as the third standalone Cosmere novel in Brandon Sanderson's Hoid's Travails sub-series, following Tress of the Emerald Sea and Yumi and the Nightmare Painter. Announced in December 2025 at the Dragonsteel Nexus convention in Salt Lake City, the novel debuted through Dragonsteel, LLC's March 2026 BackerKit crowdfunding campaign, Hoid's Storybook Collection, alongside four illustrated Cosmere picture books. That campaign included exclusive painted edges and two foil cover variants chosen after a backer poll. Illustrated by Tran Nguyen, the book reached crowdfunding backers digitally in September 2026 before its general ebook and audiobook release on October 6, 2026 (the audiobook, running 12 hours and 42 minutes, was produced by Macmillan Audio and narrated by Michael Kramer). Traditional hardcover editions followed on December 8, 2026, published by Tor Books in the United States (384 pages) and Gollancz in the United Kingdom, accompanied by a launch celebration at Dragonsteel Nexus 2026. Although marketed as a standalone entry point requiring no prior Cosmere reading, it is tied to the broader Cosmere canon.",
+    "authorContext": "Within Brandon Sanderson's bibliography, The Fires of December arrives during a transitional period following the December 2024 publication of Wind and Truth, which concluded the first five-book arc of The Stormlight Archive. Rather than immediately launching the next Stormlight arc or releasing Mistborn Era 3 (Ghostbloods) before completing its drafts, Sanderson used standalones such as Isles of the Emberdark and The Fires of December to explore new tones, corners of the Cosmere, and storytelling experiments. Set on the planet Miral, the novel continues Sanderson's creative pivot toward framed, character-voiced narratives mediated by Hoid, his recurring worldhopping trickster and storyteller. Like Tress of the Emerald Sea and Yumi and the Nightmare Painter, it pairs high-concept Cosmere metaphysics with intimate personal arcs and heavy visual collaboration with a featured illustrator. In his postscript, Sanderson notes that the book was written before public reactions to Wind and Truth emerged, and that he felt compelled to tell December's story in this specific structure even though beta readers found its tonal shifts polarizing.",
+    "genreAndLiteraryLineage": "The Fires of December operates at the intersection of secondary-world epic fantasy, fairy-tale fable, regression or second-chance fantasy, and low-spice romantasy. Drawing on the folkloric tradition of the Cassandra figure (a woman who foresees disaster and struggles to make entrenched authorities believe her) and the narrative arc of returning to one's youthful body with decades of lived memory, the book juxtaposes dark, heavy stakes with the cozy, episodic rhythm of a river-journey quest. Reviewers and readers have noted that where Tress of the Emerald Sea leaned wholeheartedly into whimsical fairy-tale adventure, The Fires of December often reads as an anti-fairy tale, opening with stark loss and endurance before pivoting into court intrigue, side quests, and banter. Sanderson plays straight certain romantasy and quest tropes, including the roguish, supposedly wicked nobleman and the rapid formation of a loyal found-family trio, while subverting expectations around the naive ingénue protagonist by placing an elderly woman's grief, pragmatism, and hard-won agency inside a twenty-something body.",
+    "historicalAndCulturalContext": "Published in the mid-2020s amid the commercial boom of romantasy and cozy fantasy on one hand, and sprawling interconnected cinematic universes on the other, The Fires of December visibly engages with contemporary genre conversations. Its focus on how society assigns rigid roles to women depending on age, marital status, and motherhood (moving from confusion over a childless woman to wary deference toward a solitary elder) resonates with ongoing feminist and literary discussions about visibility, aging, and social boxing. Similarly, its worldbuilding, centered on a civilization built around harvesting and depending on the colorful blood of a fallen demon, echoes historical resource-extraction economies and ecological anxiety, as a looming plague threatens the vital rivers sustaining the kingdom. Within Sanderson's own ecosystem, the book also reflects the shift in modern publishing toward direct-to-consumer crowdfunding, collector editions with commissioned interior art, and multi-format staggered releases designed to serve both dedicated fan communities and mainstream bookstore audiences.",
+    "criticalReception": "Because The Fires of December only reached wide hardcover release in December 2026, it has not yet gone through the annual cycle for major speculative fiction honors such as the Hugo, Nebula, or Locus Awards. Commercially, it proved a strong late-year hit, debuting at No. 5 on the Publishers Weekly hardcover fiction chart (December 21, 2026) and No. 6 on The New York Times hardcover fiction list (December 27, 2026). Reader reception is warm overall, holding around a 4.18 rating on Goodreads across more than 16,000 ratings, alongside enthusiastic reviews from genre outlets such as The BiblioSanctum and FanFiAddict. Praised elements include the inventive demon-blood worldbuilding, Tran Nguyen's lush illustrations, an emotionally devastating opening chapter that many fans rank among Sanderson's strongest writing, and a tightly plotted climax that delivers earned Cosmere payoffs. Common criticisms mirror debates surrounding Sanderson's recent output: sharp tonal whiplash between the grim opening and Hoid's lighter, sometimes contemporary comedic narration; compressed pacing in later chapters that summarizes events readers wished to see expanded; divisive romance dynamics involving age-gap discomfort; and a climax that leans heavily on broader Cosmere lore.",
+    "comparableWorks": [
+      {
+        "title": "Tress of the Emerald Sea",
+        "author": "Brandon Sanderson",
+        "connection": "Fellow standalone novel in Hoid's Travails, sharing Hoid's framed narration, a determined young woman voyaging across hazardous colored fluids, and standalone Cosmere accessibility, though Fires adopts a darker, heavier emotional register."
+      },
+      {
+        "title": "Uprooted",
+        "author": "Naomi Novik",
+        "connection": "Shares a dark storybook opening voice, a corrupting magical landscape rooted in mythic folklore, and a provincial woman confronting powerful, skeptical institutions with pragmatic resolve."
+      },
+      {
+        "title": "The First Fifteen Lives of Harry August",
+        "author": "Claire North",
+        "connection": "Explores the psychological and relational toll of carrying decades of accumulated memory back into a younger body to avert an impending catastrophe."
+      },
+      {
+        "title": "The Goblin Emperor",
+        "author": "Katherine Addison",
+        "connection": "Centers on an underestimated outsider entering a rigid royal court, where survival and reform depend on careful observation, compassion, and quiet solidarity rather than brute force."
+      },
+      {
+        "title": "Howl's Moving Castle",
+        "author": "Diana Wynne Jones",
+        "connection": "Inverts fairy-tale expectations around youth, old age, rumor, and roguish reputations, highlighting the stark differences in how society perceives and polices older versus younger women."
+      }
+    ],
+    "sources": []
+  },
+  "verification": {
+    "expectedChapters": 15,
+    "coveredChapters": 15,
+    "missingChapterIds": [],
+    "totalQuotes": 27,
+    "verifiedQuotes": 26,
+    "warnings": [],
+    "usage": {
+      "totalInputTokens": 329233,
+      "cachedInputTokens": 132375,
+      "totalOutputTokens": 33486,
+      "totalThoughtTokens": 4675,
+      "apiCalls": 6,
+      "durationSec": 189,
+      "estimatedCostUsd": 0.5914
+    }
+  }
+}

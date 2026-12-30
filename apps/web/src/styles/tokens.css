@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  --bg-paper: light-dark(#f2ede3, #121211);
+  --bg-stone: light-dark(#e5e0d4, #1d1c1a);
+  --bg-stone-hover: light-dark(#dcd6c7, #272522);
+  --bg-payoff: light-dark(#e6ebf5, #1b2236);
+  --rule: light-dark(#cfc9ba, #33312c);
+  --rule-strong: light-dark(#111111, #ede8de);
+
+  --ink: light-dark(#111111, #ede8de);
+  --ink-muted: light-dark(#47443e, #b5afa2);
+  --ink-inverse: light-dark(#ffffff, #111111);
+
+  --plane-ink: light-dark(#111111, #090908);
+  --plane-ink-fg: #f2ede3;
+  --plane-indigo: light-dark(#1e3a8a, #2648a8);
+  --plane-indigo-fg: #ffffff;
+  --plane-vermilion: light-dark(#c42e20, #d43e2f);
+  --plane-vermilion-fg: #ffffff;
+  --plane-gold: light-dark(#e5b32e, #e8b838);
+  --plane-gold-fg: #111111;
+
+  --verified: light-dark(#195942, #4cd49a);
+  --focus-ring: light-dark(#1e3a8a, #e8b838);
+
+  --font-display: "Schibsted Grotesk", system-ui, -apple-system, sans-serif;
+  --font-body: "Literata", Georgia, Cambria, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --masthead-h: 64px;
+  --measure: 66ch;
+}

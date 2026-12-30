@@ -23,4 +23,5 @@ out/
 .impeccable/questions/
 .impeccable/mocks/
 .impeccable/review/
+.impeccable/reference/
 .impeccable/critique/snapshots/

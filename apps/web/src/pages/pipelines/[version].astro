@@ -1,0 +1,80 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { PIPELINE_SPECS } from "../../lib/guides.ts";
+
+export function getStaticPaths() {
+  return PIPELINE_SPECS.map((spec) => ({
+    params: { version: spec.version },
+  }));
+}
+
+const { version } = Astro.params;
+const spec = PIPELINE_SPECS.find((p) => p.version === version);
+if (!spec) {
+  return Astro.redirect("/pipelines");
+}
+---
+
+<BaseLayout
+  title={`Pipeline ${spec.version}: ${spec.name} | Marginalia`}
+  description={spec.summary}
+  activeNav="pipelines"
+  readerHref="/pipelines"
+  readerLabel="All Pipelines"
+>
+  <div class="pipe-page">
+    <header class="pipe-header">
+      <div>
+        <h1>Pipeline {spec.version}: {spec.name}</h1>
+        <p class="book-byline">
+          Status: {spec.status.toUpperCase()} · Released {spec.releasedAt} · Default Model: {spec.defaultModel} · Context Model: {spec.contextModel}
+        </p>
+      </div>
+      <a class="btn-outline" href="/pipelines">
+        <span class="btn-outline-label">All Pipeline Benchmarks</span>
+        <span class="btn-outline-tab" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor">
+            <polygon points="2,1 11,6 2,11" />
+          </svg>
+        </span>
+      </a>
+    </header>
+
+    <section class="pipe-section">
+      <h2>Architecture Summary</h2>
+      <p class="prose-column" style="margin-bottom: 22px;">{spec.summary}</p>
+      <div class="pass-diagram">
+        {spec.passes.map((pass) => (
+          <div class="pass-block">
+            <div class="pass-bar" style={`background-color: ${pass.color}`} aria-hidden="true" />
+            <div class="pass-body">
+              <div class="pass-top">
+                <span class="mono pass-num">{pass.step}</span>
+                <span class="mono pass-model">{pass.model}</span>
+              </div>
+              <h3>{pass.title}</h3>
+              <p>{pass.detail}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="pipe-section">
+      <div class="guardrail-grid">
+        <div>
+          <h2>Guardrails</h2>
+          <ul class="guardrail-list">
+            {spec.guardrails.map((g) => <li>{g}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h2>Release Changelog</h2>
+          <ul class="guardrail-list">
+            {spec.changelog.map((c) => <li>{c}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

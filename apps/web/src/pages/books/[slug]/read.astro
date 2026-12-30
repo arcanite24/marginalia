@@ -1,0 +1,270 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ProductionColophon from "../../../components/ProductionColophon.astro";
+import SideBySideReader from "../../../components/SideBySideReader.tsx";
+import { loadAllBooks, loadBookBySlug } from "../../../lib/guides.ts";
+
+export function getStaticPaths() {
+  return loadAllBooks().map(({ entry }) => ({
+    params: { slug: entry.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const loaded = slug ? loadBookBySlug(slug) : null;
+if (!loaded) {
+  return Astro.redirect("/");
+}
+
+const { entry, guide } = loaded;
+---
+
+<BaseLayout
+  title={`${entry.title} Side-by-Side Reader | Marginalia`}
+  description={`Chapter-by-chapter plot summary and hindsight literary analysis for ${entry.title}.`}
+  activeNav="catalog"
+  readerHref={`/books/${entry.slug}`}
+  readerLabel="Book Hub Overview"
+>
+  <div class="reader-page-header">
+    <div class="reader-page-inner">
+      <div>
+        <h1>{entry.title}</h1>
+        <p class="book-byline">
+          {entry.author} · {entry.chapterCount} Chapters · Side-by-Side Plot Summary and Hindsight Analysis
+        </p>
+      </div>
+      <ProductionColophon revision={entry.revision} />
+    </div>
+  </div>
+
+  <SideBySideReader
+    client:load
+    bookSlug={entry.slug}
+    bookTitle={entry.title}
+    revisionId={entry.revision.revisionId}
+    revisionCount={entry.revisions.length}
+    chapters={guide.chapters}
+    themes={guide.themes}
+  />
+</BaseLayout>
+
+<style is:global>
+  .reader-page-header {
+    border-bottom: 2px solid var(--rule-strong);
+    background-color: var(--bg-paper);
+  }
+  .reader-page-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 32px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 410px);
+    gap: 24px;
+    align-items: center;
+  }
+  .reader-page-inner h1 {
+    font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+    font-weight: 800;
+  }
+  .reader-shell {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 32px 72px;
+  }
+  .reader-toolbar {
+    padding: 18px 0 20px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .reader-bar-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .reader-crumb {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+  }
+  .crumb-back {
+    font-weight: 700;
+  }
+  .reader-hint {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+  .reader-mode-switch {
+    display: inline-flex;
+    border: 1px solid var(--rule-strong);
+  }
+  .mode-tab {
+    min-height: 38px;
+    padding: 6px 14px;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mode-tab.is-active {
+    background-color: var(--plane-ink);
+    color: var(--plane-ink-fg);
+  }
+  .theme-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .theme-chip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 4px 10px;
+    border: 1px solid var(--rule);
+    background-color: var(--bg-paper);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .theme-chip-btn.is-selected {
+    border-color: var(--rule-strong);
+    background-color: var(--bg-stone);
+  }
+  .heatmap-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .heat-cell {
+    min-width: 30px;
+    height: 28px;
+    border: 1px solid var(--rule);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .heat-cell.is-current {
+    border-color: var(--plane-vermilion);
+    color: #ffffff;
+  }
+  .heat-cell.is-dim {
+    opacity: 0.35;
+  }
+  .reader-body {
+    padding-top: 28px;
+  }
+  .chapter-spread {
+    padding-bottom: 40px;
+    margin-bottom: 40px;
+    border-bottom: 2px solid var(--rule-strong);
+  }
+  .spread-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .spread-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+  }
+  .spread-beat {
+    margin-top: 6px;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 500;
+    max-width: 72ch;
+  }
+  .spread-meta {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+  .spread-themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .quotes-stack,
+  .payoff-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .quote-sig {
+    margin-top: 8px;
+    font-style: normal;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+  .inline-jump {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    font-weight: 800;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .delta-grid {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .delta-block {
+    padding: 14px 16px;
+    background-color: var(--bg-stone);
+    font-size: 0.875rem;
+  }
+  .delta-block h4 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+  .delta-block ul {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .chapter-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .pager-pos {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+  @media (max-width: 900px) {
+    .reader-page-inner,
+    .reader-shell {
+      padding-left: 18px;
+      padding-right: 18px;
+    }
+    .reader-page-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "world": "tanaka-plane-portrait",
+  "worldName": "Color-Plane Press",
+  "mode": "read",
+  "seedReference": "seed:09a9b7d791d4c10e",
+  "colorStrategy": "full-palette",
+  "themes": {
+    "paper": {
+      "bgPaper": "#f2ede3",
+      "bgStone": "#e5e0d4",
+      "rule": "#cfc9ba",
+      "ruleStrong": "#111111",
+      "ink": "#111111",
+      "inkMuted": "#47443e",
+      "planeIndigo": "#1e3a8a",
+      "planeVermilion": "#c42e20",
+      "planeGold": "#e5b32e",
+      "planeInk": "#111111",
+      "verified": "#195942"
+    },
+    "ink": {
+      "bgPaper": "#121211",
+      "bgStone": "#1d1c1a",
+      "rule": "#33312c",
+      "ruleStrong": "#ede8de",
+      "ink": "#ede8de",
+      "inkMuted": "#b5afa2",
+      "planeIndigo": "#2648a8",
+      "planeVermilion": "#d43e2f",
+      "planeGold": "#e8b838",
+      "planeInk": "#090908",
+      "verified": "#4cd49a"
+    }
+  },
+  "typography": {
+    "display": "Schibsted Grotesk",
+    "body": "Literata",
+    "mono": "JetBrains Mono",
+    "selfHostedDir": "apps/web/public/fonts"
+  },
+  "radius": {
+    "plane": "0px",
+    "control": "0px"
+  }
+}

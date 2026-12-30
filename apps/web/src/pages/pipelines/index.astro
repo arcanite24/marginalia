@@ -1,0 +1,325 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  PIPELINE_SPECS,
+  PRESET_COST_TABLE,
+  formatPercent,
+  formatUsd,
+  loadCatalog,
+} from "../../lib/guides.ts";
+
+const catalog = loadCatalog();
+const activePipeline = PIPELINE_SPECS[0]!;
+const allRuns = catalog.flatMap((book) =>
+  book.revisions.map((rev) => ({
+    bookSlug: book.slug,
+    bookTitle: book.title,
+    words: book.sourceWordCount,
+    rev,
+  })),
+);
+---
+
+<BaseLayout
+  title="Open Pipeline Showcase (v2.1) | Marginalia"
+  description="Pass-by-pass architecture, prompt guardrails, empirical model benchmarks, and real USD cost curves behind every Marginalia study guide."
+  activeNav="pipelines"
+  readerHref="/books/mistborn-the-final-empire/read"
+  readerLabel="Read v2.1 Output"
+>
+  <div class="pipe-page">
+    <header class="pipe-header">
+      <div>
+        <h1>Open Pipeline Showcase</h1>
+        <p class="book-byline">
+          Every Marginalia study guide is an immutable build from a named pipeline release. Inspect the exact passes, prompt guardrails, verification audits, and real USD receipts.
+        </p>
+      </div>
+      <div class="pipe-version-pills">
+        {PIPELINE_SPECS.map((spec) => (
+          <a
+            href={`/pipelines/${spec.version}`}
+            class={spec.status === "active" ? "btn-plane" : "btn-outline"}
+          >
+            {spec.status === "active" ? (
+              <span>{spec.version} Active Spec</span>
+            ) : (
+              <>
+                <span class="btn-outline-label">{spec.version} Legacy Spec</span>
+                <span class="btn-outline-tab" aria-hidden="true">
+                  <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor">
+                    <polygon points="2,1 11,6 2,11" />
+                  </svg>
+                </span>
+              </>
+            )}
+          </a>
+        ))}
+      </div>
+    </header>
+
+    <section class="pipe-section">
+      <h2>Production Architecture: {activePipeline.version} ({activePipeline.name})</h2>
+      <p class="prose-column" style="margin-bottom: 22px;">{activePipeline.summary}</p>
+
+      <div class="pass-diagram" role="list" aria-label="Pipeline v2.1 pass architecture">
+        {activePipeline.passes.map((pass) => (
+          <div class="pass-block" role="listitem">
+            <div class="pass-bar" style={`background-color: ${pass.color}`} aria-hidden="true" />
+            <div class="pass-body">
+              <div class="pass-top">
+                <span class="mono pass-num">{pass.step}</span>
+                <span class="mono pass-model">{pass.model}</span>
+              </div>
+              <h3>{pass.title}</h3>
+              <p>{pass.detail}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="pipe-section">
+      <h2>Live Seeded Calibration & Benchmark Runs</h2>
+      <p class="prose-column" style="margin-bottom: 18px;">
+        Real API runs audited against our verification suite. Compare the three empirical runs of <em>The Fires of December</em> directly in the{" "}
+        <a href="/books/the-fires-of-december/compare" style="font-weight: 700;">
+          side-by-side revision diff
+        </a>.
+      </p>
+      <div class="bible-table-wrap" tabindex="0" role="region" aria-label="Seeded calibration runs">
+        <table class="bible-table">
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Revision & Scope</th>
+              <th>Model</th>
+              <th>Chapters</th>
+              <th>Verified Quotes</th>
+              <th>Duration</th>
+              <th>Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            {allRuns.map(({ bookSlug, bookTitle, words, rev }) => (
+              <tr>
+                <td>
+                  <a href={`/books/${bookSlug}`}><strong>{bookTitle}</strong></a>
+                  <div class="table-sub">{words.toLocaleString()} source words</div>
+                </td>
+                <td class="mono">
+                  <a href={`/books/${bookSlug}/compare`}>{rev.pipelineVersion}</a>
+                  <div class="table-sub">{rev.scope}</div>
+                </td>
+                <td class="mono">{rev.model}</td>
+                <td class="mono">{rev.chaptersCovered}/{rev.chaptersExpected}</td>
+                <td class="mono">
+                  {rev.quotesVerified}/{rev.quotesTotal} (
+                  {formatPercent(rev.quotesVerified, rev.quotesTotal)})
+                </td>
+                <td class="mono">{rev.durationSec.toFixed(1)}s</td>
+                <td class="mono"><strong>{formatUsd(rev.costUsd)}</strong></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="pipe-section">
+      <h2>Mistborn Calibration Scorecard (15-Point Rubric)</h2>
+      <div class="scorecard-grid">
+        <div class="colophon-mosaic" role="region" aria-label="Mistborn calibration highlights">
+          <div class="colophon-tile tile-ink">
+            <span class="colophon-key">Rubric Verdict</span>
+            <span class="colophon-val">14/15 PASS · 1 PARTIAL · 0 FAIL</span>
+          </div>
+          <div class="colophon-tile tile-gold">
+            <span class="colophon-key">Middle-Book Depth</span>
+            <span class="colophon-val">+14.6% with Recency-Echo</span>
+          </div>
+          <div class="colophon-tile tile-indigo">
+            <span class="colophon-key">Verbatim Quotes</span>
+            <span class="colophon-val">80/81 Verified (98.8%)</span>
+          </div>
+          <div class="colophon-tile tile-stone">
+            <span class="colophon-key">Prose Hygiene</span>
+            <span class="colophon-val">0 non-quoted em-dashes · 15 sources</span>
+          </div>
+        </div>
+        <div class="prose-column">
+          <p>
+            Evaluated against Coppermind, SuperSummary, and LitCharts reference depth on <em>Mistborn: The Final Empire</em> (210,332 words, 41 chapters). Recency-Echo eliminated middle-book compression drop-off, while 2-step search grounding preserved every web citation without breaking structured JSON validation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pipe-section">
+      <h2>Preset Rate Card & Cost Curves</h2>
+      <div class="bible-table-wrap" tabindex="0" role="region" aria-label="Preset cost estimates">
+        <table class="bible-table">
+          <thead>
+            <tr>
+              <th>Preset</th>
+              <th>Model</th>
+              <th>Tier</th>
+              <th>Recency-Echo</th>
+              <th>Est. 100k Words</th>
+              <th>Est. 200k Words</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PRESET_COST_TABLE.map((row) => (
+              <tr>
+                <td class="mono"><strong>{row.preset}</strong></td>
+                <td class="mono">{row.model}</td>
+                <td class="mono">{row.tier}</td>
+                <td class="mono">{row.recencyEcho}</td>
+                <td class="mono">{row.est100kUsd}</td>
+                <td class="mono">{row.est200kUsd}</td>
+                <td>{row.notes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="pipe-section">
+      <h2>Published Prompt Guardrails & Roadmap</h2>
+      <div class="guardrail-grid">
+        <div>
+          <h3>Enforced Craft & Fairness Rules</h3>
+          <ul class="guardrail-list">
+            {activePipeline.guardrails.map((rule) => (
+              <li>{rule}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3>Planned Pipeline Releases</h3>
+          <ul class="guardrail-list">
+            <li>
+              <strong>v2.2 Two-Pass Skeleton Hybrid:</strong> Automatic skeleton handoff for 300k to 450k word epics and omnibus volumes.
+            </li>
+            <li>
+              <strong>Automated Faithfulness QA Badge:</strong> Optional post-hoc rubric audit (~$0.015 per book) attached to every published revision colophon.
+            </li>
+            <li>
+              <strong>Multi-Provider Adapters:</strong> Pluggable local CLI support for alternative long-context models while keeping the identical verification gate and receipt schema.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .pipe-page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 36px 32px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+  }
+  .pipe-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    border-bottom: 2px solid var(--rule-strong);
+    padding-bottom: 24px;
+  }
+  .pipe-header h1 {
+    font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+    font-weight: 800;
+  }
+  .pipe-version-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .pipe-section {
+    border-top: 1px solid var(--rule);
+    padding-top: 28px;
+  }
+  .pipe-section:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .pipe-section h2 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+  .pass-diagram {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 14px;
+  }
+  .pass-block {
+    background-color: var(--bg-stone);
+    display: flex;
+    flex-direction: column;
+  }
+  .pass-bar {
+    height: 8px;
+    width: 100%;
+  }
+  .pass-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pass-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+  .pass-num {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .pass-body h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .pass-body p {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  .scorecard-grid,
+  .guardrail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 36px;
+    align-items: start;
+  }
+  .guardrail-list {
+    margin: 12px 0 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    line-height: 1.55;
+  }
+  @media (max-width: 900px) {
+    .pipe-page {
+      padding: 24px 18px 60px;
+    }
+    .scorecard-grid,
+    .guardrail-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,157 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import RevisionCompare, { type ComparableRevisionPayload } from "../../../components/RevisionCompare.tsx";
+import { loadAllBooks, loadAllRevisionsForBook } from "../../../lib/guides.ts";
+
+export function getStaticPaths() {
+  return loadAllBooks().map(({ entry }) => ({
+    params: { slug: entry.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const data = slug ? loadAllRevisionsForBook(slug) : null;
+if (!data) {
+  return Astro.redirect("/");
+}
+
+const payload: ComparableRevisionPayload[] = data.revisions.map(({ revision, guide }) => ({
+  revision,
+  chapters: guide.chapters,
+}));
+---
+
+<BaseLayout
+  title={`Compare Revisions: ${data.entry.title} | Marginalia`}
+  description={`Side-by-side pipeline version and model comparison for ${data.entry.title}.`}
+  activeNav="catalog"
+  readerHref={`/books/${data.entry.slug}/read`}
+  readerLabel="Side-by-Side Reader"
+>
+  <div class="compare-page">
+    <header class="compare-header">
+      <div>
+        <h1>Revision Ledger: {data.entry.title}</h1>
+        <p class="book-byline">
+          {data.entry.author} · {data.revisions.length} recorded run{data.revisions.length === 1 ? "" : "s"} · Transparent model, quote verification, cost, and chapter prose diffs
+        </p>
+      </div>
+      <div class="compare-header-links">
+        <a class="btn-outline" href={`/books/${data.entry.slug}`}>
+          <span class="btn-outline-label">Back to Book Hub</span>
+          <span class="btn-outline-tab" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor">
+              <polygon points="2,1 11,6 2,11" />
+            </svg>
+          </span>
+        </a>
+      </div>
+    </header>
+
+    <RevisionCompare
+      client:load
+      bookSlug={data.entry.slug}
+      bookTitle={data.entry.title}
+      revisions={payload}
+    />
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .compare-page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 36px 32px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .compare-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 2px solid var(--rule-strong);
+    padding-bottom: 22px;
+  }
+  .compare-header h1 {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+  }
+  .compare-banner {
+    padding: 16px 20px;
+    background-color: var(--bg-stone);
+    border: 1px solid var(--rule-strong);
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .compare-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .compare-selectors {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .compare-select-box {
+    padding: 18px 20px;
+    background-color: var(--bg-stone);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .compare-select-box label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .compare-select-box select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 12px;
+    background-color: var(--bg-paper);
+    border: 1px solid var(--rule-strong);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .rev-note {
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    line-height: 1.45;
+  }
+  .compare-prose-section {
+    border-top: 2px solid var(--rule-strong);
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .compare-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .compare-page {
+      padding: 24px 18px 60px;
+    }
+    .compare-selectors {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

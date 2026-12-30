@@ -1,0 +1,54 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Contribute via CLI | Marginalia"
+  activeNav="contribute"
+  readerHref="/books/mistborn-the-final-empire/read"
+  readerLabel="Open Full Reader"
+>
+  <div class="doc-container">
+    <header class="doc-header">
+      <h1>Contribute a Study Guide Locally</h1>
+      <p class="book-byline">
+        Run <code class="mono">@marginalia/pipeline</code> on your own legally owned EPUB and submit only the verified study guide JSON and cost receipt.
+      </p>
+    </header>
+    <div class="prose-column">
+      <p>
+        Marginalia never hosts, caches, or redistributes copyrighted source EPUB or PDF files. Contributors run the open-source pipeline locally with their own API key; the CLI parses the book in memory, generates the transformative study guide, snaps verbatim anchor quotes (strictly at or below 40 words), checks for em-dashes and full chapter coverage, and writes a verifiable JSON artifact ready for review.
+      </p>
+    </div>
+    <pre class="cli-block mono"><code>pnpm --filter @marginalia/pipeline guide ./path/to/your-book.epub \
+  --preset balanced \
+  --out ./out/my-book-guide</code></pre>
+  </div>
+</BaseLayout>
+
+<style>
+  .doc-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 36px 32px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .doc-header {
+    border-bottom: 2px solid var(--rule-strong);
+    padding-bottom: 20px;
+  }
+  .doc-header h1 {
+    font-size: clamp(1.85rem, 3.4vw, 2.5rem);
+    font-weight: 800;
+  }
+  .cli-block {
+    padding: 18px 20px;
+    background-color: var(--plane-ink);
+    color: var(--plane-ink-fg);
+    overflow-x: auto;
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+</style>
