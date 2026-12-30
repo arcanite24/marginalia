@@ -13,7 +13,9 @@ export const NO_TEXT_ENDING =
 export const KEEP_UNCHANGED =
   "Keep all other visible details, identity likenesses, palette, brushwork, and composition unchanged.";
 export const STYLE_ANCHOR_ROLE =
-  "governs painting medium, oil-and-gouache brushwork, edge treatment, lighting discipline, and pigment palette; do not copy its subject or panel layout";
+  "governs painting medium, brushwork, edge treatment, lighting discipline, and pigment palette; do not copy its subject or layout";
+export const FULL_BLEED_OIL_CONTRACT =
+  "Full-bleed oil painting on primed woven linen extending edge-to-edge to all four borders with zero parchment margin, zero paper frame, and zero vignette border. Forms are sculpted purely by broad directional bristle strokes, temperature shifts, and value transitions with zero dark contour outlines. Lost edges dissolve naturally into deep warm-umber shadows while crisp brushwork concentrates solely on the focal plane.";
 
 export const MAX_ANTI_GENERIC_RULES_PER_SHOT = 4;
 export const MAX_NB3_INPUT_IMAGES = 13;
@@ -39,6 +41,8 @@ const GOVERNS_BY_KIND: Record<Nb3ReferenceKind, string> = {
 export type Nb3PromptInput =
   | { role: "edit-target" }
   | { role: "style" }
+  | { role: "style-macro"; focus: string; exclude: string }
+  | { role: "style-brushwork" }
   | { role: "reference"; label: string; kind: Nb3ReferenceKind };
 
 export class VisualPromptContractError extends Error {
@@ -97,6 +101,14 @@ export function formatNumberedImageRoles(inputs: readonly Nb3PromptInput[]): str
       lines.push("Use Image 1 as the base image to edit.");
     } else if (item.role === "style") {
       lines.push(`Use Image ${num} as the master style anchor: ${STYLE_ANCHOR_ROLE}.`);
+    } else if (item.role === "style-macro") {
+      lines.push(
+        `Use Image ${num} solely for ${item.focus.trim()}; do not copy ${item.exclude.trim()}.`,
+      );
+    } else if (item.role === "style-brushwork") {
+      lines.push(
+        `Use Image ${num} solely for physical paint thickness, hog-bristle impasto drag, and primed woven canvas tooth; copy zero subject matter.`,
+      );
     } else {
       const label = item.label.trim();
       if (!label) {
@@ -141,6 +153,7 @@ export function compilePlatePrompt(opts: {
   identity: VisualIdentitySpec;
   localRules?: readonly string[];
   isEdit?: boolean;
+  fullBleedOil?: boolean;
 }): string {
   const roleLines = formatNumberedImageRoles(opts.inputs);
   const parts: string[] = [
@@ -150,6 +163,7 @@ export function compilePlatePrompt(opts: {
       ? [opts.localRules.slice(0, MAX_ANTI_GENERIC_RULES_PER_SHOT).join(" ")]
       : []),
     opts.isEdit ? KEEP_UNCHANGED : opts.identity.styleBlock.trim(),
+    ...(opts.fullBleedOil && !opts.isEdit ? [FULL_BLEED_OIL_CONTRACT] : []),
     NO_TEXT_ENDING,
   ].filter(Boolean);
 

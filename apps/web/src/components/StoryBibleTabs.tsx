@@ -288,6 +288,14 @@ export default function StoryBibleTabs({
                     </div>
                   ))}
                 </div>
+                {visualBible.stylePack && (
+                  <p className="table-sub">
+                    <strong>CC0 Museum Reference Pack ({visualBible.stylePack.name}):</strong>{" "}
+                    {visualBible.stylePack.works
+                      .map((w) => `${w.artist}, "${w.title}" (${w.year}, ${w.museum}, ${w.license})`)
+                      .join(" · ")}
+                  </p>
+                )}
               </div>
             )}
 

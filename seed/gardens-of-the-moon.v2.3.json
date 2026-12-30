@@ -15,12 +15,12 @@
     "totalChapters": 26,
     "model": "gemini-helium",
     "contextModel": "gemini-helium",
-    "pipelineVersion": "v2.2",
+    "pipelineVersion": "v2.3",
     "preset": "balanced",
     "serviceTier": "standard",
     "thinkingLevel": "low",
     "recencyEcho": true,
-    "generatedAt": "2026-12-30T05:00:17.706Z",
+    "generatedAt": "2026-12-30T16:26:53.715Z",
     "coverDataUrl": null,
     "referenceMatter": {
       "hasDramatisPersonae": true,
@@ -1244,6 +1244,7 @@
         "plateNumber": "I",
         "kind": "scene",
         "identityId": "house",
+        "stagingMode": "single-pass",
         "caption": "Young Ganoes Paran watches the Mouse Quarter burn below Mock's Hold.",
         "depictedCharacterIds": [
           "ganoes-stabro-paran"
@@ -1253,12 +1254,12 @@
           "ganoes-stabro-paran@ch-013"
         ],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-013.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-013.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-013.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-013.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-013.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-013.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.781,
-        "einkContrastSpread": 213,
+        "qaScore": 0.974,
+        "einkContrastSpread": 112,
         "regenerations": 0
       }
     },
@@ -1449,6 +1450,7 @@
         "plateNumber": "II",
         "kind": "scene",
         "identityId": "house",
+        "stagingMode": "single-pass",
         "caption": "Cotillion's shadow claims the lone fishergirl along the Itko Kan road.",
         "depictedCharacterIds": [
           "sorry-apsalar"
@@ -1458,12 +1460,12 @@
           "sorry-apsalar@ch-015"
         ],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-015.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-015.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-015.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-015.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-015.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-015.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.957,
-        "einkContrastSpread": 196,
+        "qaScore": 0.981,
+        "einkContrastSpread": 115,
         "regenerations": 0
       }
     },
@@ -1611,6 +1613,7 @@
         "plateNumber": "III",
         "kind": "location",
         "identityId": "house",
+        "stagingMode": "notan-twostage",
         "caption": "Moon's Spawn hangs scarred above the battered siege plain of Pale.",
         "depictedCharacterIds": [
           "tattersail"
@@ -1618,12 +1621,12 @@
         "depictedLocationId": "moons-spawn",
         "entityStateIds": [],
         "aspectRatio": "16:9",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-016.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-016.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-016.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-016.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-016.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-016.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.925,
-        "einkContrastSpread": 204,
+        "qaScore": 0.888,
+        "einkContrastSpread": 143,
         "regenerations": 0
       }
     },
@@ -1788,6 +1791,7 @@
         "plateNumber": "IV",
         "kind": "scene",
         "identityId": "house",
+        "stagingMode": "single-pass",
         "caption": "Captain Paran walks into a quiet Pale alley where Sorry waits in darkness.",
         "depictedCharacterIds": [
           "ganoes-stabro-paran",
@@ -1799,12 +1803,12 @@
           "sorry-apsalar@ch-015"
         ],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-017.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-017.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-017.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-017.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-017.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-017.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.928,
-        "einkContrastSpread": 204,
+        "qaScore": 0.98,
+        "einkContrastSpread": 83,
         "regenerations": 0
       }
     },
@@ -1982,6 +1986,7 @@
         "plateNumber": "V",
         "kind": "scene",
         "identityId": "house",
+        "stagingMode": "notan-twostage",
         "caption": "Paran wakes on the threshold of Hood's Gate holding Oponn's gift.",
         "depictedCharacterIds": [
           "ganoes-stabro-paran"
@@ -1991,12 +1996,12 @@
           "ganoes-stabro-paran@ch-017"
         ],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-018.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-018.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-018.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-018.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-018.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-018.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.973,
-        "einkContrastSpread": 196,
+        "qaScore": 0.979,
+        "einkContrastSpread": 143,
         "regenerations": 0
       }
     },
@@ -2155,6 +2160,7 @@
         "plateNumber": "VI",
         "kind": "scene",
         "identityId": "house",
+        "stagingMode": "single-pass",
         "caption": "Crokus catches Oponn's spinning coin above the blue-lit rooftops of Darujhistan.",
         "depictedCharacterIds": [
           "crokus-younghand"
@@ -2162,12 +2168,12 @@
         "depictedLocationId": "darujhistan",
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-020.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-020.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-020.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-020.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-020.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-020.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.96,
-        "einkContrastSpread": 200,
+        "qaScore": 0.979,
+        "einkContrastSpread": 75,
         "regenerations": 0
       }
     },
@@ -2325,6 +2331,7 @@
         "plateNumber": "VII",
         "kind": "location",
         "identityId": "house",
+        "stagingMode": "notan-twostage",
         "caption": "Anomander Rake descends into the night-shrouded heart of Darujhistan.",
         "depictedCharacterIds": [
           "anomander-rake"
@@ -2332,12 +2339,12 @@
         "depictedLocationId": "darujhistan",
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-021.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-021.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-021.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-021.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-021.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-021.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.884,
-        "einkContrastSpread": 199,
+        "qaScore": 0.955,
+        "einkContrastSpread": 138,
         "regenerations": 0
       }
     },
@@ -2500,6 +2507,7 @@
         "plateNumber": "VIII",
         "kind": "scene",
         "identityId": "house",
+        "stagingMode": "single-pass",
         "caption": "Kruppe stands at the edge of his dream beside the quiet presence of an Elder God.",
         "depictedCharacterIds": [
           "kruppe"
@@ -2507,12 +2515,12 @@
         "depictedLocationId": null,
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-022.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-022.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-022.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-022.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-022.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-022.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.951,
-        "einkContrastSpread": 200,
+        "qaScore": 0.976,
+        "einkContrastSpread": 131,
         "regenerations": 0
       }
     },
@@ -2618,6 +2626,7 @@
         "plateNumber": "IX",
         "kind": "scene",
         "identityId": "house",
+        "stagingMode": "single-pass",
         "caption": "Sergeant Whiskeyjack stares across Lake Azur toward the sleeping city.",
         "depictedCharacterIds": [
           "sergeant-whiskeyjack"
@@ -2627,12 +2636,12 @@
           "sergeant-whiskeyjack@ch-016"
         ],
         "aspectRatio": "16:9",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-024.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-024.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-024.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-024.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-024.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-024.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.96,
-        "einkContrastSpread": 201,
+        "qaScore": 0.981,
+        "einkContrastSpread": 96,
         "regenerations": 0
       }
     },
@@ -2953,6 +2962,7 @@
         "plateNumber": "X",
         "kind": "scene",
         "identityId": "house",
+        "stagingMode": "single-pass",
         "caption": "Tattersail unleashes Thyr inside Tellann's ancient stillness on the Rhivi Plain.",
         "depictedCharacterIds": [
           "tattersail"
@@ -2960,13 +2970,13 @@
         "depictedLocationId": null,
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-026.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-026.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-026.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-026.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-026.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-026.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.73,
-        "einkContrastSpread": 202,
-        "regenerations": 1
+        "qaScore": 0.975,
+        "einkContrastSpread": 159,
+        "regenerations": 0
       }
     },
     {
@@ -3548,6 +3558,7 @@
         "plateNumber": "XI",
         "kind": "location",
         "identityId": "house",
+        "stagingMode": "notan-twostage",
         "caption": "Adjunct Lorn approaches the silent stone marker of Raest's Barrow.",
         "depictedCharacterIds": [
           "adjunct-lorn"
@@ -3555,12 +3566,12 @@
         "depictedLocationId": "raests-barrow",
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-032.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-032.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-032.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-032.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-032.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-032.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.948,
-        "einkContrastSpread": 190,
+        "qaScore": 0.96,
+        "einkContrastSpread": 157,
         "regenerations": 0
       }
     },
@@ -3994,6 +4005,7 @@
         "plateNumber": "XII",
         "kind": "location",
         "identityId": "house",
+        "stagingMode": "notan-twostage",
         "caption": "Anomander Rake keeps vigil atop the mossy stones of K'rul's Belfry.",
         "depictedCharacterIds": [
           "anomander-rake"
@@ -4001,12 +4013,12 @@
         "depictedLocationId": "kruls-belfry",
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-036.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-036.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-036.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-036.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-036.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-036.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.972,
-        "einkContrastSpread": 209,
+        "qaScore": 0.978,
+        "einkContrastSpread": 108,
         "regenerations": 0
       }
     },
@@ -5037,6 +5049,7 @@
         "plateNumber": "XIII",
         "kind": "scene",
         "identityId": "house",
+        "stagingMode": "single-pass",
         "caption": "Ganoes Paran lifts Lorn's rust-red Otataral sword in the quiet alley after the Fete.",
         "depictedCharacterIds": [
           "ganoes-stabro-paran",
@@ -5047,12 +5060,12 @@
           "ganoes-stabro-paran@ch-043"
         ],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-043.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-043.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-043.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-043.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-043.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-043.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.97,
-        "einkContrastSpread": 206,
+        "qaScore": 0.983,
+        "einkContrastSpread": 80,
         "regenerations": 0
       }
     },
@@ -5227,6 +5240,7 @@
         "plateNumber": "XIV",
         "kind": "scene",
         "identityId": "house",
+        "stagingMode": "single-pass",
         "caption": "Crokus casts Oponn's coin into the western sea.",
         "depictedCharacterIds": [
           "crokus-younghand"
@@ -5234,12 +5248,12 @@
         "depictedLocationId": null,
         "entityStateIds": [],
         "aspectRatio": "2:3",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-045.webp",
-        "thumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-045.thumb.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/plate-ch-045.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-045.webp",
+        "thumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-045.thumb.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/plate-ch-045.eink.jpg",
         "model": "gemini-nano-banana-3",
-        "qaScore": 0.961,
-        "einkContrastSpread": 203,
+        "qaScore": 0.972,
+        "einkContrastSpread": 129,
         "regenerations": 0
       }
     }
@@ -5355,15 +5369,49 @@
   "visualBible": {
     "model": "gemini-nano-banana-3",
     "qaModel": "gemini-decision-2",
+    "stylePack": {
+      "id": "dark-romantic-oil",
+      "name": "Dark Romantic & Chiaroscuro Oil",
+      "description": "Heavy 19th-century oil-on-canvas brushwork, alla prima dark-ground portraits, weathered mineral architecture, and luminous stormy firelight. Ideal for Malazan and grimdark military epics.",
+      "works": [
+        {
+          "role": "portrait",
+          "artist": "John Singer Sargent",
+          "title": "The Cossack",
+          "year": "c. 1880s",
+          "museum": "Cleveland Museum of Art",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://openaccess-cdn.clevelandart.org/1927.397/1927.397_web.jpg"
+        },
+        {
+          "role": "landscape",
+          "artist": "Arnold Bocklin",
+          "title": "Ruin by the Sea",
+          "year": "1881",
+          "museum": "Cleveland Museum of Art",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://openaccess-cdn.clevelandart.org/1979.57/1979.57_web.jpg"
+        },
+        {
+          "role": "atmosphere",
+          "artist": "Joseph Mallord William Turner",
+          "title": "The Burning of the Houses of Lords and Commons, 16 October 1834",
+          "year": "1835",
+          "museum": "Cleveland Museum of Art",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://openaccess-cdn.clevelandart.org/1942.647/1942.647_web.jpg"
+        }
+      ]
+    },
     "identities": [
       {
         "id": "house",
-        "name": "Collector Press Concept Art",
-        "purpose": "Unified traditional oil-and-gouache interior plates, character studies, and architectural scenes for Gardens of the Moon: Book One of the Malazan Book of the Fallen.",
-        "medium": "Traditional oil and opaque matte gouache on toothy primed linen, scanned with subtle dry-brush paper grain like a limited-edition collector press frontispiece.",
-        "brushworkAndEdges": "Confident painter's planes with sharp focal edges on faces, architecture, and foreground silhouettes; looser atmospheric strokes in distant mist, smoke, and skies.",
-        "lightingPolicy": "Scene-driven naturalistic lighting (overcast daylight, oil-lamp warmth, moonlit stone, stormfront glare) rather than a uniform dark cinematic teal-and-orange grade.",
-        "palettePolicy": "Earthy mineral pigments anchored by deep carbon umber shadows, warm ochre highlights, and restrained book accents: Malazan Iron Slate (#2B3036), Darujhistan Blue Fire (#2C7DA0), Otataral Rust (#9E472A), Aged Parchment Gold (#C8A96E), Shadow Ink (#111318). Local colors of cloth, skin, stone, and metal survive lighting honestly.",
+        "name": "Archival Master Oil Plates",
+        "purpose": "Unified full-bleed classical oil paintings, dark-ground gallery portraits, and monumental scenes for Gardens of the Moon: Book One of the Malazan Book of the Fallen.",
+        "medium": "Full-bleed 19th-century oil on primed woven linen, painted edge-to-edge with visible hog-bristle impasto, dry-brush scumbling, and translucent dark umber glazes.",
+        "brushworkAndEdges": "Forms defined strictly by value and temperature planes with zero dark comic outlines; lost edges dissolve into unified deep shadows while crisp brushwork locks onto the single focal plane.",
+        "lightingPolicy": "Strong 70/20/10 chiaroscuro and naturalistic scene lighting (stormlight, fireglow, overcast daylight, torchlit shadow) rather than uniform midtone flatness or artificial rim-light halos.",
+        "palettePolicy": "Traditional mineral oil pigments (raw umber, bone black, yellow ochre, Venetian red, Prussian slate) anchored by book accents: Malazan Iron Slate (#2B3036), Darujhistan Blue Fire (#2C7DA0), Otataral Rust (#9E472A), Aged Parchment Gold (#C8A96E), Shadow Ink (#111318). Natural local colors survive lighting honestly.",
         "preserveLocalColors": true,
         "spotPalette": [
           {
@@ -5394,13 +5442,14 @@
         ],
         "prohibitions": [
           "No text, lettering, titles, captions, signatures, or watermarks",
-          "No glossy digital airbrushing, plastic skin, or CGI video-game armor shine",
-          "No neon laser particle clouds or generic glowing magic auras",
+          "No fake parchment margins, feathered deckled edges, or decorative vignette borders",
+          "No dark comic-book outlines, glossy digital airbrushing, plastic skin, or CGI armor shine",
+          "No glowing weapon runes, neon magic cracks, or generic floating particle clouds",
           "No living-artist imitation or franchise visual borrowings"
         ],
-        "styleBlock": "Collector fine-art fantasy book plate painted in matte oil and opaque gouache on textured rag linen. Disciplined visible brushwork, sculptural shadow masses, crisp architectural geometry, realistic human proportions, natural local colors preserved under atmospheric light. Restrained traditional pigment harmonies; crisp dark value anchors for clean print reproduction. Gritty painterly realism rendered with heavy oil-impasto shadows, weathered stone, soot-stained iron, and cool blue gaslight contrasting warm amber hearth glow. Atmospheric depth emphasizes dust, rain-slicked rooftops, and ancient subterranean strata.",
+        "styleBlock": "Full-bleed 19th-century oil painting on primed woven linen extending edge-to-edge to all four borders with zero margin, zero parchment frame, and zero vignette. Forms are sculpted by broad directional hog-bristle strokes, temperature shifts, and 60% unified umber shadow grouping with zero dark contour outlines. Lost edges dissolve into shadow while crisp brushwork concentrates solely on the focal plane. Gritty painterly realism rendered with heavy oil-impasto shadows, weathered stone, soot-stained iron, and cool blue gaslight contrasting warm amber hearth glow. Atmospheric",
         "anchorAssetKeys": [
-          "guides/gardens-of-the-moon/v2.2/plates/style-anchor.webp"
+          "guides/gardens-of-the-moon/v2.3/plates/style-anchor.webp"
         ]
       },
       {
@@ -5442,8 +5491,9 @@
         ],
         "prohibitions": [
           "No text, lettering, titles, captions, signatures, or watermarks",
-          "No glossy digital airbrushing, plastic skin, or CGI video-game armor shine",
-          "No neon laser particle clouds or generic glowing magic auras",
+          "No fake parchment margins, feathered deckled edges, or decorative vignette borders",
+          "No dark comic-book outlines, glossy digital airbrushing, plastic skin, or CGI armor shine",
+          "No glowing weapon runes, neon magic cracks, or generic floating particle clouds",
           "No living-artist imitation or franchise visual borrowings",
           "Absolutely zero map labels, place names, compass letters, or invented calligraphy on the map image"
         ],
@@ -5489,8 +5539,9 @@
         ],
         "prohibitions": [
           "No text, lettering, titles, captions, signatures, or watermarks",
-          "No glossy digital airbrushing, plastic skin, or CGI video-game armor shine",
-          "No neon laser particle clouds or generic glowing magic auras",
+          "No fake parchment margins, feathered deckled edges, or decorative vignette borders",
+          "No dark comic-book outlines, glossy digital airbrushing, plastic skin, or CGI armor shine",
+          "No glowing weapon runes, neon magic cracks, or generic floating particle clouds",
           "No living-artist imitation or franchise visual borrowings",
           "No Latin mottos, scrolls with text, or metallic 3D game-logo rendering"
         ],
@@ -5498,8 +5549,8 @@
         "anchorAssetKeys": []
       }
     ],
-    "styleAnchorAssetKey": "guides/gardens-of-the-moon/v2.2/plates/style-anchor.webp",
-    "styleAnchorThumbKey": "guides/gardens-of-the-moon/v2.2/plates/style-anchor.thumb.webp",
+    "styleAnchorAssetKey": "guides/gardens-of-the-moon/v2.3/plates/style-anchor.webp",
+    "styleAnchorThumbKey": "guides/gardens-of-the-moon/v2.3/plates/style-anchor.thumb.webp",
     "dossiers": [
       {
         "entityId": "ganoes-stabro-paran",
@@ -5548,9 +5599,9 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Ganoes Stabro Paran, a lean young Malazan captain in weathered dark iron half-plate over oiled leather, crimson sash muted with dust, gripping a rust-red Otataral longsword, alert stoic expression, neutral slate backdrop, directional oil-painterly rim light.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-ganoes-stabro-paran.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-ganoes-stabro-paran.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-ganoes-stabro-paran.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-ganoes-stabro-paran.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-ganoes-stabro-paran.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-ganoes-stabro-paran.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -5599,9 +5650,9 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Sergeant Whiskeyjack, a weathered veteran soldier in scarred iron plate and a salt-stained wool cloak, iron-grey beard, steady weary eyes, resting a hand on a worn campaign sword hilt, muted slate background.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-sergeant-whiskeyjack.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-sergeant-whiskeyjack.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-sergeant-whiskeyjack.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-sergeant-whiskeyjack.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-sergeant-whiskeyjack.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-sergeant-whiskeyjack.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -5643,9 +5694,9 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Tattersail, a heavyset woman mage in dark soot-stained wool robes belted with brass pouches, holding a single lacquered wooden Deck of Dragons card glowing faintly amber, resolute expression, dark moody studio backdrop.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-tattersail.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-tattersail.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-tattersail.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-tattersail.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-tattersail.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-tattersail.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -5687,9 +5738,9 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Adjunct Lorn, a disciplined woman in tailored matte-black Imperial armor and a severe dark cloak, drawing a distinctive rust-red Otataral longsword, cold focused gaze, neutral dark grey backdrop.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-adjunct-lorn.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-adjunct-lorn.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-adjunct-lorn.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-adjunct-lorn.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-adjunct-lorn.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-adjunct-lorn.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -5720,9 +5771,9 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Kruppe, a short rotund man with a knowing smile, layered worn crimson and ochre velvet waistcoat, soft linen scarf, holding a sugar-dusted pastry delicately in one hand, warm amber tavern rim light against shadow.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-kruppe.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-kruppe.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-kruppe.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-kruppe.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-kruppe.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-kruppe.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -5763,9 +5814,9 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Crokus Younghand, a slender seventeen-year-old street thief in a patched grey wool tunic and soft leather boots, coiled rope at his belt, tossing a small gleaming gold coin with nervous wonder, cool blue night rim light.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-crokus-younghand.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-crokus-younghand.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-crokus-younghand.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-crokus-younghand.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-crokus-younghand.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-crokus-younghand.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -5796,9 +5847,9 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Sorry, a slight young woman with dark tied-back hair wearing worn oversized Imperial leather armor, coiled in quiet deadly stillness, faint glint of a hidden dagger, cool shadowed slate backdrop.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-sorry-apsalar.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-sorry-apsalar.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-sorry-apsalar.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-sorry-apsalar.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-sorry-apsalar.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-sorry-apsalar.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -5843,9 +5894,9 @@
           }
         ],
         "referencePromptSpec": "Full-length character study of Anomander Rake, a towering seven-foot-tall dark-skinned Tiste Andii nobleman with long silver hair, weathered matte-black armor and tattered midnight cloak, gripping the colossal black two-handed greatsword Dragnipur, faint silver-blue moonlight rim.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-anomander-rake.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-anomander-rake.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-anomander-rake.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-anomander-rake.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-anomander-rake.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-anomander-rake.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -5875,9 +5926,9 @@
           }
         ],
         "referencePromptSpec": "Wide architectural study of Moon's Spawn, a massive jagged black basalt fortress floating silently above low storm clouds, scarred stone bastions, minuscule distant pinpoints of cold amber light, dramatic overcast sky.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-moons-spawn.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-moons-spawn.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-moons-spawn.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-moons-spawn.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-moons-spawn.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-moons-spawn.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -5907,9 +5958,9 @@
           }
         ],
         "referencePromptSpec": "Panoramic architectural view of Darujhistan at twilight, tiered stone domes and slate rooftops cascading toward the dark waters of Lake Azur, thousands of steady blue gaslight lanterns glowing across winding streets, moody atmospheric mist.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-darujhistan.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-darujhistan.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-darujhistan.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-darujhistan.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-darujhistan.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-darujhistan.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -5940,9 +5991,9 @@
           }
         ],
         "referencePromptSpec": "Architectural plate of K'rul's Belfry at night, a tall weathered stone bell tower rising from a deserted mossy courtyard, crooked iron arches, distant blue gaslight haze over surrounding Darujhistan rooftops.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-kruls-belfry.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-kruls-belfry.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-kruls-belfry.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-kruls-belfry.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-kruls-belfry.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-kruls-belfry.eink.jpg",
         "qaScore": 0.92
       },
       {
@@ -5973,9 +6024,9 @@
           }
         ],
         "referencePromptSpec": "Landscape plate of Raest's Barrow in the barren Gadrobi Hills, a sunken earthen mound crowned with a massive fractured basalt slab, pale frost creeping across dry windblown scrub under a leaden dawn sky.",
-        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-raests-barrow.webp",
-        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-raests-barrow.thumb.webp",
-        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/master-raests-barrow.eink.jpg",
+        "masterPlateAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-raests-barrow.webp",
+        "masterThumbAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-raests-barrow.thumb.webp",
+        "masterEinkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/master-raests-barrow.eink.jpg",
         "qaScore": 0.92
       }
     ],
@@ -6122,24 +6173,24 @@
         "name": "Bridgeburners Ninth Squad Sigil",
         "factionOrConcept": "The Bridgeburners",
         "blazonSpec": "A charred stone bridge arch wreathed in dull ember-red flame stamped on a circle of blackened iron",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/heraldry-heraldry-bridgeburners.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/heraldry-heraldry-bridgeburners.eink.jpg"
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/heraldry-heraldry-bridgeburners.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/heraldry-heraldry-bridgeburners.eink.jpg"
       },
       {
         "id": "heraldry-malazan-claw",
         "name": "Malazan Imperial Claw",
         "factionOrConcept": "The Malazan Empire",
         "blazonSpec": "A stark crimson talon grasping a pale blue globe set on a field of storm-grey iron",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/heraldry-heraldry-malazan-claw.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/heraldry-heraldry-malazan-claw.eink.jpg"
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/heraldry-heraldry-malazan-claw.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/heraldry-heraldry-malazan-claw.eink.jpg"
       },
       {
         "id": "heraldry-oponn-coin",
         "name": "Oponn's Two-Headed Coin",
         "factionOrConcept": "Oponn (Ascendants of Chance)",
         "blazonSpec": "A heavy tarnished gold disc stamped with twin mirrored laughing-and-weeping faces worn smooth at the rim",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/heraldry-heraldry-oponn-coin.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/heraldry-heraldry-oponn-coin.eink.jpg"
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/heraldry-heraldry-oponn-coin.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/heraldry-heraldry-oponn-coin.eink.jpg"
       }
     ],
     "atlasMaps": [
@@ -6148,8 +6199,8 @@
         "title": "Northern Genabackis & Darujhistan",
         "region": "Genabackis",
         "caption": "Regional relief map covering Pale, the Rhivi Plain, Lake Azur, Darujhistan, and the Gadrobi Hills.",
-        "webAssetKey": "guides/gardens-of-the-moon/v2.2/plates/atlas-map-northern-genabackis.webp",
-        "einkAssetKey": "guides/gardens-of-the-moon/v2.2/plates/atlas-map-northern-genabackis.eink.jpg",
+        "webAssetKey": "guides/gardens-of-the-moon/v2.3/plates/atlas-map-northern-genabackis.webp",
+        "einkAssetKey": "guides/gardens-of-the-moon/v2.3/plates/atlas-map-northern-genabackis.eink.jpg",
         "labels": [
           {
             "id": "lbl-pale",
@@ -6202,9 +6253,9 @@
         ]
       }
     ],
-    "totalPlatesGenerated": 31,
-    "totalRegenerations": 2,
-    "estimatedIllustrationCostUsd": 2.03
+    "totalPlatesGenerated": 30,
+    "totalRegenerations": 9,
+    "estimatedIllustrationCostUsd": 2.562
   },
   "verification": {
     "expectedChapters": 26,
@@ -6224,7 +6275,7 @@
       "apiCalls": 16,
       "durationSec": 235.5,
       "pass1InputTokens": 299623,
-      "estimatedCostUsd": 4.3624,
+      "estimatedCostUsd": 4.8901,
       "architecture": "single-context",
       "passBreakdown": [
         {
@@ -6358,8 +6409,8 @@
           "costUsd": 0.0955
         }
       ],
-      "illustrationCostUsd": 2.03,
-      "decisionQaCostUsd": 0.0133
+      "illustrationCostUsd": 2.562,
+      "decisionQaCostUsd": 0.00902
     },
     "wikiGrounding": {
       "wikiName": "Malazan Wiki",

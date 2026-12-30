@@ -16,6 +16,7 @@ import { renderGuideHtml } from "./render-html.ts";
 import { BookGuideSchema, GuidePresetSchema, ServiceTierSchema, type GuidePreset, type ServiceTier } from "./schema.ts";
 import type { IllustrateMode } from "./visual/pipeline-visual.ts";
 import type { Nb3ImageSize } from "./visual/nb3-provider.ts";
+import { resolveStylePackId } from "./visual/style-packs.ts";
 
 const BOOLEAN_FLAGS = new Set([
   "help",
@@ -29,6 +30,7 @@ const BOOLEAN_FLAGS = new Set([
   "recency-echo",
   "fallback-standard",
   "checkpoint-masters",
+  "reillustrate",
   "spoiler-audit",
   "skip-spoiler-audit",
 ]);
@@ -181,12 +183,14 @@ Commands:
         --wiki-dump <xml>              Optional local MediaWiki XML dump for offline/Cloudflare-gated wikis
         --spoiler-audit                Run Gemini Decision 2 calibrated spoiler-leak gate (auto-on for series/wiki)
         --skip-spoiler-audit           Disable Gemini Decision 2 spoiler-leak gate
-      Visual Bible & Nano Banana 3 (v2.2):
+      Visual Bible & Nano Banana 3 (v2.3 Archival Master Engine):
         --illustrate <mode>            off (default) | curated (~14 ch plates + masters) | full (~24 ch plates + masters)
+        --style-pack <id>              CC0 museum pack: dark-romantic-oil | brandywine-adventure | symbolist-mythic | golden-age-ink-wash
+        --reillustrate                 Force-regenerate masters and chapter plates (ignoring cached PNGs)
         --image-model <name>           Default: gemini-nano-banana-3
         --image-size <1K|2K|4K|8K>     Default: 2K
-        --decision-model <name>        Default: gemini-decision-2 (calibrated multimodal QA)
-        --checkpoint-masters           Pause after Stage 2 Style Anchor + Stage 3 Masters to review visual-bible-sheet.html
+        --decision-model <name>        Default: gemini-decision-2 (calibrated anti-slop QA)
+        --checkpoint-masters           Pause after Stage 3 Gallery Oil Masters to review visual-bible-sheet.html
       Extras:
         --notebooklm                   Push book + companion dossier to NotebookLM via 'nlm'
         --audio                        With --notebooklm, trigger Deep Dive Audio Overview + download
@@ -285,6 +289,8 @@ async function main() {
       wikiDumpPath: strFlag(flags, "wiki-dump") ? resolve(strFlag(flags, "wiki-dump")!) : undefined,
       spoilerAudit: flags["skip-spoiler-audit"] ? false : flags["spoiler-audit"] ? true : undefined,
       illustrate: parseIllustrateFlag(flags) ?? "off",
+      stylePackId: strFlag(flags, "style-pack") ? resolveStylePackId(strFlag(flags, "style-pack")) : undefined,
+      reillustrate: Boolean(flags.reillustrate),
       imageModel: strFlag(flags, "image-model"),
       imageSize: parseImageSizeFlag(flags),
       decisionModel: strFlag(flags, "decision-model"),

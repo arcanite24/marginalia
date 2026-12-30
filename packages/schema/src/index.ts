@@ -153,12 +153,31 @@ export const ChapterEpigraphSchema = z.object({
 });
 
 export const VisualAspectRatioSchema = z.enum(["3:2", "16:9", "3:4", "4:5", "1:1", "2:3", "4:3"]);
+export const VisualStagingModeSchema = z.enum(["single-pass", "notan-twostage"]);
+
+export const StylePackWorkSchema = z.object({
+  role: z.enum(["portrait", "landscape", "atmosphere", "brushwork-source"]),
+  artist: z.string().min(1),
+  title: z.string().min(1),
+  year: z.string().min(1),
+  museum: z.string().min(1),
+  license: z.string().min(1).default("CC0-1.0"),
+  sourceUrl: z.string().url(),
+});
+
+export const StylePackAttributionSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  description: z.string().min(1),
+  works: z.array(StylePackWorkSchema).min(1),
+});
 
 export const ChapterPlateSchema = z.object({
   plateId: z.string().min(1),
   plateNumber: z.string().min(1).describe("Roman numeral label e.g. 'Plate IV'"),
   kind: z.enum(["scene", "location", "concept", "heraldry", "map"]),
   identityId: z.string().min(1).default("house"),
+  stagingMode: VisualStagingModeSchema.optional(),
   caption: z.string().min(1).describe("1-2 sentence analytical caption (no em-dashes)"),
   depictedCharacterIds: z.array(z.string()).default([]),
   depictedLocationId: z.string().nullable().default(null),
@@ -313,6 +332,7 @@ export const HeraldryEmblemSchema = z.object({
 export const VisualBibleSchema = z.object({
   model: z.string().min(1).default("gemini-nano-banana-3"),
   qaModel: z.string().min(1).default("gemini-decision-2"),
+  stylePack: StylePackAttributionSchema.optional(),
   identities: z.array(VisualIdentitySpecSchema).min(1),
   styleAnchorAssetKey: z.string().optional(),
   styleAnchorThumbKey: z.string().optional(),
@@ -707,6 +727,9 @@ export const OverviewLlmSchema = OverviewSchema.extend({
 
 /** Visual Bible Stage 1 extraction schema (LLM output before image rendering). */
 export const VisualBiblePlanLlmSchema = z.object({
+  recommendedStylePackId: z
+    .enum(["dark-romantic-oil", "brandywine-adventure", "symbolist-mythic", "golden-age-ink-wash"])
+    .optional(),
   housePalette: z
     .array(
       z.object({
@@ -743,6 +766,7 @@ export const VisualBiblePlanLlmSchema = z.object({
       caption: z.string().min(1),
       visualInstant: z.string().min(1),
       cameraAndFraming: z.enum(["close-up", "medium", "wide", "panoramic", "detail", "low-angle"]),
+      stagingMode: VisualStagingModeSchema.optional(),
       lighting: z.string().min(1),
       aspectRatio: VisualAspectRatioSchema,
       depictedCharacterIds: z.array(z.string()).max(2),

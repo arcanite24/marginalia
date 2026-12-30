@@ -52,6 +52,7 @@ import {
   type ActSkeleton,
 } from "./skeleton-hybrid.ts";
 import { runVisualBiblePipeline, type IllustrateMode } from "./visual/pipeline-visual.ts";
+import type { StylePackId } from "./visual/style-packs.ts";
 import type { Nb3ImageSize, Nb3Provider } from "./visual/nb3-provider.ts";
 import { countNgramOverlaps, runSpoilerSafeWikiGrounding } from "./wiki/grounder.ts";
 import { detectWikiProfile } from "./wiki/profiles.ts";
@@ -59,7 +60,7 @@ import { detectWikiProfile } from "./wiki/profiles.ts";
 export type PipelineThinkingLevel = "low" | "medium" | "high";
 export type PipelineArchitectureMode = "auto" | PipelineArchitecture;
 
-export const PIPELINE_VERSION = "v2.2";
+export const PIPELINE_VERSION = "v2.3";
 export const DEFAULT_PRESET: GuidePreset = "balanced";
 export const DEFAULT_GUIDE_MODEL = process.env.BOOK_GUIDE_MODEL || "gemini-helium";
 export const DEFAULT_CONTEXT_MODEL = process.env.BOOK_GUIDE_CONTEXT_MODEL || "gemini-helium";
@@ -160,6 +161,8 @@ export interface PipelineOptions {
   imageModel?: string;
   imageSize?: Nb3ImageSize;
   decisionModel?: string;
+  stylePackId?: StylePackId;
+  reillustrate?: boolean;
   checkpointMasters?: boolean;
   bookSlug?: string;
   imageProvider?: Nb3Provider;
@@ -2296,6 +2299,8 @@ Never use em-dashes.`;
       imageModel: opts.imageModel,
       imageSize: opts.imageSize,
       decisionModel: opts.decisionModel,
+      stylePackId: opts.stylePackId,
+      reillustrate: opts.reillustrate,
       checkpointMasters: opts.checkpointMasters,
       priorSeriesState,
       imageProvider: opts.imageProvider,

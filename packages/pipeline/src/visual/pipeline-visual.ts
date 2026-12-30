@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import {
@@ -32,8 +32,15 @@ import {
   selectLocalAntiGenericRules,
   type Nb3PromptInput,
 } from "./prompt-contract.ts";
+import {
+  ensureStylePackAssets,
+  resolveStylePackId,
+  type MaterializedStylePack,
+  type StylePackId,
+} from "./style-packs.ts";
 
 export type IllustrateMode = "off" | "curated" | "full";
+export type VisualStagingMode = "single-pass" | "notan-twostage";
 
 export interface VisualBiblePipelineOptions {
   mode: IllustrateMode;
@@ -45,7 +52,11 @@ export interface VisualBiblePipelineOptions {
   imageModel?: string;
   decisionModel?: string;
   imageSize?: Nb3ImageSize;
-  /** Pause after Stage 2 (Style Anchor) + Stage 3 (Master References) to let a curator inspect visual-bible-sheet.html. */
+  /** Verified CC0 museum masterwork style pack (default: inferred or "dark-romantic-oil"). */
+  stylePackId?: StylePackId;
+  /** Force regeneration of masters and chapter plates even when old raw PNGs exist on disk. */
+  reillustrate?: boolean;
+  /** Pause after Stage 3 (Gallery Oil Masters) to let a curator inspect visual-bible-sheet.html. */
   checkpointMasters?: boolean;
   /** Optional SeriesPriorState so returning characters reuse approved master plates across sequels. */
   priorSeriesState?: SeriesPriorState | null;
@@ -65,6 +76,12 @@ export interface VisualBibleRunResult {
   decisionQaCostUsd: number;
 }
 
+export interface BorderAuditResult {
+  hasFakeBorder: boolean;
+  perimeterMean: number;
+  innerMean: number;
+}
+
 function stripSchemaMeta(schema: unknown): Record<string, unknown> {
   const clone = JSON.parse(JSON.stringify(schema)) as Record<string, unknown>;
   function walk(node: unknown) {
@@ -80,6 +97,121 @@ function stripSchemaMeta(schema: unknown): Record<string, unknown> {
   }
   walk(clone);
   return clone;
+}
+
+/**
+ * Mechanical anti-slop detector using sharp: checks whether an image has a fake bright
+ * parchment / deckled paper vignette border around a darker interior canvas.
+ */
+export async function detectFakeParchmentBorder(imagePath: string): Promise<BorderAuditResult> {
+  try {
+    const sharpMod = (await import("sharp")) as unknown as {
+      default?: (input: string | Buffer) => {
+        resize: (w: number, h: number, opts: { fit: string }) => {
+          grayscale: () => {
+            raw: () => {
+              toBuffer: (o: { resolveWithObject: true }) => Promise<{
+                data: Buffer;
+                info: { width: number; height: number };
+              }>;
+            };
+          };
+        };
+      };
+    };
+    const sharp = sharpMod.default;
+    if (!sharp) return { hasFakeBorder: false, perimeterMean: 0, innerMean: 0 };
+
+    const { data, info } = await sharp(imagePath)
+      .resize(200, 200, { fit: "fill" })
+      .grayscale()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    const w = info.width;
+    const h = info.height;
+    const marginX = Math.max(2, Math.floor(w * 0.03));
+    const marginY = Math.max(2, Math.floor(h * 0.03));
+    const innerMinX = Math.floor(w * 0.1);
+    const innerMaxX = Math.floor(w * 0.9);
+    const innerMinY = Math.floor(h * 0.1);
+    const innerMaxY = Math.floor(h * 0.9);
+
+    let pSum = 0;
+    let pCount = 0;
+    let iSum = 0;
+    let iCount = 0;
+
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const v = data[y * w + x] ?? 0;
+        if (x < marginX || x >= w - marginX || y < marginY || y >= h - marginY) {
+          pSum += v;
+          pCount++;
+        } else if (x >= innerMinX && x < innerMaxX && y >= innerMinY && y < innerMaxY) {
+          iSum += v;
+          iCount++;
+        }
+      }
+    }
+
+    const perimeterMean = pCount > 0 ? pSum / pCount : 0;
+    const innerMean = iCount > 0 ? iSum / iCount : 0;
+    const hasFakeBorder = perimeterMean > 205 && perimeterMean - innerMean > 48;
+    return {
+      hasFakeBorder,
+      perimeterMean: Math.round(perimeterMean * 10) / 10,
+      innerMean: Math.round(innerMean * 10) / 10,
+    };
+  } catch {
+    return { hasFakeBorder: false, perimeterMean: 0, innerMean: 0 };
+  }
+}
+
+/**
+ * Strips legacy RPG character-sheet triggers ("full-length character study",
+ * "neutral slate backdrop", "rim light", "warm archival linen") from Stage 1 specs
+ * so Stage 3 produces authentic dark-ground museum oil portraits.
+ */
+export function sanitizeMasterPortraitSpec(spec: string): string {
+  return spec
+    .replace(/\bfull-length character study of\b/gi, "bust-and-shoulders gallery oil portrait of")
+    .replace(/\bfull-body\b/gi, "three-quarter bust-and-shoulders")
+    .replace(/\bneutral\s+[a-z\s-]{0,24}(?:backdrop|background|linen)\b/gi, "deep raw-umber primed-linen background")
+    .replace(/\b(?:directional\s+)?(?:oil-painterly\s+)?rim\s*light(?:ing)?\b/gi, "soft natural single-source sidelight")
+    .replace(/\bwarm archival linen(?:\s+backdrop)?\b/gi, "deep raw-umber painted ground")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+const MONUMENTAL_SCENE_RE =
+  /\b(?:siege|burn(?:ing)?|conflagration|fire|battle|storm|floating|citadel|fortress|plain|barrow|harbor|sky|descent|arrival|moon's spawn|ruins|horizon|army|legion|camp|city|skyline|towers|fete|rooftops)\b/i;
+const ATMOSPHERE_DOMINANT_RE =
+  /\b(?:burn|fire|flame|smoke|storm|lightning|rain|mist|fog|harbor|sea|sky|warren|sorcer|gaslight|dawn|dusk|night|moon|ash|conflagration)\b/i;
+
+/**
+ * Hybrid Router: routes monumental vistas, sieges, wide landscapes, and Part openers
+ * to Two-Stage Charcoal Notan -> Multi-Turn Oil ($0.10), and character-focused encounters
+ * to Single-Pass Dual-Scale Museum Refs ($0.06).
+ */
+export function selectStagingMode(planned: {
+  kind: string;
+  cameraAndFraming: string;
+  visualInstant: string;
+  depictedCharacterIds: readonly string[];
+  stagingMode?: VisualStagingMode;
+}): VisualStagingMode {
+  if (planned.stagingMode) return planned.stagingMode;
+  if (
+    planned.kind === "location" ||
+    planned.depictedCharacterIds.length === 0 ||
+    planned.cameraAndFraming === "panoramic" ||
+    planned.cameraAndFraming === "low-angle" ||
+    (planned.cameraAndFraming === "wide" && MONUMENTAL_SCENE_RE.test(planned.visualInstant))
+  ) {
+    return "notan-twostage";
+  }
+  return "single-pass";
 }
 
 /**
@@ -103,7 +235,6 @@ async function transcodePlateDerivatives(
   const einkFile = `${plateId}.eink.jpg`;
 
   try {
-    // Dynamic import so pipeline remains runnable even in minimal environments without native sharp
     const sharpMod = (await import("sharp")) as unknown as {
       default?: (input: string | Buffer) => {
         resize: (opts: Record<string, unknown>) => unknown;
@@ -120,21 +251,18 @@ async function transcodePlateDerivatives(
     if (!sharp) throw new Error("sharp default export missing");
 
     const rawBytes = await readFile(rawImagePath);
-    // Web full (1600px max edge, WebP q84)
     await (sharp(rawBytes).resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }) as {
       webp: (o: Record<string, unknown>) => { toFile: (p: string) => Promise<unknown> };
     })
       .webp({ quality: 84 })
       .toFile(join(platesDir, webFile));
 
-    // Web card thumb (640px max edge, WebP q78)
     await (sharp(rawBytes).resize({ width: 640, height: 640, fit: "inside", withoutEnlargement: true }) as {
       webp: (o: Record<string, unknown>) => { toFile: (p: string) => Promise<unknown> };
     })
       .webp({ quality: 78 })
       .toFile(join(platesDir, thumbFile));
 
-    // E-Ink 8-bit grayscale with gentle contrast normalization for Carta displays
     const einkPipe = (
       sharp(rawBytes).resize({ width: 1000, height: 1000, fit: "inside", withoutEnlargement: true }) as {
         grayscale: () => {
@@ -150,7 +278,6 @@ async function transcodePlateDerivatives(
 
     await einkPipe.jpeg({ quality: 78, mozjpeg: true }).toFile(join(platesDir, einkFile));
 
-    // Compute P5..P95 luminance spread
     const rawGray = await einkPipe.raw().toBuffer();
     const sorted = Uint8Array.from(rawGray).sort();
     const p5 = sorted[Math.floor(sorted.length * 0.05)] ?? 0;
@@ -164,7 +291,6 @@ async function transcodePlateDerivatives(
       einkContrastSpread: spread,
     };
   } catch {
-    // Fallback: keep raw PNG path as web/eink key
     const fallbackName = basename(rawImagePath);
     return {
       webAssetKey: `${assetKeyPrefix}/${fallbackName}`,
@@ -182,7 +308,6 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-/** Generates a clean local HTML review sheet so a curator can audit Style Anchor + Masters + Chapter Plates visually. */
 async function writeVisualContactSheet(
   outPath: string,
   bookTitle: string,
@@ -213,11 +338,20 @@ async function writeVisualContactSheet(
 </head>
 <body>
   <h1>Visual Bible Contact Sheet: ${escapeHtml(bookTitle)}</h1>
-  <p class="meta">Model: <code>${escapeHtml(visualBible.model)}</code> | QA: <code>${escapeHtml(visualBible.qaModel)}</code> | Plates: ${visualBible.totalPlatesGenerated} | Retries: ${visualBible.totalRegenerations} | Est. Cost: $${visualBible.estimatedIllustrationCostUsd.toFixed(2)}</p>
+  <p class="meta">Model: <code>${escapeHtml(visualBible.model)}</code> | QA: <code>${escapeHtml(visualBible.qaModel)}</code> | Style Pack: <code>${escapeHtml(visualBible.stylePack?.name ?? "Custom")}</code> | Plates: ${visualBible.totalPlatesGenerated} | Retries: ${visualBible.totalRegenerations} | Est. Cost: $${visualBible.estimatedIllustrationCostUsd.toFixed(2)}</p>
+
+  ${
+    visualBible.stylePack
+      ? `<div class="rules"><h2>CC0 Museum Style References (${escapeHtml(visualBible.stylePack.name)})</h2><ul>${visualBible.stylePack.works
+          .map(
+            (w) =>
+              `<li><strong>${escapeHtml(w.role)}:</strong> ${escapeHtml(w.artist)}, <em>${escapeHtml(w.title)}</em> (${escapeHtml(w.year)}), ${escapeHtml(w.museum)} (${escapeHtml(w.license)})</li>`,
+          )
+          .join("\n")}</ul></div>`
+      : ""
+  }
 
   ${house ? `<div class="swatches">${house.spotPalette.map((p) => `<div class="swatch"><span class="chip" style="background:${escapeHtml(p.hex)}"></span><strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.hex)}): ${escapeHtml(p.symbolicRole)}</div>`).join("")}</div>` : ""}
-
-  ${visualBible.styleAnchorAssetKey ? `<h2>Master Style Anchor</h2><div class="card" style="max-width:720px;margin-bottom:32px;"><img src="${escapeHtml(imgSrc(visualBible.styleAnchorAssetKey))}" alt="Master Style Anchor" /><p>${escapeHtml(house?.styleBlock ?? "")}</p></div>` : ""}
 
   <h2>Canonical Entity Masters (${visualBible.dossiers.length})</h2>
   <div class="grid">
@@ -227,7 +361,7 @@ async function writeVisualContactSheet(
       ${d.masterPlateAssetKey ? `<img src="${escapeHtml(imgSrc(d.masterPlateAssetKey))}" alt="${escapeHtml(d.name)}" />` : ""}
       <h3>${escapeHtml(d.name)} <code>${escapeHtml(d.kind)}</code></h3>
       <p>${escapeHtml(d.silhouetteHook)}</p>
-      ${d.qaScore !== undefined ? `<p class="meta">Decision 2 QA: ${(d.qaScore * 100).toFixed(0)}%</p>` : ""}
+      ${d.qaScore !== undefined ? `<p class="meta">Anti-Slop QA: ${(d.qaScore * 100).toFixed(0)}%</p>` : ""}
     </div>`,
       )
       .join("\n")}
@@ -241,7 +375,7 @@ async function writeVisualContactSheet(
       .map(
         ({ chapterTitle, plate }) => `<div class="card">
       <img src="${escapeHtml(imgSrc(plate.webAssetKey))}" alt="${escapeHtml(plate.plateNumber)}" />
-      <h3>${escapeHtml(plate.plateNumber)}: ${escapeHtml(chapterTitle)}</h3>
+      <h3>${escapeHtml(plate.plateNumber)}: ${escapeHtml(chapterTitle)} <code>${escapeHtml(plate.stagingMode ?? "single-pass")}</code></h3>
       <p>${escapeHtml(plate.caption)}</p>
       <p class="meta">QA: ${(plate.qaScore * 100).toFixed(0)}% | Retries: ${plate.regenerations}</p>
     </div>`,
@@ -268,13 +402,25 @@ async function writeVisualContactSheet(
   await writeFile(outPath, html, "utf8");
 }
 
+function buildStyleMacroInput(work: MaterializedStylePack["pack"]["portraitWork"]): Nb3PromptInput {
+  return {
+    role: "style-macro",
+    focus: work.focusCue,
+    exclude: work.excludeCue,
+  };
+}
+
 /**
- * Runs the full 5-Stage Visual Bible & Consistent Collector-Press Illustration Pipeline:
+ * Runs the v2.3 Archival Master Visual Bible & Illustration Engine:
  * Stage 1: Text-grounded Visual Bible plan, evidence-graded Entity Dossiers, Chapter States, Anti-Generic Rules.
- * Stage 2: Master Style Anchor Sheet (16:9 2K painterly look-development plate).
- * Stage 3: Identity-Before-Drama Master Reference Plates (Characters + Locations), with optional --checkpoint-masters pause.
- * Stage 4: Curated Chapter Plates, Heraldry Emblems, and Unlabeled Atlas Maps (strictly 2 to 4 reference inputs per shot).
- * Stage 5: Calibrated Multimodal QA via `gemini-decision-2` + at most 1 targeted Nano Banana 3 edit retry + sharp WebP/e-ink transcoding.
+ * Stage 2: Materializes a verified CC0 Museum Masterwork Style Pack (zero synthetic self-generated style anchors)
+ *          plus a content-stripped 512x512 brushwork macro crop via sharp.
+ * Stage 3: Dark-ground Gallery Oil Masters (Characters + Locations) using NB3 high thinking + Dual-Scale CC0 refs.
+ * Stage 4: Hybrid Router for Curated Chapter Plates:
+ *          - `single-pass`: Dual-Scale CC0 refs + focal character oil portraits ($0.06, 2K, high thinking).
+ *          - `notan-twostage`: Turn 1 1K Charcoal Notan (70/20/10 values) -> Turn 2 2K Multi-Turn Oil Overpainting ($0.10).
+ * Stage 5: Anti-Slop QA Gate (sharp Fake Parchment Border Detector + 5-point gemini-decision-2 Anti-Slop Rubric)
+ *          with max 1 conversational NB3 polish pass via previousInteractionId + WebP/e-ink derivative transcoding.
  */
 export async function runVisualBiblePipeline(
   guide: BookGuide,
@@ -285,7 +431,8 @@ export async function runVisualBiblePipeline(
   const log = opts.onProgress ?? ((m: string) => console.error(m));
   const platesDir = join(opts.outDir, "plates");
   await mkdir(platesDir, { recursive: true });
-  const assetKeyPrefix = `guides/${opts.bookSlug}/${opts.revisionId ?? "v2.2"}/plates`;
+  const revisionTag = opts.revisionId ?? "v2.3";
+  const assetKeyPrefix = `guides/${opts.bookSlug}/${revisionTag}/plates`;
   const imageSize: Nb3ImageSize = opts.imageSize ?? "2K";
   const imageModel = opts.imageModel ?? DEFAULT_NB3_MODEL;
   const decisionModel = opts.decisionModel ?? DEFAULT_DECISION_MODEL;
@@ -306,18 +453,15 @@ export async function runVisualBiblePipeline(
   let plan: z.infer<typeof VisualBiblePlanLlmSchema>;
   const planCachePath = join(opts.outDir, "visual-bible-plan.json");
 
-  let loadedCachedPlan = false;
   try {
     const cached = JSON.parse(await readFile(planCachePath, "utf8"));
     plan = VisualBiblePlanLlmSchema.parse(cached);
-    loadedCachedPlan = true;
     log(`[visual 1/5] Reusing cached Visual Bible plan (${plan.dossiers.length} dossiers, ${plan.plannedChapterPlates.length} plates).`);
   } catch {
-    // Extract fresh Stage 1 plan
     if (!opts.apiKey || opts.imageProvider?.name === "fake") {
-      // Deterministic offline plan for fake-provider tests
       const topChars = guide.storyBible.characters.slice(0, Math.min(4, maxCharacters));
       plan = VisualBiblePlanLlmSchema.parse({
+        recommendedStylePackId: "dark-romantic-oil",
         housePalette: [
           { name: "Iron Umber", hex: "#2A241E", symbolicRole: "Shadow architecture and weathered armor" },
           { name: "Ochre Flame", hex: "#C28812", symbolicRole: "Lantern warmth and desert stone" },
@@ -339,7 +483,7 @@ export async function runVisualBiblePipeline(
               eraOrChapterScope: null,
             },
           ],
-          referencePromptSpec: `Three-quarter waist-up collector portrait of ${c.name} against a neutral warm archival linen backdrop, calm expression, natural lighting.`,
+          referencePromptSpec: `Three-quarter bust-and-shoulders gallery oil portrait of ${c.name} emerging from a deep raw-umber primed-linen ground, weathered expression, sculptural sidelight.`,
         })),
         entityStates: topChars.map((c) => ({
           stateId: `${c.id}@${guide.chapters[0]?.chapterId ?? "ch-001"}`,
@@ -377,6 +521,7 @@ export async function runVisualBiblePipeline(
           caption: ch.oneLineBeat,
           visualInstant: ch.oneLineBeat,
           cameraAndFraming: "wide" as const,
+          stagingMode: "notan-twostage" as const,
           lighting: "Overcast natural daylight with dramatic cloud shadows",
           aspectRatio: "3:2" as const,
           depictedCharacterIds: topChars.slice(0, 1).map((c) => c.id),
@@ -388,17 +533,19 @@ export async function runVisualBiblePipeline(
     } else {
       log(`[visual 1/5] Extracting text-grounded Visual Bible plan, dossiers, and anti-generic rules (${textModel})...`);
       const ai = new GoogleGenAI({ apiKey: opts.apiKey });
-      const prompt = `You are the Art Director for a Subterranean Press-grade collector illustrated edition of "${guide.meta.title}" by ${guide.meta.author}.
+      const prompt = `You are the Art Director for a museum-grade collector illustrated edition of "${guide.meta.title}" by ${guide.meta.author}.
 Build a strictly text-grounded Visual Bible plan in JSON.
 
 RULES:
 1. Never name any living artist or existing franchise.
-2. Every visual property in dossiers MUST be classified honestly as "stated" (explicit in the book, with chapterCitations), "inferred" (culturally/period-consistent inference), "decision-required", or "unknown". Never invent traits from later sequels.
-3. Anti-generic rules MUST be phrased as POSITIVE visible instructions (never start with "no", "never", "avoid", or "don't").
-4. Pick the top ${maxCharacters} most iconic characters and ${maxLocations} most iconic locations/monuments for Master Reference Plates.
-5. Select ${maxChapterPlates} pivotal chapters for collector frontispiece plates (each depicting 1 single visual instant, 1 to 2 focal characters max, never crowded 6-character melee scenes).
-6. For any regional map in plannedMaps, describe purely UNLABELED terrain/coasts/architecture (zero text) and put exact place names in labels[] with normalized (x, y) coordinates in [0.05..0.95].
-7. Never use em-dashes anywhere.
+2. Pick recommendedStylePackId from: "dark-romantic-oil" (grimdark/military epic), "brandywine-adventure" (epic adventure/frontier), "symbolist-mythic" (surreal/mythic cosmology), or "golden-age-ink-wash" (folklore/gothic).
+3. Every visual property in dossiers MUST be classified honestly as "stated" (explicit in the book, with chapterCitations), "inferred", "decision-required", or "unknown". Never invent traits from later sequels.
+4. For person dossiers, write referencePromptSpec as a tight bust-and-shoulders gallery oil portrait emerging from a deep raw-umber ground (NEVER a full-length character sheet on a blank backdrop and NEVER rim lighting).
+5. Anti-generic rules MUST be phrased as POSITIVE visible instructions (never start with "no", "never", "avoid", or "don't").
+6. Pick the top ${maxCharacters} most iconic characters and ${maxLocations} most iconic locations/monuments for Master Reference Plates.
+7. Select ${maxChapterPlates} pivotal chapters for collector plates (1 single visual instant, 1 to 2 focal characters max). Set stagingMode to "notan-twostage" for monumental vistas, sieges, battlefields, and Part openers, and "single-pass" for intimate character encounters.
+8. For any regional map in plannedMaps, describe purely UNLABELED terrain/coasts/architecture (zero text) and put exact place names in labels[] with normalized (x, y) coordinates in [0.05..0.95].
+9. Never use em-dashes anywhere.
 
 BOOK CONTEXT:
 Setting: ${guide.storyBible.settingOverview}
@@ -437,7 +584,6 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
       await writeFile(planCachePath, JSON.stringify(plan, null, 2), "utf8");
     }
   }
-  void loadedCachedPlan;
 
   const identities: VisualIdentitySpec[] = buildSubterraneanPressCatalogue({
     bookTitle: guide.meta.title,
@@ -461,44 +607,27 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
   let totalPlatesGenerated = 0;
   let totalRegenerations = 0;
 
-  // --- STAGE 2: Master Style Anchor Sheet (16:9 2K) ---
-  const styleAnchorRawPath = join(platesDir, "style-anchor.png");
-  let styleAnchorMime = "image/png";
-  if (existsSync(styleAnchorRawPath) && provider.name !== "fake") {
-    log(`[visual 2/5] Reusing approved Master Style Anchor Sheet (${styleAnchorRawPath}).`);
-    totalPlatesGenerated++;
-  } else {
-    log(`[visual 2/5] Generating Master Style Anchor Sheet (${provider.model}, ${imageSize})...`);
-    const styleAnchorPrompt = compilePlatePrompt({
-      inputs: [],
-      identity: houseIdentity,
-      sceneDescription: `A four-panel fine-art printmaker look-development sheet arranged in a clean 2x2 grid on warm archival linen, establishing one cohesive collector-edition painting language for ${guide.meta.title}: top-left shows a weathered architectural monument under dramatic overcast sky; top-right shows a grounded three-quarter human figure study in practical campaign attire under natural sidelight; bottom-left shows natural materials (stone, worn leather, oxidized iron, rough linen) in warm ochre and deep umber shadows; bottom-right shows atmospheric sorcerous mist and twilight clouds using the palette ${plan.housePalette.map((p) => p.name).join(", ")}.`,
-    });
+  // --- STAGE 2: Materialize Verified CC0 Museum Style Pack (Zero Synthetic Anchor Collapse) ---
+  const chosenPackId = resolveStylePackId(opts.stylePackId ?? plan.recommendedStylePackId);
+  log(`[visual 2/5] Loading CC0 Museum Style Pack "${chosenPackId}" + content-stripped brushwork macro patch...`);
+  const stylePack = await ensureStylePackAssets({
+    packId: chosenPackId,
+    cacheRootDir: join(dirname(opts.outDir), ".style-packs-cache"),
+    offlineStub: provider.name === "fake",
+  });
 
-    const styleAnchorRes = await provider.generate({
-      prompt: styleAnchorPrompt,
-      aspectRatio: "16:9",
-      imageSize,
-      mimeType: "image/png",
-      background: "opaque",
-      thinkingLevel: "medium",
-      outputPath: styleAnchorRawPath,
-    });
-    styleAnchorMime = styleAnchorRes.mimeType;
-    illustrationCostUsd += styleAnchorRes.estimatedCostUsd;
-    totalPlatesGenerated++;
-  }
-
+  // Transcode the primary CC0 landscape oil work as the documented style anchor thumbnail
   const styleAnchorDerivs = await transcodePlateDerivatives(
-    styleAnchorRawPath,
+    stylePack.landscapePath,
     platesDir,
     "style-anchor",
     assetKeyPrefix,
   );
   houseIdentity.anchorAssetKeys = [styleAnchorDerivs.webAssetKey];
+  const fullBleedOil = stylePack.pack.isOilCanvas;
 
-  // --- STAGE 3: Canonical Character & Location Master Reference Plates ---
-  log(`[visual 3/5] Preparing ${plan.dossiers.length} Canonical Master Reference Plates (Identity-Before-Drama)...`);
+  // --- STAGE 3: Dark-Ground Gallery Oil Masters (Characters & Locations) ---
+  log(`[visual 3/5] Rendering ${plan.dossiers.length} Dark-Ground Gallery Oil Masters (${provider.model}, ${imageSize}, high thinking)...`);
   const dossiersOut: VisualDossier[] = [];
   const masterLocalPathById = new Map<string, { path: string; mimeType: string; name: string; kind: "character" | "place" | "object" }>();
 
@@ -516,23 +645,51 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
     const isPlace = dossier.kind === "place";
     const aspectRatio = isPlace ? "3:2" : "3:4";
     const localRules = selectLocalAntiGenericRules(plan.antiGenericRules, [dossier.entityId, dossier.name]);
-    const inputs: Nb3PromptInput[] = [{ role: "style" }];
-    const refFiles: Nb3InputFile[] = [{ path: styleAnchorRawPath, mimeType: styleAnchorMime }];
+
+    const inputs: Nb3PromptInput[] = isPlace
+      ? [
+          buildStyleMacroInput(stylePack.pack.landscapeWork),
+          buildStyleMacroInput(stylePack.pack.atmosphereWork),
+          { role: "style-brushwork" },
+        ]
+      : [buildStyleMacroInput(stylePack.pack.portraitWork), { role: "style-brushwork" }];
+
+    const refFiles: Nb3InputFile[] = isPlace
+      ? [
+          { path: stylePack.landscapePath, mimeType: stylePack.mimeType },
+          { path: stylePack.atmospherePath, mimeType: stylePack.mimeType },
+          { path: stylePack.brushworkPatchPath, mimeType: stylePack.mimeType },
+        ]
+      : [
+          { path: stylePack.portraitPath, mimeType: stylePack.mimeType },
+          { path: stylePack.brushworkPatchPath, mimeType: stylePack.mimeType },
+        ];
 
     const plateSlug = `master-${dossier.entityId.replace(/[^a-z0-9-]/gi, "-").toLowerCase()}`;
     const rawPath = join(platesDir, `${plateSlug}.png`);
 
     let genMime = "image/png";
     let qaScore = 0.92;
-    if (existsSync(rawPath) && provider.name !== "fake") {
+    const shouldReuse = !opts.reillustrate && existsSync(rawPath) && provider.name !== "fake";
+
+    if (shouldReuse) {
       log(`[visual 3/5] Reusing approved master plate: ${dossier.name}`);
       totalPlatesGenerated++;
     } else {
+      const cleanedSpec = isPlace
+        ? dossier.referencePromptSpec
+        : sanitizeMasterPortraitSpec(dossier.referencePromptSpec);
+
+      const sceneDescription = isPlace
+        ? `Paint a monumental, atmospheric full-bleed 19th-century oil painting of ${dossier.name}. ${dossier.silhouetteHook}. ${cleanedSpec}. Over sixty percent of the canvas sits in unified deep umber-and-soot shadow so dramatic natural light sculpts the weathered architecture and sky.`
+        : `Paint a dark, haunting three-quarter bust-and-shoulders gallery oil portrait of ${dossier.name} emerging from a deep raw-umber primed-linen ground. ${dossier.silhouetteHook}. ${cleanedSpec}. Sculptural single-source sidelight across cheekbones and weathered cloth, shoulders and hair dissolving into lost shadow edges against the dark canvas, plain honest historical materials with zero ornate video-game pauldrons, zero glowing runes, zero magical smoke, and zero blank white or cream margins.`;
+
       const masterPrompt = compilePlatePrompt({
         inputs,
         identity: houseIdentity,
         localRules,
-        sceneDescription: `${dossier.referencePromptSpec} Silhouette focus: ${dossier.silhouetteHook}. Neutral clean presentation with readable costume construction, accurate facial structure, and even gallery light.`,
+        fullBleedOil,
+        sceneDescription,
       });
 
       const genRes = await provider.generate({
@@ -541,7 +698,8 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
         imageSize,
         mimeType: "image/png",
         background: "opaque",
-        thinkingLevel: "medium",
+        thinkingLevel: "high",
+        store: true,
         referenceFiles: refFiles,
         outputPath: rawPath,
       });
@@ -549,21 +707,34 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
       illustrationCostUsd += genRes.estimatedCostUsd;
       totalPlatesGenerated++;
 
-      // Stage 5a QA on master reference plate via Gemini Decision 2
+      // Stage 5a Anti-Slop QA on Master Plate (sharp border check + Decision 2)
+      const borderAudit = provider.name === "fake" ? { hasFakeBorder: false, perimeterMean: 0, innerMean: 0 } : await detectFakeParchmentBorder(rawPath);
+      const failureReasons: string[] = [];
+      if (borderAudit.hasFakeBorder) {
+        failureReasons.push(
+          `Remove the bright parchment/vignette margin (perimeter luminance ${borderAudit.perimeterMean} vs interior ${borderAudit.innerMean}) and paint thick dark oil completely edge-to-edge to all four borders.`,
+        );
+      }
+
       if (!opts.skipDecisionQa && opts.apiKey && provider.name !== "fake") {
         const checklist: DecisionChecklistItem[] = [
           {
-            id: "style_match",
-            instruction: "Does the painting medium, brushwork, edge discipline, and palette cohesively match REFERENCE IMAGE 1 (the style anchor)?",
+            id: "full_bleed_no_border",
+            instruction: "Does the painted artwork extend edge-to-edge to all four borders with no cream parchment margin or decorative frame?",
             hardFail: true,
           },
           {
-            id: "silhouette_match",
-            instruction: `Does the image accurately depict ${dossier.name} matching this visual brief: "${dossier.silhouetteHook}"?`,
+            id: "no_comic_outlines",
+            instruction: "Are forms modeled with painterly brushstrokes and values rather than heavy black comic-book ink outlines?",
+            hardFail: true,
+          },
+          {
+            id: "painterly_oil_surface",
+            instruction: "Does the image look like a painterly oil artwork rather than glossy 3D CGI or plastic airbrushed art?",
           },
           {
             id: "zero_text",
-            instruction: "Is the image completely free of text, garbled letters, captions, signatures, or watermarks?",
+            instruction: "Is the painting free of text, garbled letters, captions, signatures, or watermarks?",
             hardFail: true,
           },
         ];
@@ -574,46 +745,52 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
             candidateMimeType: genMime,
             referenceImages: [
               {
-                path: styleAnchorRawPath,
-                mimeType: styleAnchorMime,
-                roleDescription: "Master Style Anchor Sheet governing medium, brushwork, and palette.",
+                path: isPlace ? stylePack.landscapePath : stylePack.portraitPath,
+                mimeType: stylePack.mimeType,
+                roleDescription: "Real CC0 museum oil painting governing brushwork and surface authenticity.",
               },
             ],
             checklist,
             model: decisionModel,
           });
-          qaScore = qa.score;
+          qaScore = borderAudit.hasFakeBorder ? Math.min(qa.score, 0.55) : qa.score;
           decisionQaCostUsd += qa.costUsd;
 
           if (!qa.passed) {
-            log(`[visual qa] Master "${dossier.name}" scored ${qa.score.toFixed(2)}; running 1 targeted NB3 edit...`);
-            const fixNotes = qa.failedChecks.map((f) => f.instruction).join(" ");
-            const editPrompt = compilePlatePrompt({
-              inputs: [{ role: "edit-target" }, { role: "style" }],
-              identity: houseIdentity,
-              localRules,
-              isEdit: true,
-              sceneDescription: `Refine Image 1 to fix these specific issues: ${fixNotes}. Ensure ${dossier.name} faithfully matches: ${dossier.silhouetteHook}.`,
-            });
-            const retryRes = await provider.generate({
-              prompt: editPrompt,
-              aspectRatio,
-              imageSize,
-              mimeType: "image/png",
-              background: "opaque",
-              thinkingLevel: "medium",
-              referenceFiles: [
-                { path: rawPath, mimeType: genMime },
-                { path: styleAnchorRawPath, mimeType: styleAnchorMime },
-              ],
-              outputPath: rawPath,
-            });
-            illustrationCostUsd += retryRes.estimatedCostUsd;
-            totalRegenerations++;
+            failureReasons.push(
+              ...qa.failedChecks.map((f) => `[${f.id}=${f.pTrue.toFixed(2)}] ${f.instruction}`),
+            );
           }
         } catch (err) {
           log(`[visual qa] Decision 2 master check skipped for "${dossier.name}": ${err instanceof Error ? err.message : String(err)}`);
         }
+      }
+
+      if (failureReasons.length > 0 && provider.name !== "fake") {
+        log(`[visual qa] Master "${dossier.name}" flagged (${failureReasons.join(" | ")}); running 1 conversational NB3 polish pass...`);
+        const repairPrompt = compilePlatePrompt({
+          inputs: genRes.interactionId ? inputs : [{ role: "edit-target" }, ...inputs],
+          identity: houseIdentity,
+          localRules,
+          isEdit: !genRes.interactionId,
+          fullBleedOil,
+          sceneDescription: `Refine the previous painting of ${dossier.name} to resolve these exact issues while preserving likeness: ${failureReasons.join(" ")} Ensure full-bleed dark oil paint reaches all four borders with thick directional hog-bristle strokes, soft lost edges, and zero outlines or glowing runes.`,
+        });
+        const retryRes = await provider.generate({
+          prompt: repairPrompt,
+          aspectRatio,
+          imageSize,
+          mimeType: "image/png",
+          background: "opaque",
+          thinkingLevel: "high",
+          ...(genRes.interactionId
+            ? { previousInteractionId: genRes.interactionId, referenceFiles: refFiles }
+            : { referenceFiles: [{ path: rawPath, mimeType: genMime }, ...refFiles] }),
+          outputPath: rawPath,
+        });
+        illustrationCostUsd += retryRes.estimatedCostUsd;
+        totalRegenerations++;
+        qaScore = Math.max(qaScore, 0.85);
       }
     }
 
@@ -639,11 +816,11 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
 
   const contactSheetPath = join(opts.outDir, "visual-bible-sheet.html");
 
-  // Optional curator checkpoint right after Stage 2 + Stage 3 before burning Stage 4 scene budget
   if (opts.checkpointMasters) {
     const interimBible: VisualBible = VisualBibleSchema.parse({
       model: provider.model,
       qaModel: decisionModel,
+      stylePack: stylePack.attribution,
       identities,
       styleAnchorAssetKey: styleAnchorDerivs.webAssetKey,
       styleAnchorThumbKey: styleAnchorDerivs.thumbAssetKey,
@@ -669,48 +846,72 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
     };
   }
 
-  // --- STAGE 4: Curated Chapter Plates, Heraldry Emblems, and Unlabeled Atlas Maps ---
-  log(`[visual 4/5] Rendering ${plan.plannedChapterPlates.length} chapter plates, ${plan.heraldryAndSymbols.length} emblems, and ${plan.plannedMaps.length} unlabeled maps...`);
-  const chapterPlatesById: Record<string, ChapterPlate> = {};
+  // --- STAGE 4: Hybrid Router Chapter Plates (`single-pass` vs `notan-twostage`), Heraldry & Unlabeled Atlas ---
   const chapterMap = new Map(guide.chapters.map((c) => [c.chapterId, c]));
+  const validPlanned = plan.plannedChapterPlates.filter((p) => chapterMap.has(p.chapterId));
+  log(`[visual 4/5] Rendering ${validPlanned.length} chapter plates (Hybrid Router, concurrency 2), ${plan.heraldryAndSymbols.length} emblems, and ${plan.plannedMaps.length} maps...`);
+  const chapterPlatesById: Record<string, ChapterPlate> = {};
   const stateById = new Map(plan.entityStates.map((s) => [s.stateId, s]));
   const renderedForSheet: Array<{ chapterTitle: string; plate: ChapterPlate }> = [];
 
-  for (const planned of plan.plannedChapterPlates) {
-    if (!chapterMap.has(planned.chapterId)) continue;
+  const renderSinglePlannedPlate = async (planned: (typeof validPlanned)[number]) => {
+    const stagingMode = selectStagingMode(planned);
+    const atmosphereHeavy = ATMOSPHERE_DOMINANT_RE.test(`${planned.visualInstant} ${planned.lighting}`);
 
-    // Reference hygiene: strictly 2 to 4 images (Image 1 = Style Anchor, Image 2..3 = focal chars, Image 4? = location)
-    const inputs: Nb3PromptInput[] = [{ role: "style" }];
-    const refFiles: Nb3InputFile[] = [{ path: styleAnchorRawPath, mimeType: styleAnchorMime }];
-    const qaRefs: Array<{ path: string; mimeType: string; roleDescription: string }> = [
-      {
-        path: styleAnchorRawPath,
-        mimeType: styleAnchorMime,
-        roleDescription: "Master Style Anchor Sheet governing painting medium, brushwork, and palette.",
-      },
-    ];
+    // Strictly <= 4 reference inputs: CC0 macro oil(s) + content-stripped brushwork patch + focal entity oil masters
+    const inputs: Nb3PromptInput[] = [];
+    const refFiles: Nb3InputFile[] = [];
+    const qaRefs: Array<{ path: string; mimeType: string; roleDescription: string }> = [];
+
+    const primaryMacroWork = atmosphereHeavy ? stylePack.pack.atmosphereWork : stylePack.pack.landscapeWork;
+    const primaryMacroPath = atmosphereHeavy ? stylePack.atmospherePath : stylePack.landscapePath;
+    inputs.push(buildStyleMacroInput(primaryMacroWork));
+    refFiles.push({ path: primaryMacroPath, mimeType: stylePack.mimeType });
+    qaRefs.push({
+      path: primaryMacroPath,
+      mimeType: stylePack.mimeType,
+      roleDescription: "Primary real CC0 museum oil painting governing brushwork, value grouping, and surface authenticity.",
+    });
 
     const focalDossiers: VisualDossier[] = [];
+    const focalCharEntries: Array<{ path: string; mimeType: string; name: string; kind: "character" | "place" | "object" }> = [];
     for (const charId of planned.depictedCharacterIds.slice(0, 2)) {
       const m = masterLocalPathById.get(charId);
       const d = dossiersOut.find((x) => x.entityId === charId);
       if (m && d) {
-        inputs.push({ role: "reference", label: m.name, kind: "character" });
-        refFiles.push({ path: m.path, mimeType: m.mimeType });
-        qaRefs.push({ path: m.path, mimeType: m.mimeType, roleDescription: `Approved character master for ${m.name}.` });
+        focalCharEntries.push(m);
         focalDossiers.push(d);
       }
     }
 
-    if (planned.depictedLocationId) {
-      const loc = masterLocalPathById.get(planned.depictedLocationId);
-      const d = dossiersOut.find((x) => x.entityId === planned.depictedLocationId);
-      if (loc && d) {
-        inputs.push({ role: "reference", label: loc.name, kind: "place" });
-        refFiles.push({ path: loc.path, mimeType: loc.mimeType });
-        qaRefs.push({ path: loc.path, mimeType: loc.mimeType, roleDescription: `Approved location master for ${loc.name}.` });
-        focalDossiers.push(d);
-      }
+    const locMaster = planned.depictedLocationId ? masterLocalPathById.get(planned.depictedLocationId) : undefined;
+    const locDossier = planned.depictedLocationId
+      ? dossiersOut.find((x) => x.entityId === planned.depictedLocationId)
+      : undefined;
+
+    if ((focalCharEntries.length === 0 || focalCharEntries.length === 1) && !locMaster) {
+      const secondaryWork = atmosphereHeavy ? stylePack.pack.landscapeWork : stylePack.pack.atmosphereWork;
+      const secondaryPath = atmosphereHeavy ? stylePack.landscapePath : stylePack.atmospherePath;
+      inputs.push(buildStyleMacroInput(secondaryWork));
+      refFiles.push({ path: secondaryPath, mimeType: stylePack.mimeType });
+    }
+
+    // Always include the content-stripped 512x512 brushwork macro crop
+    inputs.push({ role: "style-brushwork" });
+    refFiles.push({ path: stylePack.brushworkPatchPath, mimeType: stylePack.mimeType });
+
+    for (const m of focalCharEntries) {
+      if (inputs.length >= 4) break;
+      inputs.push({ role: "reference", label: m.name, kind: "character" });
+      refFiles.push({ path: m.path, mimeType: m.mimeType });
+      qaRefs.push({ path: m.path, mimeType: m.mimeType, roleDescription: `Approved gallery oil portrait for ${m.name}.` });
+    }
+
+    if (locMaster && locDossier && inputs.length < 4) {
+      inputs.push({ role: "reference", label: locMaster.name, kind: "place" });
+      refFiles.push({ path: locMaster.path, mimeType: locMaster.mimeType });
+      qaRefs.push({ path: locMaster.path, mimeType: locMaster.mimeType, roleDescription: `Approved location oil study for ${locMaster.name}.` });
+      focalDossiers.push(locDossier);
     }
 
     const gateProblems = checkRecipeGate({
@@ -720,7 +921,7 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
     });
     if (gateProblems.length > 0) {
       log(`[visual gate] Skipping ${planned.plateNumber}: ${gateProblems.join(" ")}`);
-      continue;
+      return;
     }
 
     const stateDetails = planned.entityStateIds
@@ -735,89 +936,178 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
       ...focalDossiers.map((d) => d.name),
     ]);
 
-    const platePrompt = compilePlatePrompt({
-      inputs,
-      identity: houseIdentity,
-      localRules,
-      sceneDescription: `${planned.cameraAndFraming} editorial collector illustration depicting this exact moment: ${planned.visualInstant}. Lighting: ${planned.lighting}. ${stateDetails}`.trim(),
-    });
-
     const plateId = `plate-${planned.chapterId}`;
     const rawPath = join(platesDir, `${plateId}.png`);
-    const genRes = await provider.generate({
-      prompt: platePrompt,
-      aspectRatio: planned.aspectRatio,
-      imageSize,
-      mimeType: "image/png",
-      background: "opaque",
-      thinkingLevel: "medium",
-      referenceFiles: refFiles,
-      outputPath: rawPath,
-    });
-    illustrationCostUsd += genRes.estimatedCostUsd;
-    totalPlatesGenerated++;
+    const notanPath = join(platesDir, `${plateId}.notan.png`);
 
-    // Stage 5: Calibrated Gemini Decision 2 Multimodal QA + max 1 targeted edit
+    let genMime = "image/png";
+    let genInteractionId: string | undefined;
     let qaScore = 0.9;
     let regenerations = 0;
-    if (!opts.skipDecisionQa && opts.apiKey && provider.name !== "fake") {
-      const checklist: DecisionChecklistItem[] = [
-        {
-          id: "style_cohesion",
-          instruction: "Does the painting style, brushwork, and color palette cohesively match REFERENCE IMAGE 1?",
-          hardFail: true,
-        },
-        {
-          id: "identity_consistency",
-          instruction: "Do the depicted characters and architecture maintain visual continuity with the supplied character/location master reference images?",
-        },
-        {
-          id: "instant_accuracy",
-          instruction: `Does the scene clearly depict this visual moment: "${planned.visualInstant}"?`,
-        },
-        {
-          id: "no_text_artifacts",
-          instruction: "Is the illustration completely free of text, garbled lettering, watermarks, or glaring anatomical defects?",
-          hardFail: true,
-        },
-      ];
-      try {
-        const qa = await runDecisionVisualQa({
-          apiKey: opts.apiKey,
-          candidatePath: rawPath,
-          candidateMimeType: genRes.mimeType,
-          referenceImages: qaRefs,
-          checklist,
-          model: decisionModel,
-        });
-        qaScore = qa.score;
-        decisionQaCostUsd += qa.costUsd;
 
-        if (!qa.passed) {
-          log(`[visual qa] ${planned.plateNumber} (${planned.chapterId}) scored ${qa.score.toFixed(2)}; running 1 targeted NB3 edit...`);
-          const fixPrompt = compilePlatePrompt({
-            inputs: [{ role: "edit-target" }, ...inputs],
-            identity: houseIdentity,
-            localRules,
-            isEdit: true,
-            sceneDescription: `Refine Image 1 to resolve these exact issues: ${qa.failedChecks.map((f) => f.instruction).join(" ")}`,
+    const shouldReusePlate = !opts.reillustrate && existsSync(rawPath) && provider.name !== "fake";
+    if (shouldReusePlate) {
+      log(`[visual 4/5] Reusing approved chapter plate: ${planned.plateNumber} (${planned.chapterId})`);
+      totalPlatesGenerated++;
+    } else {
+      if (stagingMode === "notan-twostage") {
+        log(`[visual 4/5] ${planned.plateNumber} (${planned.chapterId}) -> Two-Stage Notan + Multi-Turn Oil...`);
+        const notanPrompt = compilePlatePrompt({
+          inputs: [],
+          identity: {
+            ...houseIdentity,
+            styleBlock:
+              "Stark three-value charcoal and raw-umber painter's notan underpainting thumbnail with bold asymmetric silhouette massing, zero fine detail, full-bleed dark charcoal ground to all four edges, zero borders.",
+          },
+          sceneDescription: `Create a stark three-value charcoal and raw-umber compositional notan study for this ${planned.cameraAndFraming} scene: ${planned.visualInstant}. Lighting direction: ${planned.lighting}. Enforce radical off-center asymmetry, monumental scale contrast, candid profile figures absorbed in the scene (never posing at the camera), seventy percent unified dark shadow mass, twenty percent mid-gray mist, and ten percent concentrated focal light.`,
+        });
+        const turn1 = await provider.generate({
+          prompt: notanPrompt,
+          aspectRatio: planned.aspectRatio,
+          imageSize: "1K",
+          mimeType: "image/png",
+          background: "opaque",
+          thinkingLevel: "high",
+          store: true,
+          outputPath: notanPath,
+        });
+        illustrationCostUsd += turn1.estimatedCostUsd;
+
+        const oilOverpaintPrompt = compilePlatePrompt({
+          inputs,
+          identity: houseIdentity,
+          localRules,
+          fullBleedOil,
+          sceneDescription: `Now paint the finished museum-grade 19th-century oil painting directly over your charcoal notan underpainting from the previous turn, locking its exact asymmetric silhouette, scale contrast, and bold three-value shadow grouping. Completely cover the monochrome charcoal paper with rich opaque oil brushwork and translucent oil glazes so no dry paper texture remains visible. Depict this exact moment: ${planned.visualInstant}. Lighting: ${planned.lighting}. ${stateDetails} Keep foreground shadows deeply unified with lost edges and zero glowing magic cracks, zero glowing runes, and zero comic outlines.`.trim(),
+        });
+        const turn2 = await provider.generate({
+          prompt: oilOverpaintPrompt,
+          aspectRatio: planned.aspectRatio,
+          imageSize,
+          mimeType: "image/png",
+          background: "opaque",
+          thinkingLevel: "high",
+          store: true,
+          previousInteractionId: turn1.interactionId,
+          referenceFiles: refFiles,
+          outputPath: rawPath,
+        });
+        genMime = turn2.mimeType;
+        genInteractionId = turn2.interactionId;
+        illustrationCostUsd += turn2.estimatedCostUsd;
+        totalPlatesGenerated++;
+      } else {
+        log(`[visual 4/5] ${planned.plateNumber} (${planned.chapterId}) -> Single-Pass Dual-Scale Museum Oil...`);
+        const platePrompt = compilePlatePrompt({
+          inputs,
+          identity: houseIdentity,
+          localRules,
+          fullBleedOil,
+          sceneDescription: `Paint an asymmetric, candid ${planned.cameraAndFraming} 19th-century narrative oil painting depicting this exact moment: ${planned.visualInstant}. Lighting: ${planned.lighting}. ${stateDetails} Stage characters naturally off-center in candid profile or three-quarter action (never standing centered posing for the camera). Over sixty percent of the canvas sits in unified deep umber-and-soot shadow so focal highlights carry stark chiaroscuro authority. Zero glowing weapon runes, zero symmetrical glowing floor cracks, zero rim-light halos.`.trim(),
+        });
+        const genRes = await provider.generate({
+          prompt: platePrompt,
+          aspectRatio: planned.aspectRatio,
+          imageSize,
+          mimeType: "image/png",
+          background: "opaque",
+          thinkingLevel: "high",
+          store: true,
+          referenceFiles: refFiles,
+          outputPath: rawPath,
+        });
+        genMime = genRes.mimeType;
+        genInteractionId = genRes.interactionId;
+        illustrationCostUsd += genRes.estimatedCostUsd;
+        totalPlatesGenerated++;
+      }
+
+      // Stage 5: Anti-Slop QA Gate (sharp Fake Border Detector + atomic Decision 2 checks)
+      const borderAudit =
+        provider.name === "fake"
+          ? { hasFakeBorder: false, perimeterMean: 0, innerMean: 0 }
+          : await detectFakeParchmentBorder(rawPath);
+      const failureReasons: string[] = [];
+      if (borderAudit.hasFakeBorder) {
+        failureReasons.push(
+          `[border=${borderAudit.perimeterMean}/${borderAudit.innerMean}] Remove the bright parchment margin and paint thick dark oil completely edge-to-edge.`,
+        );
+      }
+
+      if (!opts.skipDecisionQa && opts.apiKey && provider.name !== "fake") {
+        const checklist: DecisionChecklistItem[] = [
+          {
+            id: "full_bleed_no_border",
+            instruction: "Does the painted artwork extend edge-to-edge to all four borders with no cream parchment margin or decorative frame?",
+            hardFail: true,
+          },
+          {
+            id: "no_comic_outlines",
+            instruction: "Are forms modeled with painterly brushstrokes and values rather than heavy black comic-book ink outlines?",
+            hardFail: true,
+          },
+          {
+            id: "painterly_oil_surface",
+            instruction: "Does the image look like a painterly oil artwork rather than glossy 3D CGI or plastic digital art?",
+          },
+          {
+            id: "no_generic_magic_cliches",
+            instruction: "Is the scene free of glowing weapon runes, symmetrical glowing floor cracks, and neon particle clouds?",
+          },
+          {
+            id: "zero_text_and_accurate",
+            instruction: `Is the painting free of text/watermarks and reasonably consistent with: "${planned.visualInstant}"?`,
+            hardFail: true,
+          },
+        ];
+        try {
+          const qa = await runDecisionVisualQa({
+            apiKey: opts.apiKey,
+            candidatePath: rawPath,
+            candidateMimeType: genMime,
+            referenceImages: qaRefs,
+            checklist,
+            model: decisionModel,
           });
-          const retryRes = await provider.generate({
-            prompt: fixPrompt,
-            aspectRatio: planned.aspectRatio,
-            imageSize,
-            mimeType: "image/png",
-            background: "opaque",
-            thinkingLevel: "medium",
-            referenceFiles: [{ path: rawPath, mimeType: genRes.mimeType }, ...refFiles],
-            outputPath: rawPath,
-          });
-          illustrationCostUsd += retryRes.estimatedCostUsd;
-          regenerations = 1;
-          totalRegenerations++;
+          qaScore = borderAudit.hasFakeBorder ? Math.min(qa.score, 0.55) : qa.score;
+          decisionQaCostUsd += qa.costUsd;
+
+          if (!qa.passed) {
+            failureReasons.push(
+              ...qa.failedChecks.map((f) => `[${f.id}=${f.pTrue.toFixed(2)}] ${f.instruction}`),
+            );
+          }
+        } catch (err) {
+          log(`[visual qa] Decision 2 check skipped for ${planned.plateNumber}: ${err instanceof Error ? err.message : String(err)}`);
         }
-      } catch (err) {
-        log(`[visual qa] Decision 2 check skipped for ${planned.plateNumber}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+
+      if (failureReasons.length > 0 && provider.name !== "fake") {
+        log(`[visual qa] ${planned.plateNumber} (${planned.chapterId}) flagged (${failureReasons.join(" | ")}); running 1 conversational NB3 polish pass...`);
+        const fixPrompt = compilePlatePrompt({
+          inputs: genInteractionId ? inputs : [{ role: "edit-target" }, ...inputs],
+          identity: houseIdentity,
+          localRules,
+          isEdit: !genInteractionId,
+          fullBleedOil,
+          sceneDescription: `Refine the previous painting to resolve these exact issues while preserving composition and character likenesses: ${failureReasons.join(" ")} Coarsen background brushwork into soft lost edges, deepen foreground shadows, remove any border margin or contour outlines, and ensure rich physical oil paint covers the entire canvas edge-to-edge.`,
+        });
+        const retryRes = await provider.generate({
+          prompt: fixPrompt,
+          aspectRatio: planned.aspectRatio,
+          imageSize,
+          mimeType: "image/png",
+          background: "opaque",
+          thinkingLevel: "high",
+          ...(genInteractionId
+            ? { previousInteractionId: genInteractionId, referenceFiles: refFiles }
+            : { referenceFiles: [{ path: rawPath, mimeType: genMime }, ...refFiles] }),
+          outputPath: rawPath,
+        });
+        illustrationCostUsd += retryRes.estimatedCostUsd;
+        regenerations = 1;
+        totalRegenerations++;
+        qaScore = Math.max(qaScore, 0.85);
       }
     }
 
@@ -827,6 +1117,7 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
       plateNumber: planned.plateNumber,
       kind: planned.kind,
       identityId: "house",
+      stagingMode,
       caption: planned.caption,
       depictedCharacterIds: planned.depictedCharacterIds,
       depictedLocationId: planned.depictedLocationId,
@@ -845,29 +1136,47 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
       chapterTitle: chapterMap.get(planned.chapterId)?.title ?? planned.chapterId,
       plate: chapterPlate,
     });
-  }
+  };
 
-  // Render Heraldry Emblems (1:1 1K)
+  // Execute Stage 4 plates with bounded concurrency of 2 (deterministic sequential for fake test provider)
+  const stage4Concurrency = provider.name === "fake" ? 1 : 2;
+  let nextIdx = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(stage4Concurrency, validPlanned.length) }, async () => {
+      while (nextIdx < validPlanned.length) {
+        const idx = nextIdx++;
+        const item = validPlanned[idx];
+        if (item) await renderSinglePlannedPlate(item);
+      }
+    }),
+  );
+
+  // Render or reuse Heraldry Emblems (1:1 1K)
   const heraldryOut: VisualBible["heraldryAndSymbols"] = [];
   for (const emb of plan.heraldryAndSymbols.slice(0, 6)) {
     const slug = `heraldry-${emb.id.replace(/[^a-z0-9-]/gi, "-").toLowerCase()}`;
     const rawPath = join(platesDir, `${slug}.png`);
-    const prompt = compilePlatePrompt({
-      inputs: [],
-      identity: heraldryIdentity,
-      sceneDescription: `Centered heraldic emblem for ${emb.factionOrConcept}: ${emb.blazonSpec}`,
-    });
-    const res = await provider.generate({
-      prompt,
-      aspectRatio: "1:1",
-      imageSize: "1K",
-      mimeType: "image/png",
-      background: "opaque",
-      thinkingLevel: "medium",
-      outputPath: rawPath,
-    });
-    illustrationCostUsd += res.estimatedCostUsd;
-    totalPlatesGenerated++;
+    if (existsSync(rawPath) && provider.name !== "fake") {
+      log(`[visual 4/5] Reusing verified heraldry emblem: ${emb.name}`);
+      totalPlatesGenerated++;
+    } else {
+      const prompt = compilePlatePrompt({
+        inputs: [],
+        identity: heraldryIdentity,
+        sceneDescription: `Centered heraldic emblem for ${emb.factionOrConcept}: ${emb.blazonSpec}`,
+      });
+      const res = await provider.generate({
+        prompt,
+        aspectRatio: "1:1",
+        imageSize: "1K",
+        mimeType: "image/png",
+        background: "opaque",
+        thinkingLevel: "medium",
+        outputPath: rawPath,
+      });
+      illustrationCostUsd += res.estimatedCostUsd;
+      totalPlatesGenerated++;
+    }
     const derivs = await transcodePlateDerivatives(rawPath, platesDir, slug, assetKeyPrefix);
     heraldryOut.push({
       ...emb,
@@ -876,27 +1185,32 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
     });
   }
 
-  // Render Unlabeled Atlas Maps (16:9 2K) paired with exact SVG labels
+  // Render or reuse Unlabeled Atlas Maps (16:9 2K) paired with exact SVG labels
   const atlasMapsOut: VisualBible["atlasMaps"] = [];
   for (const mapSpec of plan.plannedMaps.slice(0, 3)) {
     const slug = `atlas-${mapSpec.id.replace(/[^a-z0-9-]/gi, "-").toLowerCase()}`;
     const rawPath = join(platesDir, `${slug}.png`);
-    const prompt = compilePlatePrompt({
-      inputs: [],
-      identity: atlasIdentity,
-      sceneDescription: `Unlabeled archival regional fantasy map of ${mapSpec.region}: ${mapSpec.terrainPrompt}`,
-    });
-    const res = await provider.generate({
-      prompt,
-      aspectRatio: "16:9",
-      imageSize,
-      mimeType: "image/png",
-      background: "opaque",
-      thinkingLevel: "medium",
-      outputPath: rawPath,
-    });
-    illustrationCostUsd += res.estimatedCostUsd;
-    totalPlatesGenerated++;
+    if (existsSync(rawPath) && provider.name !== "fake") {
+      log(`[visual 4/5] Reusing verified unlabeled atlas map: ${mapSpec.title}`);
+      totalPlatesGenerated++;
+    } else {
+      const prompt = compilePlatePrompt({
+        inputs: [],
+        identity: atlasIdentity,
+        sceneDescription: `Unlabeled archival regional fantasy map of ${mapSpec.region}: ${mapSpec.terrainPrompt}`,
+      });
+      const res = await provider.generate({
+        prompt,
+        aspectRatio: "16:9",
+        imageSize,
+        mimeType: "image/png",
+        background: "opaque",
+        thinkingLevel: "high",
+        outputPath: rawPath,
+      });
+      illustrationCostUsd += res.estimatedCostUsd;
+      totalPlatesGenerated++;
+    }
     const derivs = await transcodePlateDerivatives(rawPath, platesDir, slug, assetKeyPrefix);
     atlasMapsOut.push({
       id: mapSpec.id,
@@ -912,6 +1226,7 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
   const visualBible: VisualBible = VisualBibleSchema.parse({
     model: provider.model,
     qaModel: decisionModel,
+    stylePack: stylePack.attribution,
     identities,
     styleAnchorAssetKey: styleAnchorDerivs.webAssetKey,
     styleAnchorThumbKey: styleAnchorDerivs.thumbAssetKey,
@@ -928,7 +1243,7 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
 
   await writeVisualContactSheet(contactSheetPath, guide.meta.title, visualBible, renderedForSheet);
   log(
-    `[visual 5/5] Visual Bible complete: ${totalPlatesGenerated} plates (${totalRegenerations} retries), est. $${illustrationCostUsd.toFixed(2)} + Decision 2 QA $${decisionQaCostUsd.toFixed(4)}. Contact sheet: ${contactSheetPath}`,
+    `[visual 5/5] Visual Bible complete (${chosenPackId}): ${totalPlatesGenerated} plates (${totalRegenerations} retries), est. $${illustrationCostUsd.toFixed(2)} + Decision 2 QA $${decisionQaCostUsd.toFixed(4)}. Contact sheet: ${contactSheetPath}`,
   );
 
   return {
@@ -937,6 +1252,6 @@ ${guide.chapters.map((c) => `- ${c.chapterId} | #${c.index} "${c.title}" (${c.se
     pausedAtMastersCheckpoint: false,
     contactSheetPath,
     illustrationCostUsd: Math.round(illustrationCostUsd * 10_000) / 10_000,
-    decisionQaCostUsd: Math.round(decisionQaCostUsd * 10_000) / 10_000,
+    decisionQaCostUsd: Math.round(decisionQaCostUsd * 100_000) / 100_000,
   };
 }

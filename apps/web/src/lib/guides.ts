@@ -80,9 +80,68 @@ export interface PipelineSpec {
 
 export const PIPELINE_SPECS: PipelineSpec[] = [
   {
+    version: "v2.3",
+    name: "Archival Master Oil Engine + Hybrid Notan + Anti-Slop QA",
+    status: "active",
+    releasedAt: "2026-12-30",
+    defaultModel: "gemini-helium",
+    contextModel: "gemini-helium",
+    summary:
+      "Upgrades the v2.2 Visual Bible to eliminate AI-slop aesthetics completely: replaces self-generated synthetic style anchors with verified CC0 Cleveland Museum of Art masterworks paired with content-stripped 512x512 brushwork macro patches, renders dark-ground gallery oil portraits for character masters, routes monumental scenes through a Two-Stage Charcoal Notan -> Multi-Turn NB3 Oil pass (high thinking), and enforces mechanical fake-border detection plus a 5-point Gemini Decision 2 Anti-Slop Gate.",
+    passes: [
+      {
+        title: "Pass 0-2.5: Structural EPUB, Skeleton Hybrid & Wiki Grounding",
+        model: "gemini-helium + gemini-decision-2",
+        detail:
+          "Retains v2.2's Malazan-grade EPUB parser, automatic >250k-word Skeleton Hybrid, SeriesPriorState reading-order continuity, spoiler-safe MediaWiki grounding, and calibrated Decision 2 spoiler audit.",
+        color: "#111111",
+      },
+      {
+        title: "Visual Stage 2: Verified CC0 Museum Style Pack + Macro Patch",
+        model: "Cleveland Museum of Art Open Access (CC0-1.0) + sharp",
+        detail:
+          "Selects a genre-matched CC0 masterwork pack (Sargent, Bocklin, Turner, Goya, Church, Ryder, Rackham, Dore) and extracts a content-stripped 512x512 brushwork & canvas-weave patch to prevent semantic leakage.",
+        color: "#195942",
+      },
+      {
+        title: "Visual Stage 3: Dark-Ground Gallery Oil Masters",
+        model: "gemini-nano-banana-3 (2K, high thinking)",
+        detail:
+          "Conditioned on real CC0 oil portraits and the brushwork macro crop so characters emerge from raw umber primed linen with lost edges rather than white-background RPG sheets.",
+        color: "#c42e20",
+      },
+      {
+        title: "Visual Stage 4: Hybrid Notan + Dual-Scale Scene Router",
+        model: "gemini-nano-banana-3 (1K Notan -> 2K Multi-Turn Oil)",
+        detail:
+          "Routes monumental vistas, sieges, and Part openers through Turn 1 Charcoal Notan (70/20/10 values) -> Turn 2 Oil Overpainting via previous_interaction_id, and character encounters through Single-Pass Dual-Scale refs.",
+        color: "#1e3a8a",
+      },
+      {
+        title: "Visual Stage 5: Mechanical + Decision 2 Anti-Slop QA Gate",
+        model: "sharp border detector + gemini-decision-2",
+        detail:
+          "Mechanically rejects fake parchment margins, scores full-bleed brushwork, outline freedom, and magic restraint, and triggers max 1 conversational NB3 polish pass when flagged.",
+        color: "#c28812",
+      },
+    ],
+    guardrails: [
+      "Zero synthetic self-generated style anchors: every illustrated book grounds its brushwork in verified CC0 Public Domain museum scans with full artist/museum attribution.",
+      "Full-bleed oil canvas contract enforced mechanically (sharp perimeter-vs-interior luminance check) and via Decision 2 hard-fail gates.",
+      "Strict 2 to 4 reference input discipline per NB3 shot with explicit exclusion clauses to prevent subject leakage from reference paintings.",
+      "Zero living artists, zero non-quoted em-dashes, <= 40 word fair-use quotes, and full transparent USD telemetry.",
+    ],
+    changelog: [
+      "v2.3: Replaced synthetic Style Anchor with CC0 Museum Style Packs + 512x512 brushwork macro patches, dark-ground gallery oil masters, Hybrid Two-Stage Notan -> Multi-Turn Oil router (high thinking), and mechanical + Decision 2 Anti-Slop QA.",
+      "v2.2: Added Skeleton Hybrid scaling (>250k words), structural Dramatis Personae/Epigraph/Scene-break EPUB parser, SeriesPriorState continuity, spoiler-safe MediaWiki grounder, Gemini Decision 2 QA, and Nano Banana 3 Visual Bible.",
+      "v2.1: Added Recency-Echo chapter boundary text (+14.6% middle-chapter summary fidelity on Mistborn) and 2-step search grounding.",
+      "v2.0: Introduced canonical foreshadowingLedger in Pass 1 and switched default preset to gemini-helium.",
+    ],
+  },
+  {
     version: "v2.2",
     name: "Skeleton Hybrid + Wiki Grounding + NB3 Visual Bible",
-    status: "active",
+    status: "legacy",
     releasedAt: "2026-12-30",
     defaultModel: "gemini-helium",
     contextModel: "gemini-helium",

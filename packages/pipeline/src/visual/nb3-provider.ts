@@ -32,6 +32,9 @@ export interface Nb3GenerateRequest {
   background?: Nb3Background;
   thinkingLevel?: Nb3ThinkingLevel;
   referenceFiles?: Nb3InputFile[];
+  /** Set true to retain server-side state for multi-turn Notan -> Oil or conversational repair via previousInteractionId. */
+  store?: boolean;
+  previousInteractionId?: string;
   outputPath: string;
 }
 
@@ -100,7 +103,7 @@ export class GeminiNb3Provider implements Nb3Provider {
 
   async generate(req: Nb3GenerateRequest): Promise<Nb3GenerateResult> {
     const imageSize: Nb3ImageSize = req.imageSize ?? "2K";
-    const thinkingLevel: Nb3ThinkingLevel = req.thinkingLevel ?? "medium";
+    const thinkingLevel: Nb3ThinkingLevel = req.thinkingLevel ?? "high";
     const background: Nb3Background = req.background ?? "opaque";
     // Transparent background requires PNG; pairing transparent with JPEG fails 400
     const mimeType: "image/png" | "image/jpeg" =
@@ -120,7 +123,8 @@ export class GeminiNb3Provider implements Nb3Provider {
     // Single-attempt paid submission (never blindly retry on unknown transport failure)
     const interaction = await this.#ai.interactions.create({
       model: this.model,
-      store: false,
+      store: req.store ?? false,
+      ...(req.previousInteractionId ? { previous_interaction_id: req.previousInteractionId } : {}),
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       input: inputParts as any,
       response_modalities: ["image"],

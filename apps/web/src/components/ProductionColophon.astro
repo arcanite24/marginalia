@@ -15,6 +15,7 @@ const { bookSlug, revision, revisionCount, wikiGrounding, spoilerAudit, visualBi
 const cachePct = formatPercent(revision.cachedTokens, revision.inputTokens);
 const quotePct = formatPercent(revision.quotesVerified, revision.quotesTotal);
 const pipelineHref =
+  revision.pipelineVersion === "v2.3" ||
   revision.pipelineVersion === "v2.2" ||
   revision.pipelineVersion === "v2.1" ||
   revision.pipelineVersion === "v1.0"
@@ -97,6 +98,7 @@ const pipelineHref =
         <dd>
           {visualBible.model} + {visualBible.qaModel} QA · {visualBible.totalPlatesGenerated} plates (
           {visualBible.totalRegenerations} retries)
+          {visualBible.stylePack ? ` · CC0 Pack: ${visualBible.stylePack.name}` : ""}
         </dd>
       </div>
     )}

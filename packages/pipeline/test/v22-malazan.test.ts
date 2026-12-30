@@ -39,7 +39,13 @@ import {
   selectLocalAntiGenericRules,
 } from "../src/visual/prompt-contract.ts";
 import { FakeNb3Provider } from "../src/visual/nb3-provider.ts";
-import { runVisualBiblePipeline } from "../src/visual/pipeline-visual.ts";
+import {
+  detectFakeParchmentBorder,
+  runVisualBiblePipeline,
+  sanitizeMasterPortraitSpec,
+  selectStagingMode,
+} from "../src/visual/pipeline-visual.ts";
+import { CC0_STYLE_PACKS } from "../src/visual/style-packs.ts";
 import { renderGuideEpub } from "../src/render-epub.ts";
 import { computeChapterBudgets } from "../src/pipeline.ts";
 
@@ -568,10 +574,66 @@ describe("Pipeline v2.2: Visual Bible, NB3 Prompt Contract & Illustrated EPUB3",
       assert.ok(vis !== null);
       assert.equal(vis.pausedAtMastersCheckpoint, false);
       assert.ok(vis.visualBible.totalPlatesGenerated >= 3);
+      assert.equal(vis.visualBible.stylePack?.id, "dark-romantic-oil");
+      assert.equal(vis.visualBible.stylePack?.works.length, 3);
       assert.ok(vis.chapterPlatesById["ch-001"]);
-      assert.ok(fakeNb3.calls.length >= 3);
+      assert.equal(vis.chapterPlatesById["ch-001"]?.stagingMode, "notan-twostage");
+      // Verify Turn 1 Notan (store=true) chained into Turn 2 Oil (previousInteractionId)
+      const turn2Call = fakeNb3.calls.find((c) => Boolean(c.previousInteractionId));
+      assert.ok(turn2Call, "notan-twostage must chain Turn 2 via previousInteractionId");
+      assert.ok(turn2Call.prompt.includes("Full-bleed oil painting"), "Turn 2 enforces full-bleed oil contract");
+
+      // Verify v2.3 Hybrid Router, Portrait Sanitizer, Style Packs, and Border Detector
+      assert.equal(Object.keys(CC0_STYLE_PACKS).length, 4);
+      assert.equal(
+        selectStagingMode({
+          kind: "scene",
+          cameraAndFraming: "medium",
+          visualInstant: "Two officers argue quietly inside a candlelit tent.",
+          depictedCharacterIds: ["c1", "c2"],
+        }),
+        "single-pass",
+      );
+      assert.equal(
+        selectStagingMode({
+          kind: "scene",
+          cameraAndFraming: "wide",
+          visualInstant: "The siege of Pale burns beneath the floating fortress.",
+          depictedCharacterIds: ["c1"],
+        }),
+        "notan-twostage",
+      );
+      const cleanedPortrait = sanitizeMasterPortraitSpec(
+        "Full-length character study of Paran, neutral slate backdrop, directional oil-painterly rim light.",
+      );
+      assert.equal(/full-length|rim light|neutral slate/i.test(cleanedPortrait), false);
+
+      // Verify sharp Fake Parchment Border Detector catches a bright cream frame around a dark painting
+      const sharpMod = (await import("sharp")) as unknown as { default: typeof import("sharp") };
+      const darkCenter = await sharpMod.default({
+        create: { width: 160, height: 160, channels: 3, background: { r: 35, g: 30, b: 25 } },
+      })
+        .extend({ top: 20, bottom: 20, left: 20, right: 20, background: { r: 240, g: 234, b: 220 } })
+        .png()
+        .toBuffer();
+      const borderTestPath = join(dir, "fake-border-test.png");
+      await writeFile(borderTestPath, darkCenter);
+      const borderHit = await detectFakeParchmentBorder(borderTestPath);
+      assert.equal(borderHit.hasFakeBorder, true, `expected fake border hit, got ${JSON.stringify(borderHit)}`);
+
+      const fullBleedDark = await sharpMod.default({
+        create: { width: 200, height: 200, channels: 3, background: { r: 45, g: 38, b: 32 } },
+      })
+        .png()
+        .toBuffer();
+      const cleanTestPath = join(dir, "full-bleed-test.png");
+      await writeFile(cleanTestPath, fullBleedDark);
+      const cleanHit = await detectFakeParchmentBorder(cleanTestPath);
+      assert.equal(cleanHit.hasFakeBorder, false, `expected clean full-bleed, got ${JSON.stringify(cleanHit)}`);
+
       const sheetHtml = await readFile(vis.contactSheetPath, "utf8");
       assert.ok(sheetHtml.includes("Visual Bible Contact Sheet: Gardens of the Moon"));
+      assert.ok(sheetHtml.includes("Dark Romantic &amp; Chiaroscuro Oil"));
 
       // Attach Visual Bible + Chapter Plate -> validate v3 schema -> render illustrated EPUB3!
       const illustratedGuide: BookGuide = BookGuideSchema.parse({

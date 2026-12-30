@@ -97,9 +97,9 @@ export function buildSubterraneanPressCatalogue(opts: {
   const paletteNames = opts.spotPalette.map((p) => `${p.name} (${p.hex})`).join(", ");
   const tailoring = (opts.bookTailoring ?? "").trim();
   const baseBlock = [
-    "Collector fine-art fantasy book plate painted in matte oil and opaque gouache on textured rag linen.",
-    "Disciplined visible brushwork, sculptural shadow masses, crisp architectural geometry, realistic human proportions, natural local colors preserved under atmospheric light.",
-    "Restrained traditional pigment harmonies; crisp dark value anchors for clean print reproduction.",
+    "Full-bleed 19th-century oil painting on primed woven linen extending edge-to-edge to all four borders with zero margin, zero parchment frame, and zero vignette.",
+    "Forms are sculpted by broad directional hog-bristle strokes, temperature shifts, and 60% unified umber shadow grouping with zero dark contour outlines.",
+    "Lost edges dissolve into shadow while crisp brushwork concentrates solely on the focal plane.",
     tailoring,
   ]
     .filter(Boolean)
@@ -110,21 +110,22 @@ export function buildSubterraneanPressCatalogue(opts: {
 
   const house: VisualIdentitySpec = VisualIdentitySpecSchema.parse({
     id: "house",
-    name: "Collector Press Concept Art",
-    purpose: `Unified traditional oil-and-gouache interior plates, character studies, and architectural scenes for ${opts.bookTitle}.`,
+    name: "Archival Master Oil Plates",
+    purpose: `Unified full-bleed classical oil paintings, dark-ground gallery portraits, and monumental scenes for ${opts.bookTitle}.`,
     medium:
-      "Traditional oil and opaque matte gouache on toothy primed linen, scanned with subtle dry-brush paper grain like a limited-edition collector press frontispiece.",
+      "Full-bleed 19th-century oil on primed woven linen, painted edge-to-edge with visible hog-bristle impasto, dry-brush scumbling, and translucent dark umber glazes.",
     brushworkAndEdges:
-      "Confident painter's planes with sharp focal edges on faces, architecture, and foreground silhouettes; looser atmospheric strokes in distant mist, smoke, and skies.",
+      "Forms defined strictly by value and temperature planes with zero dark comic outlines; lost edges dissolve into unified deep shadows while crisp brushwork locks onto the single focal plane.",
     lightingPolicy:
-      "Scene-driven naturalistic lighting (overcast daylight, oil-lamp warmth, moonlit stone, stormfront glare) rather than a uniform dark cinematic teal-and-orange grade.",
-    palettePolicy: `Earthy mineral pigments anchored by deep carbon umber shadows, warm ochre highlights, and restrained book accents: ${paletteNames}. Local colors of cloth, skin, stone, and metal survive lighting honestly.`,
+      "Strong 70/20/10 chiaroscuro and naturalistic scene lighting (stormlight, fireglow, overcast daylight, torchlit shadow) rather than uniform midtone flatness or artificial rim-light halos.",
+    palettePolicy: `Traditional mineral oil pigments (raw umber, bone black, yellow ochre, Venetian red, Prussian slate) anchored by book accents: ${paletteNames}. Natural local colors survive lighting honestly.`,
     preserveLocalColors: true,
     spotPalette: opts.spotPalette,
     prohibitions: [
       "No text, lettering, titles, captions, signatures, or watermarks",
-      "No glossy digital airbrushing, plastic skin, or CGI video-game armor shine",
-      "No neon laser particle clouds or generic glowing magic auras",
+      "No fake parchment margins, feathered deckled edges, or decorative vignette borders",
+      "No dark comic-book outlines, glossy digital airbrushing, plastic skin, or CGI armor shine",
+      "No glowing weapon runes, neon magic cracks, or generic floating particle clouds",
       "No living-artist imitation or franchise visual borrowings",
     ],
     styleBlock,
