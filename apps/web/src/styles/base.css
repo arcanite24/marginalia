@@ -19,9 +19,15 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background-color: var(--bg-paper);
   color: var(--ink);
   overflow-x: clip;
+}
+
+#main-content {
+  flex: 1 0 auto;
 }
 
 ::selection {
@@ -733,6 +739,7 @@ dialog.marginalia-dialog::backdrop {
 }
 
 .dialog-field select,
+.dialog-field input,
 .dialog-field textarea {
   padding: 9px 11px;
   background-color: var(--bg-paper);
@@ -842,6 +849,66 @@ dialog.marginalia-dialog::backdrop {
 .mode-tab.is-active {
   background-color: var(--plane-ink);
   color: var(--plane-ink-fg);
+}
+
+.compare-banner {
+  padding: 16px 20px;
+  background-color: var(--bg-stone);
+  border: 1px solid var(--rule-strong);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.pipe-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  border-bottom: 2px solid var(--rule-strong);
+  padding-bottom: 22px;
+}
+
+.pipe-header h1 {
+  font-size: clamp(1.85rem, 3.4vw, 2.6rem);
+  font-weight: 800;
+}
+
+/* Quiet Archival Footer */
+.site-footer {
+  border-top: 2px solid var(--rule-strong);
+  background-color: var(--bg-stone);
+  color: var(--ink-muted);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+}
+
+.site-footer-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-weight: 600;
+}
+
+.footer-links a {
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
 }
 
 /* Deferred chapters below the fold (Modern Web Guidance) */

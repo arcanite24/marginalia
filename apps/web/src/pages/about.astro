@@ -1,0 +1,75 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="About Marginalia | Radical AI Transparency"
+  description="Why Marginalia exists, how our open AI study-guide colophon works, and our commitments to readers and authors."
+  activeNav="catalog"
+  readerHref="/books/mistborn-the-final-empire/read"
+  readerLabel="Open Full Reader"
+>
+  <div class="doc-container">
+    <header class="doc-header">
+      <h1>About Marginalia</h1>
+      <p class="book-byline">
+        Part of <code class="mono">deimos.studio</code>. Free, spoiler-complete literary study guides built through open, reproducible AI pipelines.
+      </p>
+    </header>
+
+    <section class="doc-section">
+      <h2>Our AI Transparency Pledge</h2>
+      <div class="prose-column">
+        <p>
+          Most study-guide and book-summary sites hide how their pages are written, lock deeper chapters behind recurring subscriptions, or quietly publish unverified AI summaries without telling readers what model ran or what errors might lurk inside.
+        </p>
+        <p>
+          Marginalia takes the opposite stance. Every published study guide carries a prominent Production Colophon naming the exact pipeline release, model IDs, token and cache counts, verbatim quote verification ratio, grounded web citations, and exact API dollar cost. Nothing is fabricated: when only two calibration books are published, the catalog shows two books.
+        </p>
+      </div>
+    </section>
+
+    <section class="doc-section">
+      <h2>Five Working Principles</h2>
+      <ol class="pass-list">
+        <li><strong>Reading comes first:</strong> Calm, legible typography and side-by-side comprehension always outrank chrome or marketing copy.</li>
+        <li><strong>Radical provenance over magic:</strong> Every claim about cost, quotes, and model quality is backed by deterministic receipts and open pipeline specs.</li>
+        <li><strong>Versioned, never frozen:</strong> Older model runs remain inspectable and comparable side by side as newer pipelines arrive.</li>
+        <li><strong>Transformative and respectful of authors:</strong> Every Book Hub tells readers plainly when the full prose is irreplaceable ("Read the Full Book If").</li>
+        <li><strong>Zero piracy, zero hosted EPUBs:</strong> Copyrighted source books are never uploaded to, stored on, or redistributed by Marginalia servers.</li>
+      </ol>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .doc-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 36px 32px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .doc-header {
+    border-bottom: 2px solid var(--rule-strong);
+    padding-bottom: 20px;
+  }
+  .doc-header h1 {
+    font-size: clamp(1.85rem, 3.4vw, 2.55rem);
+    font-weight: 800;
+  }
+  .doc-section h2 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin-bottom: 14px;
+  }
+  .pass-list {
+    margin: 0;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: var(--measure);
+  }
+</style>

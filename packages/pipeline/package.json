@@ -8,10 +8,12 @@
     "./epub": "./src/render-epub.ts"
   },
   "bin": {
-    "marginalia-guide": "./src/cli.ts"
+    "marginalia-guide": "./src/cli.ts",
+    "marginalia-validate": "./src/validate-cli.ts"
   },
   "scripts": {
     "guide": "tsx src/cli.ts",
+    "validate": "tsx src/validate-cli.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts"
   },

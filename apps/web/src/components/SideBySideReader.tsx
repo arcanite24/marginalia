@@ -31,7 +31,9 @@ export default function SideBySideReader({
   const [errataChapter, setErrataChapter] = useState<ChapterGuide | null>(null);
   const [errataCategory, setErrataCategory] = useState("factual_error");
   const [errataDesc, setErrataDesc] = useState("");
-  const [copiedNotice, setCopiedNotice] = useState(false);
+  const [errataHandle, setErrataHandle] = useState("");
+  const [errataStatus, setErrataStatus] = useState<string | null>(null);
+  const [submittingErrata, setSubmittingErrata] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const themeMap = useMemo(() => new Map(themes.map((t) => [t.id, t])), [themes]);
@@ -113,8 +115,40 @@ export default function SideBySideReader({
     setErrataChapter(ch);
     setErrataCategory("factual_error");
     setErrataDesc("");
-    setCopiedNotice(false);
+    setErrataHandle("");
+    setErrataStatus(null);
     dialogRef.current?.showModal();
+  };
+
+  const submitErrata = async () => {
+    if (!errataChapter || errataDesc.trim().length < 5) return;
+    setSubmittingErrata(true);
+    setErrataStatus(null);
+    try {
+      const res = await fetch("/api/errata", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          revisionId,
+          chapterId: errataChapter.chapterId,
+          category: errataCategory,
+          description: errataDesc.trim(),
+          reporterHandle: errataHandle.trim() || null,
+        }),
+      });
+      if (res.ok) {
+        setErrataStatus("Erratum recorded in Cloudflare D1 for the next pipeline revision.");
+        setErrataDesc("");
+        return;
+      }
+      setErrataStatus(
+        "D1 is not bound in this preview; use Copy JSON below to attach the report to a GitHub issue or PR.",
+      );
+    } catch {
+      setErrataStatus("Could not reach /api/errata; use Copy JSON below instead.");
+    } finally {
+      setSubmittingErrata(false);
+    }
   };
 
   const copyErrataReport = async () => {
@@ -127,15 +161,16 @@ export default function SideBySideReader({
         chapterTitle: errataChapter.title,
         category: errataCategory,
         description: errataDesc.trim(),
+        reporterHandle: errataHandle.trim() || null,
       },
       null,
       2,
     );
     try {
       await navigator.clipboard.writeText(payload);
-      setCopiedNotice(true);
+      setErrataStatus("Copied structured chapter_errata JSON to clipboard.");
     } catch {
-      setCopiedNotice(false);
+      setErrataStatus("Clipboard unavailable in this browser context.");
     }
   };
 
@@ -471,7 +506,7 @@ export default function SideBySideReader({
               </select>
             </label>
             <label className="dialog-field">
-              <span>Details</span>
+              <span>Details (minimum 5 characters)</span>
               <textarea
                 rows={4}
                 value={errataDesc}
@@ -480,14 +515,36 @@ export default function SideBySideReader({
                 autoFocus
               />
             </label>
+            <label className="dialog-field">
+              <span>GitHub Handle or Name (optional)</span>
+              <input
+                type="text"
+                value={errataHandle}
+                onChange={(e) => setErrataHandle(e.target.value)}
+                placeholder="Leave blank to submit anonymously"
+              />
+            </label>
+            {errataStatus && (
+              <p className="dialog-footnote" role="status">
+                <strong>{errataStatus}</strong>
+              </p>
+            )}
             <div className="dialog-actions">
               <button
                 type="button"
                 className="btn-plane"
-                disabled={!errataDesc.trim()}
-                onClick={copyErrataReport}
+                disabled={submittingErrata || errataDesc.trim().length < 5}
+                onClick={() => void submitErrata()}
               >
-                {copiedNotice ? "Copied JSON Report" : "Copy Structured Erratum JSON"}
+                {submittingErrata ? "Submitting..." : "Submit Erratum"}
+              </button>
+              <button
+                type="button"
+                className="btn-outline"
+                disabled={!errataDesc.trim()}
+                onClick={() => void copyErrataReport()}
+              >
+                <span className="btn-outline-label">Copy JSON</span>
               </button>
               <form method="dialog">
                 <button type="submit" className="btn-outline">
@@ -495,9 +552,6 @@ export default function SideBySideReader({
                 </button>
               </form>
             </div>
-            <p className="dialog-footnote">
-              Direct database submission activates once Cloudflare D1 bindings deploy in Phase 3; copied JSON matches the <code className="mono">chapter_errata</code> schema.
-            </p>
           </div>
         )}
       </dialog>

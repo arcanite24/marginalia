@@ -1,0 +1,71 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Copyright, Fair Use, and Zero-EPUB Policy | Marginalia"
+  description="Marginalia's zero-EPUB-hosting guarantee, transformative fair-use discipline, quote length ceiling, and author opt-out process."
+  activeNav="catalog"
+  readerHref="/books/mistborn-the-final-empire/read"
+  readerLabel="Open Full Reader"
+>
+  <div class="doc-container">
+    <header class="doc-header">
+      <h1>Copyright, Fair Use, and Zero-EPUB Guarantee</h1>
+      <p class="book-byline">
+        Clear, enforceable boundaries protecting authors, publishers, and open literary criticism.
+      </p>
+    </header>
+
+    <section class="doc-section">
+      <h2>1. Zero Hosted Source Books</h2>
+      <div class="prose-column">
+        <p>
+          Marginalia's public servers, Cloudflare R2 buckets, D1 database, and Git repositories never store, cache, or redistribute copyrighted source EPUB, PDF, AZW3, or MOBI files, nor copyrighted cover artwork. Automated CI checks reject any repository commit containing source book archives or raw cover image blobs.
+        </p>
+      </div>
+    </section>
+
+    <section class="doc-section">
+      <h2>2. Transformative Criticism & Verbatim Quote Ceiling</h2>
+      <div class="prose-column">
+        <p>
+          Study guides published on Marginalia are original analytical commentary, structural plot synopses, thematic essays, and reference tables designed to accompany and deepen reading of the original work. Short verbatim anchor quotes are included solely for critical analysis, targeting 8 to 35 words and enforced by a hard automated validation ceiling of 40 words per quote.
+        </p>
+      </div>
+    </section>
+
+    <section class="doc-section">
+      <h2>3. Author & Publisher Opt-Out or Takedown</h2>
+      <div class="prose-column">
+        <p>
+          Authors and rights holders who wish to correct an inaccuracy, remove a specific quotation, or opt a work out of Marginalia's public catalog may contact the maintainer directly via <a href="https://deimos.studio" target="_blank" rel="noopener noreferrer" style="font-weight: 700;">deimos.studio</a> or open an issue on the project repository. Verified rights-holder requests are honored promptly without friction.
+        </p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .doc-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 36px 32px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .doc-header {
+    border-bottom: 2px solid var(--rule-strong);
+    padding-bottom: 20px;
+  }
+  .doc-header h1 {
+    font-size: clamp(1.85rem, 3.4vw, 2.55rem);
+    font-weight: 800;
+  }
+  .doc-section h2 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+</style>

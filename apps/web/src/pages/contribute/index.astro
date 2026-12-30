@@ -4,6 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
 <BaseLayout
   title="Contribute via CLI | Marginalia"
+  description="Run @marginalia/pipeline locally on a legally owned EPUB, validate the generated JSON receipt, and submit a pull request."
   activeNav="contribute"
   readerHref="/books/mistborn-the-final-empire/read"
   readerLabel="Open Full Reader"
@@ -15,14 +16,38 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         Run <code class="mono">@marginalia/pipeline</code> on your own legally owned EPUB and submit only the verified study guide JSON and cost receipt.
       </p>
     </header>
-    <div class="prose-column">
-      <p>
-        Marginalia never hosts, caches, or redistributes copyrighted source EPUB or PDF files. Contributors run the open-source pipeline locally with their own API key; the CLI parses the book in memory, generates the transformative study guide, snaps verbatim anchor quotes (strictly at or below 40 words), checks for em-dashes and full chapter coverage, and writes a verifiable JSON artifact ready for review.
-      </p>
-    </div>
-    <pre class="cli-block mono"><code>pnpm --filter @marginalia/pipeline guide ./path/to/your-book.epub \
+
+    <section class="doc-section">
+      <h2>1. Generate the Guide Locally</h2>
+      <div class="prose-column" style="margin-bottom: 16px;">
+        <p>
+          Marginalia never accepts uploaded source EPUBs. Contributors run the open-source CLI locally with their own Gemini API key. Source text is parsed in memory, used only to generate the transformative guide and verify short anchor quotes, and discarded immediately.
+        </p>
+      </div>
+      <pre class="cli-block mono"><code>export GEMINI_API_KEY="your-key"
+pnpm --filter @marginalia/pipeline guide ./path/to/your-book.epub \
   --preset balanced \
   --out ./out/my-book-guide</code></pre>
+    </section>
+
+    <section class="doc-section">
+      <h2>2. Run the Automated Submission Validator</h2>
+      <div class="prose-column" style="margin-bottom: 16px;">
+        <p>
+          Before opening a pull request, run the deterministic validator. The same script runs automatically in GitHub Actions on every PR and checks strict Zod schema conformance, 100% chapter coverage, the 40-word quote fair-use ceiling, null cover image hygiene, quote verification rate, and zero non-quoted em-dashes.
+        </p>
+      </div>
+      <pre class="cli-block mono"><code>pnpm validate-guide ./out/my-book-guide/*-guide.json</code></pre>
+    </section>
+
+    <section class="doc-section">
+      <h2>3. Submit Only the JSON Artifact</h2>
+      <div class="prose-column">
+        <p>
+          Strip <code class="mono">coverDataUrl</code> and private local filenames, add the verified JSON under <code class="mono">seed/</code> with its metadata entry in <code class="mono">seed/catalog.json</code>, and open a pull request. Your GitHub handle is credited openly in the guide's Production Colophon.
+        </p>
+      </div>
+    </section>
   </div>
 </BaseLayout>
 
@@ -33,7 +58,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     padding: 36px 32px 80px;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 32px;
   }
   .doc-header {
     border-bottom: 2px solid var(--rule-strong);
@@ -42,6 +67,11 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   .doc-header h1 {
     font-size: clamp(1.85rem, 3.4vw, 2.5rem);
     font-weight: 800;
+  }
+  .doc-section h2 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin-bottom: 12px;
   }
   .cli-block {
     padding: 18px 20px;
