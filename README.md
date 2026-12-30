@@ -1,3 +1,5 @@
+![Marginalia: Literary study guides for long fiction](assets/repo-banner.png)
+
 # Marginalia
 
 **Crowdsourced, radically transparent AI literary study guides** at [marginalia.deimos.studio](https://marginalia.deimos.studio).
